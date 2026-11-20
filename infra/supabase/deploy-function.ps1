@@ -18,7 +18,8 @@ param(
     [string]$ProjectRef = 'vrdwcgzcgukzmyzyuedm',
     [string]$EmailFrom = '',   # default: KINETRA_EMAIL_FROM from infra\public\.env.public (not committed)
     [string]$ConsentPageUrl = 'https://georgemahari.github.io/Kinetra/consent/',
-    [string]$CorsOrigins = '["https://georgemahari.github.io"]',
+    # Comma-separated, no quotes: Windows PowerShell 5.1 strips quotes from CLI arguments.
+    [string]$CorsOrigins = 'https://georgemahari.github.io',
     [string]$ClientIpHeader = 'x-forwarded-for',   # verify with probe-client-ip.ps1 after each deploy
     [switch]$SkipSecrets
 )
@@ -57,7 +58,9 @@ if ($resendKey) {
     Write-Host 'RESEND_API_KEY is not set: deploying with email disabled.'
     $emailSecrets = [ordered]@{ KINETRA_EMAIL_BACKEND = 'disabled' }
 }
-$env:SUPABASE_ACCESS_TOKEN = Get-Secret 'SUPABASE_ACCESS_TOKEN'
+# The token from the environment wins; without it the CLI uses the login saved by `supabase login`.
+$token = [Environment]::GetEnvironmentVariable('SUPABASE_ACCESS_TOKEN', 'User')
+if ($token) { $env:SUPABASE_ACCESS_TOKEN = $token } else { Write-Host 'Using the Supabase CLI login.' }
 Push-Location $Root
 try {
     if (-not $SkipSecrets) {

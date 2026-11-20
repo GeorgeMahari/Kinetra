@@ -14,7 +14,7 @@ const CLOUD: Record<string, string> = {
   KINETRA_DB_SSLMODE: "require",
   KINETRA_DB_PASSWORD: "not-a-real-password",
 };
-const NAMES = [...Object.keys(CLOUD), "KINETRA_DB_ALLOW_LOCAL", "POSTGRES_PASSWORD"];
+const NAMES = [...Object.keys(CLOUD), "KINETRA_DB_ALLOW_LOCAL", "POSTGRES_PASSWORD", "KINETRA_CORS_ORIGINS"];
 
 function withEnv(overrides: Record<string, string | undefined>, fn: () => void): void {
   const saved = Object.fromEntries(NAMES.map((n) => [n, Deno.env.get(n)]));
@@ -67,6 +67,20 @@ Deno.test("production needs Resend and its key, and never names the key in the e
     assertEquals(err.message.includes("re_test_key"), false);
   });
   withEnv({}, () => assertEquals(getSettings().emailBackend, "resend"));
+});
+
+Deno.test("CORS origins are read as a JSON list or a plain comma-separated list", () => {
+  // Windows PowerShell 5.1 strips the quotes of a JSON list passed to the CLI; that crashed the
+  // deployed function at boot.
+  const cases: [string, string[]][] = [
+    ['["https://a.example","https://b.example"]', ["https://a.example", "https://b.example"]],
+    ["https://a.example", ["https://a.example"]],
+    ["https://a.example, https://b.example", ["https://a.example", "https://b.example"]],
+    ["[https://a.example]", ["https://a.example"]],
+  ];
+  for (const [raw, expected] of cases) {
+    withEnv({ KINETRA_CORS_ORIGINS: raw }, () => assertEquals(getSettings().corsOrigins, expected));
+  }
 });
 
 Deno.test("production can run with email explicitly disabled, without a key", () => {

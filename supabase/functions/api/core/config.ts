@@ -81,7 +81,7 @@ export function getSettings(): Settings {
   cached = {
     environment,
     apiPrefix: "/api/v1",
-    corsOrigins: JSON.parse(cors) as string[],
+    corsOrigins: parseOrigins(cors),
     clientIpHeader: env("KINETRA_CLIENT_IP_HEADER"),
     jwtSecret: new TextEncoder().encode(secret),
     accessTokenMinutes: int("KINETRA_ACCESS_TOKEN_MINUTES", 15),
@@ -110,6 +110,21 @@ export function getSettings(): Settings {
     internalJobSecret: env("KINETRA_INTERNAL_JOB_SECRET"),
   };
   return cached;
+}
+
+/**
+ * A JSON list (as the Python API reads it) or a plain comma-separated list. Windows PowerShell 5.1
+ * strips the quotes of a JSON list passed to a CLI, leaving `[https://a]`; that is accepted too.
+ */
+function parseOrigins(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.map(String);
+  } catch {
+    // not JSON: a plain list
+  }
+  return raw.replace(/^\s*\[|\]\s*$/g, "").split(",").map((o) => o.trim().replace(/^["']|["']$/g, ""))
+    .filter((o) => o !== "");
 }
 
 /** Hosts that mean "the database on this computer" (backend/app/core/config.py LOCAL_DB_HOSTS). */
