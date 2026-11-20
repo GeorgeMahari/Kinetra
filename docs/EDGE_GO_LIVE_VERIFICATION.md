@@ -168,3 +168,27 @@ visible only to processes on this PC while it runs.
 4. Only if all of them pass: build a new APK with `EXPO_PUBLIC_API_URL=https://vrdwcgzcgukzmyzyuedm.supabase.co/functions/v1/api`.
 5. Keep the PC's Python API running for an observation period. If anything goes wrong, set
    `KINETRA_FALLBACK_URL` to the PC's URL and the function forwards everything there.
+
+## Deployed (2026-11-21)
+
+The function `api` is live at `https://vrdwcgzcgukzmyzyuedm.supabase.co/functions/v1/api`, on the
+existing project, with email disabled. No schema change, no migration. Secrets set: environment,
+JWT secret, the `kinetra_app` database connection over TLS, public URL, consent page, CORS, client-IP
+header and `KINETRA_EMAIL_BACKEND=disabled`. No Resend or Brevo key.
+
+The first deploy failed at boot (`WORKER_ERROR`): Windows PowerShell 5.1 strips the quotes of the
+JSON list of CORS origins passed to the CLI. The function now also reads a comma-separated list,
+and the script sends one.
+
+Checked in the cloud with the PC's API and the Kinetra Docker database stopped:
+
+| Check | Result |
+|---|---|
+| `smoke_test.py`: sign-up, sign-in, refresh, profile, onboarding, results, isolation, database rows, cleanup | 24 of 24 |
+| Production probe: JWT (tampered, `alg=none`, rotation, logout), email disabled, every route the app calls, isolation between two accounts, export, account deletion, no rows left | 67 of 67 |
+| `probe-client-ip.ps1`: forged `X-Forwarded-For` does not reset the limit | 401 x10, then 429 |
+| `login_load_probe.py`: 8 sign-ins in a row, then 3 rounds of 5 at once | 23 of 23 return 200; median 2.79 s, max 3.76 s |
+| Function logs over the tests | every worker stopped as `EarlyDrop` (idle); highest memory 79 MB of 256; no resource-limit stop |
+
+The app's request timeout is 10 s, so the slowest sign-in leaves room. The installed APK still calls
+the PC; the EAS URL has not changed.
