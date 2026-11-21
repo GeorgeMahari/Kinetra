@@ -1,0 +1,166 @@
+# Publishes an over-the-air (OTA) update of the app's JavaScript, texts and images through EAS
+# Update. Runs only when started by hand (Actions > Mobile OTA update > Run workflow).
+#
+#   1. Checks: types, tests, Expo dependency check.
+#   2. Runtime check: the update's runtime version (a fingerprint of the native code) must match an
+#      installed APK. If no finished build has it, the change touches native code and needs an APK
+#      (workflow "Mobile APK release"); nothing is published.
+#   3. Publishes to the "preview" channel (preview APKs only).
+#   4. Only if "Also publish to production" was ticked: waits for approval on the GitHub environment
+#      "production", then publishes the same commit to the "production" channel.
+#
+# Secret: EXPO_TOKEN (Settings > Secrets and variables > Actions). docs/OTA_UPDATE_AND_RELEASE_WORKFLOW.md
+name: Mobile OTA update
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "What changed (shown in EAS)"
+        required: true
+        type: string
+      production:
+        description: "Also publish to production after preview (waits for approval)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ota
+  cancel-in-progress: false
+
+env:
+  EAS_VERSION: "27.11.0"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    outputs:
+      runtime: ${{ steps.runtime.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      - name: Types
+        run: npx tsc --noEmit
+
+      - name: Tests
+        run: npx jest --ci
+
+      - name: Expo dependency check
+        run: npx expo-doctor
+
+      - name: Runtime version of this commit
+        id: runtime
+        run: |
+          runtime="$(npx expo-updates runtimeversion:resolve --platform android | jq -r .runtimeVersion)"
+          test -n "$runtime" && test "$runtime" != null
+          echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
+          echo "Runtime version: \`$runtime\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: ${{ env.EAS_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: A preview APK runs this native code
+        env:
+          RUNTIME: ${{ steps.runtime.outputs.runtime }}
+        run: |
+          n="$(eas build:list --platform android --channel preview --runtime-version "$RUNTIME" \
+                 --status finished --limit 1 --json --non-interactive | jq length)"
+          if [ "$n" = "0" ]; then
+            echo "::error::No preview APK has runtime $RUNTIME: this change touches native code. Build an APK with the 'Mobile APK release' workflow; OTA cannot deliver it."
+            exit 1
+          fi
+
+  preview:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: ${{ env.EAS_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Publish to preview
+        env:
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          eas update --channel preview --environment preview --platform android \
+            --message "$MESSAGE (${GITHUB_SHA::7})" --non-interactive --json > update.json
+          jq -r '"Preview update group: `\(.[0].group)` runtime `\(.[0].runtimeVersion)`"' update.json >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    needs: [check, preview]
+    if: ${{ inputs.production }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Required reviewers are set on this environment (Settings > Environments > production), so the
+    # job waits for an explicit approval after you have tried the preview update.
+    environment: production
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: ${{ env.EAS_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: A production APK runs this native code
+        env:
+          RUNTIME: ${{ needs.check.outputs.runtime }}
+        run: |
+          n="$(eas build:list --platform android --channel production --runtime-version "$RUNTIME" \
+                 --status finished --limit 1 --json --non-interactive | jq length)"
+          if [ "$n" = "0" ]; then
+            echo "::error::No production APK has runtime $RUNTIME. Release an APK first ('Mobile APK release', profile production)."
+            exit 1
+          fi
+
+      - name: Publish to production
+        env:
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          eas update --channel production --environment production --platform android \
+            --message "$MESSAGE (${GITHUB_SHA::7})" --non-interactive --json > update.json
+          jq -r '"Production update group: `\(.[0].group)` runtime `\(.[0].runtimeVersion)`"' update.json >> "$GITHUB_STEP_SUMMARY"
