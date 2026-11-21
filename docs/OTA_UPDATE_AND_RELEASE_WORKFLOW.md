@@ -107,8 +107,10 @@ From a terminal: `npx eas-cli build --platform android --profile preview` (on Wi
 | GitHub Actions | free on public repositories for standard runners |
 | GitHub Releases | free; each file up to 2 GiB |
 
-Over the Expo limits, the free plan has no overage: nothing is charged. Builds wait or stop until
-next month, and updates stop reaching new phones.
+Expo's pricing page says the free plan "has no update overage pricing; it is limited to its
+included monthly active users", and overage billing applies only to paid plans. It does not say
+exactly what happens to a build over the limit. Nothing here enables a paid plan, and the builds
+used so far are visible on expo.dev → Billing → Usage.
 
 ## Secrets
 
