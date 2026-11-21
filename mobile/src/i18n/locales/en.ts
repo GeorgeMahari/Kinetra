@@ -105,6 +105,10 @@ const en = {
     heightRange: 'Enter a height between 50 and 260 cm, with at most one decimal.',
     nameTooLong: 'Use at most 80 characters.',
   },
+  updates: {
+    ready: 'A new version of Kinetra is ready. It starts the next time you open the app.',
+    restart: 'Restart now',
+  },
   server: {
     checking: 'Connecting to Kinetra…',
     online: 'Connected',

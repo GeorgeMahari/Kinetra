@@ -11,6 +11,7 @@ import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { UpdateNotice } from '@/components/feedback/UpdateNotice';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
 import { ProfileMap } from '@/components/charts/ProfileMap';
@@ -66,6 +67,7 @@ export default function Today() {
       topBar={<CompactBar title={greeting} count={`${known}/${dashboard.data?.overview.dimensions.length ?? 8}`} />}
     >
       <View style={{ gap: spacing.xl }}>
+        <UpdateNotice />
         <TrailHead title={greeting} subtitle={t('home.subtitle')} overview={dashboard.data?.overview} next={next} />
 
         <Rise index={0}>

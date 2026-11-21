@@ -106,6 +106,10 @@ const ro: TranslationResources = {
     heightRange: 'Introdu o înălțime între 50 și 260 cm, cu cel mult o zecimală.',
     nameTooLong: 'Folosește cel mult 80 de caractere.',
   },
+  updates: {
+    ready: 'O versiune nouă Kinetra este pregătită. Pornește la următoarea deschidere a aplicației.',
+    restart: 'Repornește acum',
+  },
   server: {
     checking: 'Se conectează la Kinetra…',
     online: 'Conectat',
