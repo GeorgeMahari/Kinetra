@@ -22,6 +22,7 @@ read **DECISIONS**.
 
 | Document | What it covers |
 |---|---|
+| [NOTA_EVALUARE.md](NOTA_EVALUARE.md) | Pentru superiori: ce s-a schimbat și ce decizii mai sunt de luat (română) |
 | [KINETRA_SPECIFICATION.md](KINETRA_SPECIFICATION.md) | The company's feedback and the direction derived from it (v0.1) |
 | [BEFORE_LAUNCH.md](BEFORE_LAUNCH.md) | What must happen before a public release (legal, safety, budget) |
 | [SOURCE_VERIFICATION.md](SOURCE_VERIFICATION.md) | Sources that need a human with a browser or a subscription |
