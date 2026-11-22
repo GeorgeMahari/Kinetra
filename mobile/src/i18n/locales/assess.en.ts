@@ -135,6 +135,7 @@ const assessEn = {
     weight_kg: 'Weight (kg)',
     waist_cm: 'Waist (cm, optional)',
     invalid: 'Check this value.',
+    outOfRange: 'This value is not possible, so it was cleared. Enter a number from {{min}} to {{max}}.',
     required: 'Required.',
   },
   indicators: {

@@ -104,6 +104,8 @@ const ro: TranslationResources = {
     consentRequired: 'Confirmă că ești de acord pentru a continua.',
     parentEmailSame: 'Folosește emailul părintelui, nu pe al tău.',
     heightRange: 'Introdu o înălțime între 50 și 260 cm, cu cel mult o zecimală.',
+    heightImpossible: 'Înălțimea nu este posibilă, așa că a fost ștearsă. Introdu între 50 și 260 cm.',
+    dateImpossible: 'Data nu este posibilă, așa că acea parte a fost ștearsă. Zi 1–31, lună 1–12, un an real.',
     nameTooLong: 'Folosește cel mult 80 de caractere.',
   },
   updates: {

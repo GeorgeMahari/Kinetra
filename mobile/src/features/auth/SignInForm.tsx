@@ -71,7 +71,13 @@ export function SignInForm({ onSubmit }: { onSubmit: (email: string, password: s
         onSubmitEditing={() => void submit()}
         error={msg('password')}
       />
-      <Button testID="submit" label={t('auth.signIn')} loading={submitting} onPress={() => void submit()} />
+      <Button
+        testID="submit"
+        label={t('auth.signIn')}
+        loading={submitting}
+        disabled={!email.trim() || !password}
+        onPress={() => void submit()}
+      />
     </View>
   );
 }

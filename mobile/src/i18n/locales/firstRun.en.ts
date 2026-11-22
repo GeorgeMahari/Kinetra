@@ -18,7 +18,6 @@ const firstRunEn = {
     sexNoneHint: 'Without this, most tests can’t be compared with a norm, so you may get no score.',
     heightLabel: 'Height (cm)',
     heightHint: 'Used with your weight and waist.',
-    heightInvalid: 'Enter a height between 100 and 250 cm.',
     safetyTitle: 'Safety check',
     safetyBody: 'Answer honestly. A “yes” only means some tests wait until you have spoken with a doctor.',
     activityLabel: 'How active are you on a usual week?',

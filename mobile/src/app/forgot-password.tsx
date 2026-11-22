@@ -84,7 +84,7 @@ export default function ForgotPassword() {
               keyboardType="email-address"
               error={errors.email}
             />
-            <Button testID="forgot-send" label={t('auth.sendCode')} loading={busy} onPress={sendCode} />
+            <Button testID="forgot-send" label={t('auth.sendCode')} loading={busy} disabled={!email.trim()} onPress={sendCode} />
           </View>
         ) : step === 'reset' ? (
           <View style={{ gap: spacing.lg }}>
@@ -113,7 +113,13 @@ export default function ForgotPassword() {
               textContentType="newPassword"
               error={errors.password}
             />
-            <Button testID="forgot-reset" label={t('auth.resetSubmit')} loading={busy} onPress={reset} />
+            <Button
+              testID="forgot-reset"
+              label={t('auth.resetSubmit')}
+              loading={busy}
+              disabled={!code.trim() || !password}
+              onPress={reset}
+            />
             <Button variant="ghost" label={t('auth.resendCode')} disabled={busy} onPress={sendCode} />
           </View>
         ) : (

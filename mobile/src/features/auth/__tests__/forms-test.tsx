@@ -16,12 +16,16 @@ function withTheme(ui: React.ReactElement) {
 beforeEach(() => i18n.changeLanguage('en'));
 
 describe('SignInForm', () => {
-  it('validates before calling the server', async () => {
+  it('waits for both fields before it can be sent', async () => {
     const onSubmit = jest.fn();
     await render(withTheme(<SignInForm onSubmit={onSubmit} />));
+    expect(screen.getByTestId('submit')).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId('email'), 'ana@example.com');
+    expect(screen.getByTestId('submit')).toBeDisabled();
     await fireEvent.press(screen.getByTestId('submit'));
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(screen.getAllByText('This field is required.')).toHaveLength(2);
+    await fireEvent.changeText(screen.getByTestId('password'), 'x');
+    expect(screen.getByTestId('submit')).toBeEnabled();
   });
 
   it('submits trimmed credentials', async () => {
@@ -54,13 +58,23 @@ describe('SignUpForm', () => {
     await fireEvent.changeText(screen.getByTestId('dob-year'), dob.year);
   }
 
-  it('requires explicit privacy consent', async () => {
+  it('requires explicit privacy consent: no account until it is given', async () => {
     const onSubmit = jest.fn();
     await render(withTheme(<SignUpForm onSubmit={onSubmit} />));
     await fill();
+    expect(screen.getByTestId('submit')).toBeDisabled();
     await fireEvent.press(screen.getByTestId('submit'));
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(screen.getByText('Please confirm that you agree to continue.')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('consent'));
+    expect(screen.getByTestId('submit')).toBeEnabled();
+  });
+
+  it('clears an impossible date part as soon as it is left', async () => {
+    await render(withTheme(<SignUpForm onSubmit={jest.fn()} />));
+    await fireEvent.changeText(screen.getByTestId('dob-month'), '13');
+    await fireEvent(screen.getByTestId('dob-month'), 'blur');
+    expect(screen.getByTestId('dob-month')).toHaveProp('value', '');
+    expect(screen.getByText(/This date is not possible/)).toBeTruthy();
   });
 
   it('blocks users under 14 on the client', async () => {

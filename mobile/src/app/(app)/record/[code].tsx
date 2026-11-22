@@ -16,7 +16,7 @@ import { SegmentedControl } from '@/components/forms/SegmentedControl';
 import { ErrorState } from '@/components/feedback/States';
 import { TextField } from '@/components/forms/TextField';
 import { Timer } from '@/features/assessments/Timer';
-import { FORMS, parseForm, type FieldError, type FormValues } from '@/features/assessments/forms';
+import { checkNumber, FORMS, missingRequired, parseForm, type FieldError, type FormValues } from '@/features/assessments/forms';
 import { useAssessmentsApi, useInvalidateAssessments } from '@/features/assessments/useAssessments';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -37,7 +37,11 @@ export default function RecordResult() {
   // Saving the same values again (after a timeout, say) reuses the key, so the server returns the
   // result it may already have saved; changed values are a new measurement with a new key.
   const submissionKey = useRef(createSubmissionKeys()).current;
-  const set = (name: string, v: string | boolean) => setValues((prev) => ({ ...prev, [name]: v }));
+  const set = (name: string, v: string | boolean) => {
+    setValues((prev) => ({ ...prev, [name]: v }));
+    // Typing again replaces the refused value: its message goes once there is something new.
+    if (v !== '') setErrors(({ [name]: _gone, ...rest }) => rest);
+  };
 
   // Stopwatch tests: copy the elapsed time into the first empty seconds field.
   const onTimerStop = useCallback(
@@ -84,7 +88,15 @@ export default function RecordResult() {
       <Stack.Screen options={{ title: t(`assess.tests.${testCode}.name`) }} />
       <Screen
         header
-        footer={<Button testID="save-result" label={t('assess.saveResult')} loading={saving} onPress={() => void save()} />}
+        footer={
+          <Button
+            testID="save-result"
+            label={t('assess.saveResult')}
+            loading={saving}
+            disabled={missingRequired(spec, values)}
+            onPress={() => void save()}
+          />
+        }
       >
         <View style={{ gap: spacing.xl }}>
           {formError ? <Notice tone="error" message={formError} testID="record-error" /> : null}
@@ -98,7 +110,11 @@ export default function RecordResult() {
           ) : null}
           {spec.fields.map((f) => {
             const label = t(`assess.fields.${f.name}` as 'assess.fields.reps');
-            const err = errors[f.name] ? t(`assess.fields.${errors[f.name]}` as 'assess.fields.invalid') : undefined;
+            const err = errors[f.name]
+              ? errors[f.name] === 'outOfRange' && (f.kind === 'int' || f.kind === 'decimal')
+                ? t('assess.fields.outOfRange', { min: f.min, max: f.max })
+                : t(`assess.fields.${errors[f.name]}` as 'assess.fields.invalid')
+              : undefined;
             if (f.kind === 'choice') {
               return (
                 <View key={f.name} style={{ gap: spacing.sm }}>
@@ -135,6 +151,14 @@ export default function RecordResult() {
                 label={label}
                 value={typeof values[f.name] === 'string' ? (values[f.name] as string) : ''}
                 onChangeText={(v) => set(f.name, v)}
+                onBlur={() => {
+                  // An impossible value (300 bpm, say) is cleared at once, with the possible range.
+                  const raw = values[f.name];
+                  if (typeof raw === 'string' && checkNumber(f, raw)) {
+                    setValues((prev) => ({ ...prev, [f.name]: '' }));
+                    setErrors((prev) => ({ ...prev, [f.name]: 'outOfRange' }));
+                  }
+                }}
                 keyboardType={f.kind === 'decimal' ? 'numbers-and-punctuation' : 'number-pad'}
                 inputMode={f.kind === 'decimal' ? 'decimal' : 'numeric'}
                 error={err}

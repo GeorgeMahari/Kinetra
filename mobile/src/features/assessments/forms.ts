@@ -154,7 +154,33 @@ export const FORMS: Record<TestCode, FormSpec> = {
 };
 
 export type FormValues = Record<string, string | boolean | undefined>;
-export type FieldError = 'required' | 'invalid';
+export type FieldError = 'required' | 'invalid' | 'outOfRange';
+
+type NumberField = Extract<FieldSpec, { kind: 'int' | 'decimal' }>;
+
+/**
+ * One number field, checked as the person leaves it. `null` when it is fine (or empty: emptiness is
+ * the Save button's business). Out of range or not a number: the value is refused, so the screen
+ * clears it and says which range is possible.
+ */
+export function checkNumber(f: NumberField, raw: string): 'outOfRange' | null {
+  const text = raw.trim().replace(',', '.');
+  if (!text) return null;
+  const pattern = f.kind === 'int' ? /^-?\d+$/ : new RegExp(`^-?\\d+(\\.\\d{1,${f.decimals}})?$`);
+  const n = Number(text);
+  return pattern.test(text) && Number.isFinite(n) && n >= f.min && n <= f.max ? null : 'outOfRange';
+}
+
+/** True while a required field is still empty: the Save button waits for it. */
+export function missingRequired(spec: FormSpec, values: FormValues): boolean {
+  return spec.fields.some((f) => {
+    if (f.kind === 'bool') return false;
+    const raw = values[f.name];
+    if (f.kind === 'choice') return !(typeof raw === 'string' && f.options.includes(raw));
+    if (f.optional) return false;
+    return !(typeof raw === 'string' && raw.trim());
+  });
+}
 
 /** Converts raw form values into API inputs. Never fills in a missing value. */
 export function parseForm(spec: FormSpec, values: FormValues): {
@@ -182,7 +208,7 @@ export function parseForm(spec: FormSpec, values: FormValues): {
     const pattern = f.kind === 'int' ? /^-?\d+$/ : new RegExp(`^-?\\d+(\\.\\d{1,${f.decimals}})?$`);
     const n = Number(text);
     if (!pattern.test(text) || !Number.isFinite(n) || n < f.min || n > f.max) {
-      errors[f.name] = 'invalid';
+      errors[f.name] = 'outOfRange';
       continue;
     }
     inputs[f.name] = n;

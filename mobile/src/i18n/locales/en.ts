@@ -103,6 +103,8 @@ const en = {
     consentRequired: 'Please confirm that you agree to continue.',
     parentEmailSame: 'Use your parent’s email, not your own.',
     heightRange: 'Enter a height between 50 and 260 cm, with at most one decimal.',
+    heightImpossible: 'This height is not possible, so it was cleared. Enter 50 to 260 cm.',
+    dateImpossible: 'This date is not possible, so that part was cleared. Day 1–31, month 1–12, a real year.',
     nameTooLong: 'Use at most 80 characters.',
   },
   updates: {

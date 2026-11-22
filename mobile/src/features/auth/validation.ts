@@ -27,6 +27,7 @@ export interface FieldError {
     | 'consentRequired'
     | 'parentEmailSame'
     | 'heightRange'
+    | 'heightImpossible'
     | 'nameTooLong';
   values?: Record<string, string | number>;
 }

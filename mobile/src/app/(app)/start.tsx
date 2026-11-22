@@ -28,6 +28,7 @@ import { BatteryList, nextBatteryTest, roundItems } from '@/features/score/Batte
 import { markFirstRun } from '@/features/score/session';
 import { useScore, useScoreApi } from '@/features/score/useScore';
 import { useStepBack } from '@/navigation/useStepBack';
+import { parseHeight } from '@/features/auth/validation';
 
 type Step = 'intro' | 'about' | 'safety' | 'tests';
 
@@ -87,11 +88,13 @@ function About({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const save = async () => {
-    const h = height.trim() ? Number(height.replace(',', '.')) : null;
-    if (h !== null && (!Number.isFinite(h) || h < 100 || h > 250)) {
-      setError(t('start.heightInvalid'));
+    const parsed = parseHeight(height);
+    if (parsed.error || parsed.value === null) {
+      setHeight('');
+      setError(t('validation.heightImpossible'));
       return;
     }
+    const h = parsed.value;
     setSaving(true);
     setError(null);
     try {
@@ -130,10 +133,26 @@ function About({ onDone }: { onDone: () => void }) {
         hint={t('start.heightHint')}
         keyboardType="numeric"
         value={height}
-        onChangeText={setHeight}
+        onChangeText={(v) => {
+          setHeight(v);
+          if (v) setError(null);
+        }}
+        onBlur={() => {
+          // An impossible height is cleared at once, with the possible range.
+          if (parseHeight(height).error) {
+            setHeight('');
+            setError(t('validation.heightImpossible'));
+          }
+        }}
         error={error ?? undefined}
       />
-      <Button testID="start-about-next" label={t('start.continue')} loading={saving} onPress={() => void save()} />
+      <Button
+        testID="start-about-next"
+        label={t('start.continue')}
+        loading={saving}
+        disabled={!height.trim()}
+        onPress={() => void save()}
+      />
     </View>
   );
 }
@@ -210,10 +229,16 @@ function Safety({ onDone }: { onDone: () => void }) {
         max={21}
       />
       {error ? <Notice tone="error" message={error} /> : null}
+      {complete ? null : (
+        <AppText testID="start-safety-missing" variant="caption" color="textMuted">
+          {t('start.answerAll')}
+        </AppText>
+      )}
       <Button
         testID="start-safety-next"
         label={t('start.continue')}
         loading={saving}
+        disabled={!complete}
         onPress={() => void save()}
       />
       <AppText variant="caption" color="textMuted">

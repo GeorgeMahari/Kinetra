@@ -1,4 +1,4 @@
-import { FORMS, parseForm } from '../forms';
+import { checkNumber, FORMS, missingRequired, parseForm } from '../forms';
 
 describe('parseForm', () => {
   it('converts valid values, accepting a decimal comma', () => {
@@ -16,12 +16,12 @@ describe('parseForm', () => {
 
   it('flags required, out-of-range and malformed values', () => {
     const r = parseForm(FORMS.hrr_step, { hr_end: '300', hr_60: '12.5' });
-    expect(r.errors).toEqual({ recovery_mode: 'required', hr_end: 'invalid', hr_60: 'invalid' });
+    expect(r.errors).toEqual({ recovery_mode: 'required', hr_end: 'outOfRange', hr_60: 'outOfRange' });
   });
 
   it('rejects too many decimals and non-numbers', () => {
-    expect(parseForm(FORMS.sit_reach, { reach_cm: '3.25' }).errors).toEqual({ reach_cm: 'invalid' });
-    expect(parseForm(FORMS.plank, { seconds: 'abc' }).errors).toEqual({ seconds: 'invalid' });
+    expect(parseForm(FORMS.sit_reach, { reach_cm: '3.25' }).errors).toEqual({ reach_cm: 'outOfRange' });
+    expect(parseForm(FORMS.plank, { seconds: 'abc' }).errors).toEqual({ seconds: 'outOfRange' });
   });
 
   it('accepts negative reach and zero repetitions as real results', () => {
@@ -34,10 +34,30 @@ describe('parseForm', () => {
       variant: 'inverted_row',
       reps: 0,
     });
-    expect(parseForm(FORMS.pulls, { reps: '101' }).errors).toEqual({ variant: 'required', reps: 'invalid' });
+    expect(parseForm(FORMS.pulls, { reps: '101' }).errors).toEqual({ variant: 'required', reps: 'outOfRange' });
   });
 
   it('defaults booleans to false', () => {
     expect(parseForm(FORMS.chair_stand_30s, { reps: '12' }).inputs).toEqual({ reps: 12, used_arms: false });
+  });
+});
+
+describe('checks as the person types', () => {
+  const bpm = FORMS.resting_hr.fields[0] as Extract<(typeof FORMS.resting_hr.fields)[number], { kind: 'int' }>;
+
+  it('refuses an impossible value, such as a resting pulse of 300', () => {
+    expect(checkNumber(bpm, '300')).toBe('outOfRange');
+    expect(checkNumber(bpm, '12')).toBe('outOfRange');
+    expect(checkNumber(bpm, 'abc')).toBe('outOfRange');
+    expect(checkNumber(bpm, '64')).toBeNull();
+    expect(checkNumber(bpm, '')).toBeNull(); // empty is the Save button's business
+  });
+
+  it('keeps Save waiting until every required field has a value', () => {
+    expect(missingRequired(FORMS.resting_hr, {})).toBe(true);
+    expect(missingRequired(FORMS.resting_hr, { bpm: '64' })).toBe(true); // the method is required too
+    expect(missingRequired(FORMS.resting_hr, { bpm: '64', method: 'manual_pulse' })).toBe(false);
+    // Optional fields never hold it back.
+    expect(missingRequired(FORMS.body_measurements, { weight_kg: '70' })).toBe(false);
   });
 });

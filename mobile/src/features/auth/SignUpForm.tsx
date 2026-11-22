@@ -134,7 +134,21 @@ export function SignUpForm({ onSubmit }: { onSubmit: (input: RegisterInput) => P
         label={t('auth.consent')}
         error={msg('privacy_consent')}
       />
-      <Button testID="submit" label={t('auth.signUp')} loading={submitting} onPress={() => void submit()} />
+      <Button
+        testID="submit"
+        label={t('auth.signUp')}
+        loading={submitting}
+        disabled={
+          !email.trim() ||
+          !password ||
+          !dob.day.trim() ||
+          !dob.month.trim() ||
+          !dob.year.trim() ||
+          (minor && !parentEmail.trim()) ||
+          !consent
+        }
+        onPress={() => void submit()}
+      />
     </View>
   );
 }

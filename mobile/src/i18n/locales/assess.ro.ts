@@ -135,6 +135,7 @@ const assessRo = {
     weight_kg: 'Greutate (kg)',
     waist_cm: 'Talie (cm, opțional)',
     invalid: 'Verifică această valoare.',
+    outOfRange: 'Valoarea nu este posibilă, așa că a fost ștearsă. Introdu un număr între {{min}} și {{max}}.',
     required: 'Obligatoriu.',
   },
   indicators: {

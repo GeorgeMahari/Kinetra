@@ -76,7 +76,17 @@ export function ProfileForm({
             label={t('profile.height')}
             hint={t('profile.heightHint')}
             value={height}
-            onChangeText={setHeight}
+            onChangeText={(v) => {
+              setHeight(v);
+              if (v) setErrors((e) => ({ ...e, height: undefined }));
+            }}
+            onBlur={() => {
+              // An impossible height is cleared at once, with the possible range.
+              if (parseHeight(height).error) {
+                setHeight('');
+                setErrors((e) => ({ ...e, height: { key: 'heightImpossible' } }));
+              }
+            }}
             keyboardType="decimal-pad"
             inputMode="decimal"
             maxLength={5}

@@ -18,7 +18,6 @@ const firstRunRo = {
     sexNoneHint: 'Fără asta, majoritatea testelor nu pot fi comparate cu o normă, așa că s-ar putea să nu primești un scor.',
     heightLabel: 'Înălțime (cm)',
     heightHint: 'Se folosește împreună cu greutatea și talia.',
-    heightInvalid: 'Introdu o înălțime între 100 și 250 cm.',
     safetyTitle: 'Verificare de siguranță',
     safetyBody: 'Răspunde sincer. Un „da” înseamnă doar că unele teste așteaptă până vorbești cu un medic.',
     activityLabel: 'Cât de activ ești într-o săptămână obișnuită?',

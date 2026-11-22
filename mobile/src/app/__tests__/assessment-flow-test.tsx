@@ -50,13 +50,21 @@ it('records a result and shows it with provenance and no invented rating', async
   expect(await screen.findByText('No results yet for this test.')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('enter-result'));
 
-  // Validation before sending.
-  await fireEvent.press(await screen.findByTestId('save-result'));
-  expect(screen.getAllByText('Required.').length).toBeGreaterThanOrEqual(1);
+  // Nothing can be sent until the required answers are there.
+  expect(await screen.findByTestId('save-result')).toBeDisabled();
+  await fireEvent.press(screen.getByTestId('save-result'));
   expect(backend.calls.some((c) => c.method === 'POST')).toBe(false);
 
+  // An impossible value is cleared as soon as the field is left, with the possible range.
   await fireEvent.press(screen.getByRole('radio', { name: 'On toes' }));
+  await fireEvent.changeText(screen.getByTestId('field-reps'), '900');
+  await fireEvent(screen.getByTestId('field-reps'), 'blur');
+  expect(screen.getByTestId('field-reps')).toHaveProp('value', '');
+  expect(screen.getByText(/not possible.*from 0 to 200/)).toBeTruthy();
+  expect(screen.getByTestId('save-result')).toBeDisabled();
+
   await fireEvent.changeText(screen.getByTestId('field-reps'), '27');
+  expect(screen.queryByText(/not possible/)).toBeNull();
   await fireEvent.press(screen.getByTestId('save-result'));
 
   await waitFor(() => expect(screen).toHavePathname('/result/r1'));
