@@ -33,6 +33,7 @@ import {
 } from '@/features/onboarding/Steps';
 import { PriorityList, ReadinessCard } from '@/features/onboarding/SummaryViews';
 import { TrailRail } from '@/features/onboarding/TrailRail';
+import { useStepBack } from '@/navigation/useStepBack';
 import {
   useInvalidateOnboarding,
   useOnboardingApi,
@@ -71,6 +72,8 @@ export default function Onboarding() {
   }
 
   const name = stepName(step);
+  // Back goes to the previous question, not out of the questionnaire (the summary closes it).
+  const { leave } = useStepBack(step > 0 && name !== 'summary', () => setStep((s) => Math.max(0, s - 1)));
 
   // Entering the follow-ups step drops questions fetched for earlier answers.
   const [prevName, setPrevName] = useState(name);
@@ -133,7 +136,7 @@ export default function Onboarding() {
     try {
       await save(step);
       await invalidate();
-      router.back();
+      leave(() => router.back());
     } catch (err) {
       setError(errorMessage(t, err));
     } finally {

@@ -27,6 +27,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { BatteryList, nextBatteryTest, roundItems } from '@/features/score/BatteryList';
 import { markFirstRun } from '@/features/score/session';
 import { useScore, useScoreApi } from '@/features/score/useScore';
+import { useStepBack } from '@/navigation/useStepBack';
 
 type Step = 'intro' | 'about' | 'safety' | 'tests';
 
@@ -257,20 +258,27 @@ function Tests() {
 export default function Start() {
   const { user } = useAuth();
   const score = useScore();
-  const [step, setStep] = useState<Step | null>(null);
+  // The steps walked so far, so Back returns one step at a time.
+  const [history, setHistory] = useState<Step[]>([]);
+  const go = (next: Step) => setHistory((h) => [...h, next]);
+  useStepBack(history.length > 1, () => setHistory((h) => h.slice(0, -1)));
   if (!user) return null;
   // Someone who already did the safety check goes straight to the tests.
   const initial: Step = score.data?.intensity_ceiling ? 'tests' : 'intro';
-  const current = step ?? (score.isPending ? null : initial);
+  if (history.length === 0 && !score.isPending) {
+    setHistory([initial]);
+    return null;
+  }
+  const current = history[history.length - 1] ?? null;
   const profileReady = user.profile.sex_for_norms !== 'not_specified' && user.profile.height_cm !== null;
 
   return (
     <Screen>
       <Stack.Screen options={{ title: '' }} />
       {current === null ? <LoadingState /> : null}
-      {current === 'intro' ? <Intro onBegin={() => setStep(profileReady ? 'safety' : 'about')} /> : null}
-      {current === 'about' ? <About onDone={() => setStep('safety')} /> : null}
-      {current === 'safety' ? <Safety onDone={() => setStep('tests')} /> : null}
+      {current === 'intro' ? <Intro onBegin={() => go(profileReady ? 'safety' : 'about')} /> : null}
+      {current === 'about' ? <About onDone={() => go('safety')} /> : null}
+      {current === 'safety' ? <Safety onDone={() => go('tests')} /> : null}
       {current === 'tests' ? <Tests /> : null}
     </Screen>
   );

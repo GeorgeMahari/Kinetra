@@ -1,7 +1,8 @@
 /** Tests first (D49): intro → about you → safety check → the test checklist. */
 import '@/i18n';
 
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { READINESS_QUESTIONS } from '@/api/onboarding';
@@ -12,7 +13,7 @@ import ScoreScreen from '../(app)/score';
 import Start from '../(app)/start';
 
 const TestStub = () => null;
-const routes = { start: Start, score: ScoreScreen, 'test/[code]': TestStub };
+const routes = { start: Start, score: ScoreScreen, 'test/[code]': TestStub, home: TestStub };
 
 beforeEach(() => i18n.changeLanguage('en'));
 
@@ -78,4 +79,42 @@ it('shows the score, what it is made of and how to read it', async () => {
   expect(await screen.findByTestId('score-value')).toHaveTextContent('61');
   expect(screen.getByTestId('area-cardio')).toHaveTextContent(/Heart and lungs/);
   expect(screen.getByText(/50 is the middle/)).toBeTruthy();
+});
+
+it('Back goes one step back through the start, not out of it', async () => {
+  const backend = createFakeBackend();
+  backend.setNewcomer();
+  const updateProfile = jest.fn().mockResolvedValue(TEST_USER);
+  // Like the app: the start opens above another screen.
+  await renderRouter(routes, { initialUrl: '/home', wrapper: providers(backend.request, TEST_USER, { updateProfile }) });
+  await act(() => router.push('/start'));
+  await fireEvent.press(await screen.findByTestId('start-begin'));
+  await fireEvent.changeText(await screen.findByTestId('start-height'), '178');
+  await fireEvent.press(screen.getByTestId('start-about-next'));
+  expect(await screen.findByText('Safety check')).toBeTruthy();
+
+  await act(() => router.back());
+  expect(await screen.findByText('About you')).toBeTruthy();
+  expect(screen).toHavePathname('/start');
+  await act(() => router.back());
+  expect(await screen.findByText('Let’s see where you stand')).toBeTruthy();
+  expect(screen).toHavePathname('/start');
+  // From the first step, Back leaves the start.
+  await act(() => router.back());
+  await waitFor(() => expect(screen).toHavePathname('/home'));
+});
+
+it('leaving the start mid-way to another screen works, without a navigation loop', async () => {
+  const backend = createFakeBackend();
+  backend.setNewcomer();
+  await renderRouter(routes, {
+    initialUrl: '/home',
+    wrapper: providers(backend.request, { ...TEST_USER, profile: { ...TEST_USER.profile, sex_for_norms: 'female', height_cm: 165 } }),
+  });
+  await act(() => router.push('/start'));
+  await fireEvent.press(await screen.findByTestId('start-begin'));
+  expect(await screen.findByText('Safety check')).toBeTruthy();
+  // Like "See your Physical Score" or going home: not a Back, so it must go through.
+  await act(() => router.dismissTo('/home' as never));
+  await waitFor(() => expect(screen).toHavePathname('/home'));
 });
