@@ -199,8 +199,8 @@ night forest in dark mode, and the shell (the hero panels) is forest green.
 ### Dimension icons (2026-11-23)
 
 Each dimension is shown by the company's icon: a person doing the activity on a coloured disc
-(`mobile/assets/dimensions/*.png`, `components/brand/DimensionIcon`). Lifestyle has no icon in that
-set yet and keeps its blaze. The name is always written next to the icon.
+(`mobile/assets/dimensions/*.png`, `components/brand/DimensionIcon`). "Recovery and lifestyle", missing
+from that set, is drawn in the same style (`assets/dimensions/lifestyle.svg`, indigo, a person asleep). The name is always written next to the icon.
 
 Each of the 20 tests has its own icon in the same badge style, coloured by the test's dimension:
 `mobile/assets/tests/*.svg`, built by `mobile/scripts/build-test-icons.py` (edit the script, then

@@ -1,12 +1,15 @@
 /**
- * A dimension's icon: a person doing the activity on a coloured disc (the company's icon set,
- * 2026-11-23). Lifestyle has no icon in that set yet, so it keeps its trail blaze. Decorative to
- * screen readers: the dimension's name is always written next to it.
+ * A dimension's icon: a person doing the activity on a coloured disc. Seven come from the company's
+ * icon set (PNG, 2026-11-23); "recovery and lifestyle", missing from that set, is drawn in the same
+ * style (SVG, scripts/build-test-icons.py). Decorative to screen readers: the dimension's name is
+ * always written next to it.
  */
 import { Image, type ImageSourcePropType, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
-import { Blaze } from '@/components/brand/Blaze';
-import { DIMENSIONS, type DimensionKey } from '@/features/dimensions/dimensions';
+import type { DimensionKey } from '@/features/dimensions/dimensions';
+
+import { DIMENSION_ICON_SVG } from './testIcons.generated';
 
 const ICONS: Partial<Record<DimensionKey, ImageSourcePropType>> = {
   cardio: require('../../../assets/dimensions/cardio.png'),
@@ -19,22 +22,24 @@ const ICONS: Partial<Record<DimensionKey, ImageSourcePropType>> = {
 };
 
 export function hasDimensionIcon(dimension: string): boolean {
-  return dimension in ICONS;
+  return dimension in ICONS || dimension in DIMENSION_ICON_SVG;
 }
 
 export function DimensionIcon({ dimension, size = 32 }: { dimension: DimensionKey; size?: number }) {
   const source = ICONS[dimension];
-  if (!source) {
-    const dim = DIMENSIONS.find((d) => d.key === dimension);
-    return dim ? <Blaze {...dim.blaze} size={size} /> : null;
-  }
+  const xml = DIMENSION_ICON_SVG[dimension];
+  if (!source && !xml) return null;
   return (
     <View
       testID={`dimension-icon-${dimension}`}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Image source={source} style={{ width: size, height: size }} resizeMode="contain" />
+      {source ? (
+        <Image source={source} style={{ width: size, height: size }} resizeMode="contain" />
+      ) : (
+        <SvgXml xml={xml!} width={size} height={size} />
+      )}
     </View>
   );
 }

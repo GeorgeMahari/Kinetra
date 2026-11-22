@@ -30,6 +30,7 @@ PALETTE = {
     "teal": ("#D9FAF4", "#A7F0E3", "#14B8A6", "#5EEAD4"),
     "purple": ("#F1EDFF", "#DCD3FE", "#8B5CF6", "#C4B5FD"),
     "yellow": ("#FEFBD8", "#FDEF96", "#EAB308", "#FDE047"),
+    "indigo": ("#EBEDFF", "#C9CEFC", "#6366F1", "#A5B4FC"),
 }
 
 DIMENSION_COLOUR = {
@@ -337,6 +338,25 @@ def icons() -> dict[str, tuple[str, str]]:
     return out
 
 
+def dimension_icons() -> dict[str, tuple[str, str]]:
+    """Dimension icons drawn here (the other seven come from the company as PNGs): code -> (colour, art)."""
+    T = {k: v[3] for k, v in PALETTE.items()}
+    return {
+        # Recovery and lifestyle: a person asleep in bed under a crescent moon.
+        "lifestyle": (
+            "indigo",
+            shape("M20 70 V52 M80 70 V60", GRAY)
+            + shape("M20 60 H80 V68 H20 Z", T["indigo"])
+            + shape("M26 52 Q26 47 32 47 H40 Q44 47 44 52 V56 H26 Z", "#FFFFFF")
+            + head(36, 47, 5.5)
+            + limb("M42 54 H74", GRAY, 7)
+            + shape("M66 22 A10 10 0 1 0 74 38 A8 8 0 1 1 66 22 Z", "#FDE68A")
+            + stroke("M48 30 H54 L48 36 H54 M56 22 H60 L56 26 H60", 2, PALETTE["indigo"][2])
+            + stroke("M20 70 V74 M80 70 V74"),
+        ),
+    }
+
+
 def main() -> None:
     assets = ROOT / "assets" / "tests"
     assets.mkdir(parents=True, exist_ok=True)
@@ -348,6 +368,15 @@ def main() -> None:
     for code, (dimension, art) in icons().items():
         svg = badge(DIMENSION_COLOUR[dimension], art, code)
         (assets / f"{code}.svg").write_text(svg + "\n", encoding="utf-8", newline="\n")
+        lines.append(f"  {code}: {svg!r},".replace("\\'", "'"))
+    lines.append("};")
+    lines.append("")
+    lines.append("/** Dimension icons drawn in the same style (the other dimensions use the company's PNGs). */")
+    lines.append("export const DIMENSION_ICON_SVG: Record<string, string> = {")
+    dims = ROOT / "assets" / "dimensions"
+    for code, (colour, art) in dimension_icons().items():
+        svg = badge(colour, art, code)
+        (dims / f"{code}.svg").write_text(svg + "\n", encoding="utf-8", newline="\n")
         lines.append(f"  {code}: {svg!r},".replace("\\'", "'"))
     lines.append("};")
     out = ROOT / "src" / "components" / "brand" / "testIcons.generated.ts"
