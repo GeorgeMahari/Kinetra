@@ -14,6 +14,7 @@ import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import type { TestInfo } from '@/api/assessments';
 import type { DimensionCode } from '@/api/onboarding';
@@ -23,7 +24,6 @@ import { IntensityMeter } from '@/components/data/IntensityMeter';
 import { Icon } from '@/design-system/Icon';
 import { PressableScale } from '@/design-system/motion';
 import { Notice } from '@/components/feedback/Notice';
-import { Pictogram } from '@/components/brand/Pictogram';
 import { Screen } from '@/components/layout/Screen';
 import { ErrorState, LoadingState } from '@/components/feedback/States';
 import { useOverview, useTests } from '@/features/assessments/useAssessments';
@@ -89,7 +89,7 @@ function TestTile({
         }}
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Pictogram name={test.code} size={52} />
+          <TestIcon code={test.code} size={56} />
           {!test.allowed ? (
             <Icon name="shield" size={18} color={colors.textMuted} />
           ) : suggested ? (

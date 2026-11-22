@@ -202,6 +202,10 @@ Each dimension is shown by the company's icon: a person doing the activity on a 
 (`mobile/assets/dimensions/*.png`, `components/brand/DimensionIcon`). Lifestyle has no icon in that
 set yet and keeps its blaze. The name is always written next to the icon.
 
+Each of the 20 tests has its own icon in the same badge style, coloured by the test's dimension:
+`mobile/assets/tests/*.svg`, built by `mobile/scripts/build-test-icons.py` (edit the script, then
+run it; it also writes `components/brand/testIcons.generated.ts`) and drawn by `components/brand/TestIcon`.
+
 ### Waymark blazes
 
 Red, blue, yellow and green paints are each paired with a shape (bar, dot, cross, triangle) on a white

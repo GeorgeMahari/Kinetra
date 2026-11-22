@@ -10,6 +10,7 @@ import { Linking, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import type { Indicator, Provenance, TestResult } from '@/api/assessments';
 import { AppText } from '@/design-system/AppText';
 import { AnimatedNumber } from '@/components/data/AnimatedNumber';
@@ -17,7 +18,6 @@ import { BandBar } from '@/components/data/BandBar';
 import { PercentileRuler } from '@/components/data/PercentileRuler';
 import { Icon } from '@/design-system/Icon';
 import { PressableScale } from '@/design-system/motion';
-import { isPictogram, Pictogram } from '@/components/brand/Pictogram';
 import { REGIONS_BY_TEST } from '@/features/body/regions';
 import i18n from '@/i18n';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -193,11 +193,7 @@ function ResultHero({ result }: { result: TestResult }) {
       style={{ backgroundColor: colors.shell, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md, overflow: 'hidden' }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        {isPictogram(result.test_code) ? (
-          <View style={{ borderRadius: radius.md, borderWidth: 1, borderColor: colors.onShellMuted }}>
-            <Pictogram name={result.test_code} size={52} />
-          </View>
-        ) : null}
+        <TestIcon code={result.test_code} size={56} />
         <View style={{ flex: 1, gap: 2 }}>
           <AppText variant="heading" color="onShell" numberOfLines={2}>
             {testName}

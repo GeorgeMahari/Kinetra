@@ -7,10 +7,10 @@ import { ScrollView, View } from 'react-native';
 import Animated, { FadeInRight, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import { headlineIndicator, type TestResult } from '@/api/assessments';
 import { AppText } from '@/design-system/AppText';
 import { PressableScale } from '@/design-system/motion';
-import { Pictogram } from '@/components/brand/Pictogram';
 import { formatValue } from '@/features/assessments/ResultView';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -39,7 +39,7 @@ export function RecentStrip({ results }: { results: TestResult[] }) {
               highlight={{ base: colors.surface, active: colors.brandSoft }}
               style={{ width: 148, padding: spacing.md, gap: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border }}
             >
-              <Pictogram name={r.test_code} size={36} />
+              <TestIcon code={r.test_code} size={40} />
               <AppText variant="caption" numberOfLines={1}>
                 {name}
               </AppText>

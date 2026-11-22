@@ -8,10 +8,10 @@ import { View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import type { TestCode } from '@/api/assessments';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
-import { isPictogram, Pictogram } from '@/components/brand/Pictogram';
 import { Screen } from '@/components/layout/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/feedback/States';
 import { SeriesCard } from '@/features/insights/SeriesCard';
@@ -64,9 +64,7 @@ export default function ProgressDetail() {
                 gap: spacing.md,
               }}
             >
-              {isPictogram(testCode) ? (
-                <Pictogram name={testCode} size={52} variant="bare" color={colors.onShell} />
-              ) : null}
+              <TestIcon code={testCode} size={56} />
               <AppText variant="title" color="onShell" style={{ flex: 1 }} accessibilityRole="header">
                 {testName}
               </AppText>

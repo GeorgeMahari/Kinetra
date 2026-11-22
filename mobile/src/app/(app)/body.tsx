@@ -10,6 +10,7 @@ import { ScrollView, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import type { DimensionKey } from '@/features/dimensions/dimensions';
 import { headlineIndicator, type TestCode, type TestResult } from '@/api/assessments';
@@ -19,7 +20,6 @@ import { AppText } from '@/design-system/AppText';
 import { ZONE_STYLE, ZoneBadge } from '@/components/data/ZoneBadge';
 import { Icon } from '@/design-system/Icon';
 import { PressableScale } from '@/design-system/motion';
-import { Pictogram } from '@/components/brand/Pictogram';
 import { Screen } from '@/components/layout/Screen';
 import { SegmentedControl } from '@/components/forms/SegmentedControl';
 import { ErrorState, LoadingState } from '@/components/feedback/States';
@@ -180,7 +180,7 @@ export default function BodyScreen() {
                       highlight={{ base: colors.surface, active: colors.brandSoft }}
                       style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, paddingHorizontal: spacing.lg }}
                     >
-                      <Pictogram name={code} size={44} />
+                      <TestIcon code={code} size={48} />
                       <View style={{ flex: 1, gap: 3 }}>
                         <AppText variant="label">{tr(`assess.tests.${code}.name`)}</AppText>
                         <AppText variant="caption" color={value ? 'text' : 'unknown'} style={{ fontVariant: ['tabular-nums'] }}>

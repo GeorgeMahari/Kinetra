@@ -8,13 +8,13 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import { headlineIndicator, type TestResult } from '@/api/assessments';
 import type { Battery, BatteryTest, Capacity } from '@/api/personalization';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
 import { Card } from '@/components/layout/Card';
 import { PressableScale } from '@/design-system/motion';
-import { isPictogram, Pictogram } from '@/components/brand/Pictogram';
 import { formatValue } from '@/features/assessments/ResultView';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -72,7 +72,7 @@ export function GoalCard({ latest }: { latest: TestResult[] }) {
               onPress={() => test && router.push({ pathname: '/test/[code]', params: { code: test.test_code } })}
               style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
             >
-              {test && isPictogram(test.test_code) ? <Pictogram name={test.test_code} size={36} /> : null}
+              {test ? <TestIcon code={test.test_code} size={44} /> : null}
               <View style={{ flex: 1, gap: 4 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }}>
                   <AppText variant="label" style={{ flex: 1 }}>

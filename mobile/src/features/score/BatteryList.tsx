@@ -6,8 +6,8 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import type { BatteryItem, PhysicalScore } from '@/api/score';
-import { Pictogram } from '@/components/brand/Pictogram';
 import { AppText } from '@/design-system/AppText';
 import { Icon } from '@/design-system/Icon';
 import { PressableScale } from '@/design-system/motion';
@@ -51,7 +51,7 @@ export function BatteryList({ items }: { items: BatteryItem[] }) {
               borderTopColor: colors.border,
             }}
           >
-            <Pictogram name={b.test_code} size={40} />
+            <TestIcon code={b.test_code} size={44} />
             <View style={{ flex: 1, gap: 2 }}>
               <AppText variant="label" style={b.done ? { color: colors.textMuted } : undefined}>
                 {name}

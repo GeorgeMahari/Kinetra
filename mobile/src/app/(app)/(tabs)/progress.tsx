@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import type { TestCode } from '@/api/assessments';
 import { AppText } from '@/design-system/AppText';
 import { Card } from '@/components/layout/Card';
@@ -12,7 +13,6 @@ import { SeriesCard } from '@/features/insights/SeriesCard';
 import { SectionHeader } from '@/components/layout/ListRow';
 import { useDashboard, useProgress } from '@/features/insights/useInsights';
 import { ActivityCalendar } from '@/features/progress/ActivityCalendar';
-import { isPictogram, Pictogram } from '@/components/brand/Pictogram';
 import { useTheme } from '@/design-system/ThemeProvider';
 
 function TestProgress({ code }: { code: TestCode }) {
@@ -52,7 +52,7 @@ function TestProgress({ code }: { code: TestCode }) {
             minHeight: 44,
           }}
         >
-          {isPictogram(code) ? <Pictogram name={code} size={36} /> : null}
+          <TestIcon code={code} size={44} />
           <View style={{ flex: 1, gap: 2 }}>
             <AppText variant="heading">{testName}</AppText>
             <AppText variant="caption" color="brandText">

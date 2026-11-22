@@ -9,6 +9,7 @@ import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { TestIcon } from '@/components/brand/TestIcon';
 import { headlineIndicator, type TestCode } from '@/api/assessments';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
@@ -16,7 +17,6 @@ import { LineChart } from '@/components/charts/LineChart';
 import { IntensityMeter } from '@/components/data/IntensityMeter';
 import { Icon } from '@/design-system/Icon';
 import { Notice } from '@/components/feedback/Notice';
-import { Pictogram } from '@/components/brand/Pictogram';
 import { Disclosure } from '@/components/layout/Disclosure';
 import { Screen } from '@/components/layout/Screen';
 import { ErrorState, LoadingState } from '@/components/feedback/States';
@@ -136,9 +136,7 @@ export default function TestDetail() {
             testID="test-hero"
           >
             <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-              <View style={{ borderRadius: radius.md, borderWidth: 1, borderColor: colors.onShellMuted }}>
-                <Pictogram name={testCode} size={72} />
-              </View>
+              <TestIcon code={testCode} size={76} />
               <View style={{ flex: 1, gap: spacing.xs }}>
                 <AppText variant="title" color="onShell" numberOfLines={2}>
                   {t(`assess.tests.${testCode}.name`)}
