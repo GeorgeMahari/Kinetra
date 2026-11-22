@@ -157,6 +157,33 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
 
   let battery: unknown = null;
   let extraTests: unknown[] = [];
+  // The Physical Score (D48): an established user by default; setNewcomer() starts from nothing.
+  let ceiling: string | null = 'submaximal';
+  const scoreDone = new Set<string>(['body_measurements', 'resting_hr', 'hrr_step', 'pushups', 'chair_stand_30s', 'single_leg_stance', 'sit_reach']);
+  const scoreView = () => {
+    const codes = ceiling && ceiling !== 'non_exertional'
+      ? ['body_measurements', 'resting_hr', 'hrr_step', 'pushups', 'chair_stand_30s', 'single_leg_stance', 'sit_reach']
+      : ['body_measurements', 'resting_hr', 'single_leg_stance', 'sit_reach'];
+    const areaOf: Record<string, string> = {
+      body_measurements: 'body', resting_hr: 'cardio', hrr_step: 'cardio', pushups: 'strength', chair_stand_30s: 'strength',
+      single_leg_stance: 'balance', sit_reach: 'mobility',
+    };
+    const items = codes.map((c) => ({ test_code: c, area: areaOf[c], done: scoreDone.has(c) }));
+    const complete = items.every((b) => b.done);
+    const areaScores: Record<string, number> = { cardio: 58, strength: 64, body: 75, balance: 50, mobility: 40 };
+    const weights: Record<string, number> = { cardio: 30, strength: 25, body: 20, balance: 15, mobility: 10 };
+    const areas = Object.keys(weights).map((a) => {
+      const measured = items.some((b) => b.area === a && b.done);
+      return { area: a, weight: weights[a], status: measured ? 'rated' : 'not_measured', score: measured ? areaScores[a] : null, dimensions: [] };
+    });
+    return {
+      version: 'score-1', score: complete ? 61 : null, complete, rated_weight: complete ? 100 : 0, min_rated_weight: 50,
+      intensity_ceiling: ceiling, areas, battery: items,
+      previous: complete ? { score: 57, as_of: '2026-10-14T23:59:59.999999Z' } : null, change: complete ? 4 : null,
+      last_tested_at: complete ? '2026-11-12T12:00:00Z' : null, retest_due_at: complete ? '2099-12-10T12:00:00Z' : null,
+      computed_at: '2026-11-12T12:00:00Z',
+    };
+  };
   let sportProfile: unknown = null;
   // Like the server (D46): a save with a known Idempotency-Key returns the result it saved.
   const savedByKey = new Map<string, ReturnType<typeof pushupResult>>();
@@ -175,6 +202,14 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
         return SPORTS;
       case 'GET /onboarding':
         return status;
+      case 'GET /score':
+        return scoreView();
+      case 'POST /onboarding/screening': {
+        const b = options.body as { readiness: Record<string, boolean> };
+        const consult = ['heart_condition', 'chest_pain', 'dizziness_or_fainting'].some((q) => b.readiness[q]);
+        ceiling = consult ? 'non_exertional' : 'submaximal';
+        return { result: consult ? 'consult' : 'clear', intensity_ceiling: ceiling, reasons: [], answered_at: '2026-11-12T12:00:00Z', version: 'kinetra-readiness-2' };
+      }
       case 'PUT /onboarding/draft': {
         const b = options.body as { step: number; answers: OnboardingStatus['draft'] };
         status = { status: 'in_progress', step: b.step, draft: b.answers, completed_at: null };
@@ -206,7 +241,8 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
       case 'GET /assessments/results?test_code=pushups':
         return results;
       case 'POST /assessments/results': {
-        const b = options.body as { inputs: { reps: number } };
+        const b = options.body as { test_code?: string; inputs: { reps: number } };
+        if (b.test_code) scoreDone.add(b.test_code);
         const idem = options.headers?.['Idempotency-Key'];
         let r = idem ? savedByKey.get(idem) : undefined;
         if (!r) {
@@ -356,7 +392,12 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
   const setSportProfile = (p: unknown) => {
     sportProfile = p;
   };
-  return { calls, timeoutNextSaves, resultCount: () => results.length, seedResult, setRecommendations, setReportedSleep, setBattery, setSportProfile, request: request as unknown as AuthContextValue['request'], getStatus: () => status };
+  /** A new account: no safety check, no tests, no score. */
+  const setNewcomer = () => {
+    ceiling = null;
+    scoreDone.clear();
+  };
+  return { setNewcomer, calls, timeoutNextSaves, resultCount: () => results.length, seedResult, setRecommendations, setReportedSleep, setBattery, setSportProfile, request: request as unknown as AuthContextValue['request'], getStatus: () => status };
 }
 
 const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };

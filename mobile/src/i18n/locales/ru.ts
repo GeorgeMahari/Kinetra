@@ -8,6 +8,7 @@ import redesignProfileRu from './redesignProfile.ru';
 import planRu from './plan.ru';
 import progressionRu from './progression.ru';
 import personalRu from './personal.ru';
+import firstRunRu from './firstRun.ru';
 import type { TranslationResources } from './en';
 
 const ru: TranslationResources = {
@@ -18,6 +19,7 @@ const ru: TranslationResources = {
   ...progressionRu,
   ...planRu,
   ...personalRu,
+  ...firstRunRu,
   ...hybridRu,
   ...redesignAuthRu,
   ...redesignProfileRu,
@@ -198,8 +200,8 @@ const ru: TranslationResources = {
     priorityTitle: 'С чего начать',
     allTestsTitle: 'Интенсивность тестов',
     noReasons: 'Часть вашего полного профиля',
-    cardTitleStart: 'Настройте профиль',
-    cardBodyStart: 'Около 3 минут. Так Kinetra поймёт, какие оценки вам подходят.',
+    cardTitleStart: 'Настройте свой план',
+    cardBodyStart: 'Около 3 минут. Ваши цели и виды спорта подстроят план и советы.',
     cardTitleContinue: 'Продолжить настройку',
     cardBodyContinue: 'Продолжите с того места, где остановились.',
     cardStart: 'Начать',

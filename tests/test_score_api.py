@@ -135,6 +135,9 @@ class TestScore:
             )
         assert post(api, newcomer, "pushups", {"variant": "toes", "reps": 45}).status_code == 201
         s = api.get(f"{V}/score", headers=newcomer).json()
+        due = {b["test_code"]: b["due"] for b in s["battery"]}
+        assert due["pushups"] is False and due["sit_reach"] is True
+        assert all(b["last_at"] for b in s["battery"])
         assert s["previous"]["score"] == first
         assert s["score"] > first and s["change"] == s["score"] - first
 

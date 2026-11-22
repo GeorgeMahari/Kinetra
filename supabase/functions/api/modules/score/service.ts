@@ -39,6 +39,8 @@ export async function physicalScore(db: Db, user: User) {
     if (before.score !== null) previous = { score: before.score, as_of: at(dayStart - 1n) };
   }
   const oldest = current.oldest_battery_result_at;
+  const now = nowUtc();
+  const nowUs = now.epochMicros();
   return {
     version: current.version,
     score: current.score,
@@ -47,11 +49,19 @@ export async function physicalScore(db: Db, user: User) {
     min_rated_weight: rules.MIN_RATED_WEIGHT,
     intensity_ceiling: ceiling,
     areas: current.areas,
-    battery: current.battery,
+    // Per test: when it was last done, and whether it is due again (RETEST_AFTER_DAYS later).
+    battery: current.battery.map((b) => {
+      const r = latest.get(b.test_code);
+      return {
+        ...b,
+        last_at: r ? at(r.performed_at) : null,
+        due: r ? nowUs - r.performed_at >= BigInt(rules.RETEST_AFTER_DAYS) * DAY_US : false,
+      };
+    }),
     previous,
     change: previous && current.score !== null ? current.score - previous.score : null,
     last_tested_at: at(newest),
     retest_due_at: oldest === null ? null : at(oldest + BigInt(rules.RETEST_AFTER_DAYS) * DAY_US),
-    computed_at: nowUtc(),
+    computed_at: now,
   };
 }

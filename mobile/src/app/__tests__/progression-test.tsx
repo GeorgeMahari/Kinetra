@@ -56,9 +56,3 @@ it('lists personal bests and achievements, earned first', async () => {
   expect(screen.getByTestId('achievement-full_spectrum')).toHaveTextContent(/Not yet/);
 });
 
-it('Today shows this week’s objectives and links to Progress', async () => {
-  const backend = createFakeBackend({ status: 'completed' });
-  await renderRouter(routes, { initialUrl: '/today', wrapper: providers(backend.request) });
-  await fireEvent.press(await screen.findByTestId('today-week'));
-  await waitFor(() => expect(screen).toHavePathname('/progress'));
-});

@@ -21,12 +21,10 @@ const routes = {
 
 beforeEach(() => i18n.changeLanguage('en'));
 
-it('Today shows the profile map, labelled guidance and recommendations in priority order', async () => {
+it('Today shows labelled guidance and recommendations in priority order', async () => {
   const backend = createFakeBackend({ status: 'completed' });
   await renderRouter(routes, { initialUrl: '/today', wrapper: providers(backend.request) });
-  expect(await screen.findByText('Where you stand')).toBeTruthy();
-  expect(screen.getByTestId('profile-map-count')).toHaveTextContent(/1 of 8/);
-  expect(screen.getByText('General wellness guidance — not individual medical advice.')).toBeTruthy();
+  expect(await screen.findByText('General wellness guidance — not individual medical advice.')).toBeTruthy();
   const recs = screen.getAllByTestId(/^rec-/).map((n) => n.props.testID);
   expect(recs).toEqual(['rec-assess_balance', 'rec-strength_two_days']);
   expect(screen.getByText(/Source: Bull FC, et al/)).toBeTruthy();

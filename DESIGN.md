@@ -280,6 +280,7 @@ Achievement badges are diamonds (a waymark turned 45°). Pictograms sit on round
 **Don't:**
 
 - Colour a result or a change as good or bad.
-- Show an overall score, a ranking or a comparison with other people.
+- Show a ranking or a comparison with other people. The one overall number is the Physical Score
+  (D48): a neutral figure on the shell, never coloured by how good it is.
 - Use amber or red for anything other than safety notes and errors.
 - Add a loop that runs forever. Use `useVisibleLoop` with `AMBIENT_REPEATS`.

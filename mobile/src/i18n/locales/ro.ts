@@ -8,6 +8,7 @@ import redesignProfileRo from './redesignProfile.ro';
 import planRo from './plan.ro';
 import progressionRo from './progression.ro';
 import personalRo from './personal.ro';
+import firstRunRo from './firstRun.ro';
 import type { TranslationResources } from './en';
 
 const ro: TranslationResources = {
@@ -18,6 +19,7 @@ const ro: TranslationResources = {
   ...progressionRo,
   ...planRo,
   ...personalRo,
+  ...firstRunRo,
   ...hybridRo,
   ...redesignAuthRo,
   ...redesignProfileRo,
@@ -198,8 +200,8 @@ const ro: TranslationResources = {
     priorityTitle: 'De unde începem',
     allTestsTitle: 'Intensitatea testelor',
     noReasons: 'Face parte din profilul tău complet',
-    cardTitleStart: 'Configurează-ți profilul',
-    cardBodyStart: 'Circa 3 minute. Astfel Kinetra află ce evaluări ți se potrivesc.',
+    cardTitleStart: 'Personalizează-ți planul',
+    cardBodyStart: 'Circa 3 minute. Obiectivele și sporturile tale adaptează planul și sfaturile.',
     cardTitleContinue: 'Continuă configurarea',
     cardBodyContinue: 'Reia de unde ai rămas.',
     cardStart: 'Începe',

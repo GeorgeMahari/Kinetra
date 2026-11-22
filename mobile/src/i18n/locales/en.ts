@@ -8,6 +8,7 @@ import redesignProfileEn from './redesignProfile.en';
 import planEn from './plan.en';
 import progressionEn from './progression.en';
 import personalEn from './personal.en';
+import firstRunEn from './firstRun.en';
 
 const en = {
   assess: assessEn,
@@ -17,6 +18,7 @@ const en = {
   ...progressionEn,
   ...planEn,
   ...personalEn,
+  ...firstRunEn,
   ...hybridEn,
   ...redesignAuthEn,
   ...redesignProfileEn,
@@ -197,8 +199,8 @@ const en = {
     priorityTitle: 'Where to start',
     allTestsTitle: 'Test intensity',
     noReasons: 'Part of your complete profile',
-    cardTitleStart: 'Set up your profile',
-    cardBodyStart: 'About 3 minutes. This tells Kinetra which assessments suit you.',
+    cardTitleStart: 'Personalise your plan',
+    cardBodyStart: 'About 3 minutes. Your goals and sports tailor the plan and the advice.',
     cardTitleContinue: 'Continue setting up',
     cardBodyContinue: 'Pick up where you left off.',
     cardStart: 'Start',
