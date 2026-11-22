@@ -80,7 +80,6 @@ loading), `TextField` (label, error, password visibility toggle), `Checkbox`, `C
 | Ring `Timer` | countdown or stopwatch | the form spec timer | fills towards the limit and turns green with a success haptic |
 
 The mapping from interpretation scheme to visual is in `features/assessments/interpretationVisual.ts`.
-Which visual each screen uses is in `docs/DATA_VISUALIZATION_MAPPING.md`.
 
 ## 6. The body map (illustrative anatomy)
 

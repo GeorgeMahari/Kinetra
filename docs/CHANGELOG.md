@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-11-22: One API, simpler repository
+
+The product is being simplified for the company's evaluation (decisions in D47 and the plan
+approved on 2026-11-22).
+
+- **One backend.** The Supabase Edge Function is the only API. The FastAPI backend, Alembic, the
+  Render blueprint, the PC tunnel scripts and the Python-to-TypeScript comparison tools are removed.
+- **Migrations** are the numbered SQL files in `db/sql/`, already the exact rendering of Alembic.
+- **Tests.** `tests/` is a black-box API suite: it migrates `kinetra_test`, starts the function with
+  Deno and runs 175 tests over HTTP. CI runs it with the Deno unit tests, and adds ESLint for the app
+  and pushes to `George`.
+- **Docs.** 19 snapshot reports, audits and plans are removed. Their still-true content moved to:
+  - `OPERATIONS.md`: deploy, migrations, secrets, backups;
+  - `BEFORE_LAUNCH.md`: legal, safety, budget;
+  - a rewritten README.
+
 ## 2026-11-21: The API runs without an email provider
 
 Email is optional, so the function can go live on free services only.

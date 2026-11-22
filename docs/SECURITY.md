@@ -78,27 +78,24 @@ Logs contain user IDs only, never emails, passwords, tokens or health values.
 
 | Scope | Result |
 |---|---|
-| Python runtime deps (`pip-audit`) | **No known vulnerabilities.** Build tool `setuptools` was updated to ≥ 84.1. |
 | npm (`npm audit`) | 21 moderate and 1 low, all in **test tooling** (Jest's `glob`/`minimatch` chain) and `@expo/fingerprint` (build-time file hashing). |
 
 None of these npm packages ship in the app bundle, and their attack vectors (untrusted glob patterns)
 don't occur in this project. The suggested `npm audit fix --force` would downgrade Expo to SDK 52, so
 it is deliberately not applied. Re-check when Expo publishes updated tooling.
 
-## Known limitations (accepted for the MVP)
+## Known limitations (accepted while in development)
 
-- **Rate limiter** is in-process: correct for a single API process, but a multi-instance deployment needs a
-  shared store (Redis or PostgreSQL).
 - **Registration** reveals whether an email exists (409). This is a usual trade-off for a clear sign-up
-  experience; a production version could switch to a verification email.
-- **Email delivery:** verification and password reset exist, using 6-digit codes stored as HMACs,
-  with 15-minute expiry, 5 attempts and single use; a reset revokes all sessions. Real delivery needs an
-  SMTP provider to be configured. Until then, development prints codes in the API log, and production
-  refuses to start with the console backend.
+  experience. A production version could switch to a verification email.
+- **Email is disabled** in production for now. Verification and password reset exist: 6-digit codes
+  stored as HMACs, 15-minute expiry, 5 attempts, single use, and a reset revokes all sessions. While
+  email is off they answer `503 email_unavailable`, and 14- and 15-year-olds cannot register.
 - **Forgot-password timing:** it answers identically for known and unknown emails, but sending real mail
-  takes longer. Before production, move sending to a background task so timing reveals nothing.
-- **Web client** stores the refresh token in sessionStorage. It is a dev preview only; production web
-  should use an httpOnly SameSite cookie.
-- **Under-16s** are refused rather than supported, because there is no parental-consent flow yet.
+  takes longer. Before launch, move sending to a background task, so timing reveals nothing.
+- **Web client** stores the refresh token in sessionStorage. It is a development preview only. A
+  production web client should use an httpOnly SameSite cookie.
 - **Safety and scientific text** in Romanian and Russian needs native-speaker review before release
   (see SCIENCE.md).
+- **Legal and compliance work** (privacy policy, DPIA, processor agreements) is not done. See
+  [BEFORE_LAUNCH.md](BEFORE_LAUNCH.md).

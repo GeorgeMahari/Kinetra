@@ -1,5 +1,5 @@
 /**
- * Illustrative anatomy (approved 2026-11-15, see docs/DATA_VISUALIZATION_MAPPING.md section 4).
+ * Illustrative anatomy (approved 2026-11-15, see docs/DESIGN_SYSTEM.md, the body map).
  *
  * Which body areas each test's protocol (and each plan task) uses, taken from the test instructions.
  * It does NOT measure those areas: there is no per-area score anywhere. The figure colours areas only

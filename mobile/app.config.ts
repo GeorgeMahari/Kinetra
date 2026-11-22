@@ -15,7 +15,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     if (!/^https:\/\/[^/\s]+/.test(url) || /localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\./.test(url)) {
       throw new Error(
         `EAS build "${profile}" needs EXPO_PUBLIC_API_URL set to the public HTTPS API ` +
-          `(see docs/PRIVATE_DISTRIBUTION_GUIDE.md). Got: "${url || '(unset)'}"`,
+          `(see docs/OTA_UPDATE_AND_RELEASE_WORKFLOW.md). Got: "${url || '(unset)'}"`,
       );
     }
   }

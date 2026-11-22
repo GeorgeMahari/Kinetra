@@ -1,8 +1,8 @@
 # Science notes
 
 How Kinetra's assessment logic is grounded, and where its limits are. Every rule here is
-implemented deterministically in `backend/app/modules/*/rules.py` and covered by unit tests
-with known inputs.
+implemented deterministically in `supabase/functions/api/modules/*` (pure rule files) and
+covered by tests with known inputs.
 
 ## 1. Pre-exercise readiness screening (`kinetra-readiness-2`)
 

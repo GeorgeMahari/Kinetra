@@ -30,8 +30,7 @@ import { useScreenScroll } from '@/components/layout/Screen';
 /** Whether a box at `top` (window coordinates) with `height` overlaps a window of `windowHeight`. */
 /**
  * How many times an ambient loop (beacon, ring, flame) plays each time it comes into view, before it
- * rests. Measured on the emulator, any running loop forces a frame every vsync (PERFORMANCE_REPORT,
- * step 2 and the redesign pass); a few pulses draw the eye just as well and then the screen goes idle.
+ * rests. Measured on the emulator, any running loop forces a frame every vsync; a few pulses draw the eye just as well and then the screen goes idle.
  */
 export const AMBIENT_REPEATS = 4;
 

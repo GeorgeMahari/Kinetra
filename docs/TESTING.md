@@ -1,42 +1,45 @@
 # Testing strategy
 
-Totals at Milestone 8: **backend 217**, **mobile 119**, all passing.
-
 ## Layers
 
 | Layer | What | Where | Database |
 |---|---|---|---|
-| Pure rules | Engine calculations with hand-computed values, reference band boundaries, coverage edges; onboarding, insights and progression rules | `backend/tests/test_*_rules.py`, `test_engine.py`, `test_security_unit.py` | No |
-| API | Each module through HTTP: validation, ownership, history, export, cascade deletion | `backend/tests/test_*_api.py` | `kinetra_test` |
-| Migrations | Models and migrations in sync (autogenerate diff is empty), constraints, downgrade and upgrade | `test_migrations.py` | `kinetra_test` |
-| HTTP hardening | Headers, 413 for large or chunked bodies, production docs off and HSTS, JWT secret required, no leaked internals | `test_security_hardening.py` | No |
-| End-to-end | One user through every module, then deletion leaving zero rows; heavy-account performance budget (400 results, each endpoint < 1 s; measured 19–74 ms) | `test_journey.py` | `kinetra_test` |
-| Mobile units | Validation, form parsing, flow logic, recommendation text, chart ticks, stepper | `mobile/src/**/__tests__` | — |
-| Mobile components | Forms, result view, series card (tooltip and table view), states, banner, profile map | `__tests__/*-test.tsx` | — |
-| Mobile flows | Real route tree: boot, protected routes, sign-in/out routing (regression), onboarding journey with the exact payload, assessment record flow, dashboard, progress, check-in | `src/app/__tests__` | In-memory fake backend |
-| Manual / visual | Charts in headless Edge (light and dark); the app on an Android emulator via Expo Go | — | Dev DB |
+| API rules (unit) | Engine, validation, plans, personalisation and rounding against golden cases; config refusals; email | `supabase/functions/api/tests/*_test.ts` (Deno) | No |
+| API (black box) | Each module over real HTTP against the running function: validation, ownership, history, export, cascade deletion, parental consent, recovery, email disabled, concurrency | `tests/test_*_api.py` (pytest) | `kinetra_test` |
+| Migrations | `db/sql` numbered without gaps, the database at the last version, constraints | `tests/test_migrations.py` | `kinetra_test` |
+| HTTP hardening | Security headers, 413 for large bodies, error envelope | `tests/test_security_hardening.py`, `test_health_and_errors.py` | No |
+| End-to-end | One user through every module, then deletion leaving zero rows; heavy-account performance budget | `tests/test_journey.py` | `kinetra_test` |
+| Mobile units | Validation, form parsing, flow logic, recommendation text, chart ticks | `mobile/src/**/__tests__` | — |
+| Mobile components and flows | Real route tree with an in-memory fake API: boot, protected routes, onboarding, test recording, dashboard | `mobile/src/app/__tests__`, `__tests__/*-test.tsx` | — |
+| Deployed | Smoke test, client-IP probe, sign-in load against the live function | `infra/supabase/` (see OPERATIONS.md) | Production, throwaway accounts |
 
 ## Rules for writing tests
 
 - Scientific calculations are tested against values computed by hand, and boundaries are tested
   exactly at the cut-points.
-- Every "no interpretation" path is tested (outside the age range, sex not specified, stopped early,
-  BMI ≥ 35 for the waist-to-height ratio…), so the product never invents a classification.
+- Every "no interpretation" path is tested, so the product never invents a classification. Examples:
+  - outside the age range;
+  - sex not specified;
+  - test stopped early.
 - Privacy: each module has an isolation test (user B never sees user A) and is covered by the cascade
   deletion check.
 - Mobile flow tests assert the exact request body sent, so a skipped answer stays absent (never `0`).
-- Bugs get a regression test first. For example, `auth-routing-test.tsx` reproduced the "Unmatched Route"
-  after sign-in before the fix.
+- Bugs get a regression test first.
 
 ## Running
 
 ```bash
-# backend (DB tests need POSTGRES_PASSWORD and the db container; they wipe kinetra_test only)
-cd backend && pytest && ruff check app tests alembic && mypy app && pip-audit --skip-editable
+# API: Deno unit tests, lint and types
+cd supabase/functions/api && deno task test && deno lint && deno check index.ts
+
+# API: black-box suite. It wipes and migrates kinetra_test from db/sql, then starts the function
+# with deno on a free port. It needs POSTGRES_PASSWORD and `docker compose up -d db`.
+python -m venv tests/.venv && tests/.venv/Scripts/pip install -r tests/requirements.txt   # once
+tests/.venv/Scripts/python -m pytest tests
 
 # mobile
-cd mobile && npm test && npm run typecheck && npx expo-doctor
+cd mobile && npm test && npm run typecheck && npx expo lint && npx expo-doctor
 ```
 
-Run backend suites one at a time: two concurrent runs against `kinetra_test` will block each other,
-because each run drops and recreates the schema.
+`KINETRA_TEST_API_URL=<url>` runs the suite against a function that is already running on the same
+test database. Run one suite at a time: two runs against `kinetra_test` block each other.

@@ -422,3 +422,16 @@ server could tell a retry from a new measurement, and the same values twice can 
 - **Rejected:** fixing `performed_at` on the client (the server allows only 5 minutes in the future,
   so a phone with a fast clock would start failing), and merging identical values saved close
   together (it would silently merge real repeated measurements).
+
+### D47 — One API: the Edge Function; schema as numbered SQL (2026-11-22)
+
+The same API existed twice: FastAPI (Python) and its port to a Supabase Edge Function (TypeScript),
+kept identical down to Python's rounding. Every rule change had to be written and verified twice.
+The Edge Function is live, free and always online, so it stays and the Python API is removed.
+
+- **Migrations** are the numbered SQL files in `db/sql/`. They reproduce the Alembic schema exactly
+  (compared with `pg_dump`). The version stays in `alembic_version`, so production needed no change.
+- **Tests:** the API suite runs over HTTP against the function. Python-only unit tests were dropped;
+  the Deno tests keep the golden cases exported from Python before the removal.
+- **Kept on purpose:** `shared/pymath.ts`. Stored values were rounded with Python's rules, so new
+  values must round the same way.

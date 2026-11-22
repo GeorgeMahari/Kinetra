@@ -45,7 +45,7 @@ map shows how well each dimension is *known*, not how good it is.
 
 ## Capabilities and Constraints
 
-- Stack: Expo SDK 58, React Native 0.88, TypeScript, Expo Router; FastAPI + PostgreSQL backend.
+- Stack: Expo SDK 58, React Native 0.88, TypeScript, Expo Router; an API on Deno (Supabase Edge Function) with PostgreSQL.
 - Languages: English, Romanian, Russian, all with full parity. Light and dark themes plus Automatic.
 - Safety is enforced on the server: tests above the user's intensity ceiling are hidden and refused;
   maximal-effort tests are adults-only; a "consult" screening suppresses effort recommendations.
