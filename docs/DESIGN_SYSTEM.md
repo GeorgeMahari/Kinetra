@@ -49,7 +49,6 @@ right.
 |---|---|---|
 | `Blaze` | `components/brand/Blaze.tsx` | a dimension's waymark (shape and paint on a white plate) |
 | `Pictogram` | `components/brand/Pictogram.tsx` | 18 trail-sign figures (tests and plan tasks); `sign` variant on a forest plate, `bare` variant on the shell; `isPictogram()` guards unknown codes |
-| `BadgeArt` | `features/progression/BadgeArt.tsx` | achievement diamonds with glyphs; locked badges are outlined |
 | `Logo` | `components/brand/Logo.tsx` | the Kinetra mark |
 | `Icon`, `TabIcon` | `design-system/Icon.tsx`, `navigation/TabIcon.tsx` | 24-px line icons in the same stroke family |
 
@@ -76,7 +75,6 @@ loading), `TextField` (label, error, password visibility toggle), `Checkbox`, `C
 | `IntensityMeter` | a test's effort level (3 bars) | the test catalogue `intensity` | — |
 | `AnimatedNumber` | a metric that counts up | any value | jumps straight to the value under Reduce Motion |
 | `ProfileMap` | eight spokes; a point per rated dimension, positioned by its norm level | dashboard `profile_map` standings (D40) | the area grows from the centre on first show |
-| `Meter` | the level and objective progress | progression | `tone="shell"` on forest panels |
 | Ring `Timer` | countdown or stopwatch | the form spec timer | fills towards the limit and turns green with a success haptic |
 
 The mapping from interpretation scheme to visual is in `features/assessments/interpretationVisual.ts`.
@@ -99,19 +97,10 @@ The conditions from the 2026-11-15 approval are built in:
   test page.
 - **Reduce Motion** is respected for the focus zoom and the entrances.
 
-## 7. Gamification surfaces
+## 7. Gamification surfaces (removed)
 
-All of these come from the existing progression and plan rules (engine progression-2 and plan-1). The
-UI adds no rules.
-
-| Surface | Where | Data |
-|---|---|---|
-| Level hero (big level figure, streak chip, meter) | Progress tab | `/progression` level, points, next_level_at, streak_weeks |
-| Achievement diamonds row and badge grid | `/achievements`, Progress (first 3) | `/progression` achievements |
-| Personal-best tiles | Progress | `/progression` personal_bests (tap opens the result) |
-| Plan hero (trail of markers, day streak flame, level) | Plan tab | `/plans/current` |
-| Today step card (streak and task pictograms) | Today | `/plans/current` |
-| Newly earned notices | Progress | `/progression` newly_earned |
+Levels, points, achievements, streaks, weekly objectives and celebrations were removed on 2026-11-22
+(D50). The Physical Score hero and its area rows (`features/score`) are the summary surfaces now.
 
 ## 8. Screen map (what each screen leads with)
 

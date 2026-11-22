@@ -51,8 +51,8 @@ tests/             Deno unit tests with golden fixtures (tests/fixtures)
 | `assessments` | Test catalogue, results (append-only, idempotent saves), measurements, overview; **engine** (pure) |
 | `personalization` | What matters to each person: capacities, sport/goal/test knowledge, the battery (D43, D44) |
 | `insights` | Progress series, profile map standings, general and personal recommendations |
-| `progression` | Points, levels, achievements, personal bests, weekly objectives, streaks |
-| `plans` | Health zones, the 8-week plan, daily tasks and targets |
+| `score` | The Physical Score (score-1) and the first-run battery |
+| `plans` | Health zones, the 8-week plan (plan-3: 5 % a week, Sunday off), tasks and targets |
 | `devices` | Read-only Health Connect import into `measurements` (D38) |
 
 **Dependency direction.** A domain that consumes another's results imports that domain's `service` (or
@@ -116,7 +116,7 @@ mobile/src/
     data/          AnimatedNumber, BandBar, IntensityMeter, PercentileRuler, ZoneBadge
   features/<domain>/   building blocks, hooks (TanStack Query) and pure logic per domain:
                    assessments, auth (AuthProvider, tokenStorage, forms), body, devices, dimensions,
-                   insights, onboarding, personalization, plan, profile, progress, progression,
+                   insights, onboarding, personalization, plan, profile, progress, score,
                    settings, today
   navigation/      TabIcon, afterSave
   i18n/            i18next setup + typed en/ro/ru dictionaries (locales/<namespace>.<lang>.ts)
@@ -142,7 +142,7 @@ src/app/
   (app)/(tabs)/             today, plan, assess, progress, profile (+ _layout: bottom tabs)
   (app)/test/[code], record/[code], result/[id], progress/[code]
   (app)/onboarding, edit-profile, sport-profile, settings, connected-data, verify-email,
-        achievements, body, profile-map
+        start, score, body, profile-map
 ```
 
 ## Error contract

@@ -1,6 +1,7 @@
 /**
- * Improvement plans: health zones, a focus, daily tasks that
- * grow 1% a day, and a daily streak. Pure and deterministic.
+ * Improvement plans (plan-3): health zones, a focus, and an 8-week schedule whose doses grow 5% a
+ * week, with a rest day every week (ACSM 2009 progression; see docs/SCIENCE.md, section 8). No
+ * points and no streak (D50). Pure and deterministic.
  *
  * Calendar days are PyDate values; set membership uses `dayKey` (ordinal and task code).
  */
@@ -8,9 +9,10 @@ import type { PyDate } from "../../core/validation.ts";
 import { pyRound } from "../../shared/pymath.ts";
 import type { IntensityCeiling } from "../../shared/vocab.ts";
 
-export const PLAN_VERSION = "plan-2";
+export const PLAN_VERSION = "plan-3";
 export const PLAN_WEEKS = 8;
-export const DAILY_GAIN = 0.01;
+/** Dose growth per completed week: within the 2–10 % ACSM advises, at its cautious end. */
+export const WEEKLY_GAIN = 0.05;
 export const ATTENTION_BELOW = 0.45;
 export const STRENGTH_FROM = 0.85;
 
@@ -88,25 +90,24 @@ export interface TaskDef {
   cap: number;
   sets: number;
   ceiling: IntensityCeiling; // lowest safety ceiling that allows it
-  points: number;
 }
 
 const T = (
   code: string, dimension: string, unit: TaskDef["unit"], base: [number, number, number], cap: number, sets: number,
-  ceiling: IntensityCeiling, points: number,
-): TaskDef => ({ code, dimension, unit, base, cap, sets, ceiling, points });
+  ceiling: IntensityCeiling,
+): TaskDef => ({ code, dimension, unit, base, cap, sets, ceiling });
 
 export const TASKS: Record<string, TaskDef> = Object.fromEntries([
-  T("brisk_walk", "cardio", "min", [20, 25, 30], 60, 1, "non_exertional", 5),
-  T("steady_cardio", "cardio", "min", [15, 20, 30], 60, 1, "submaximal", 6),
-  T("intervals", "cardio", "reps", [4, 6, 8], 12, 1, "maximal", 7),
-  T("sit_to_stand", "strength", "reps", [8, 10, 15], 25, 3, "submaximal", 5),
-  T("plank", "strength", "s", [20, 30, 45], 120, 3, "submaximal", 5),
-  T("pushups", "muscularEndurance", "reps", [4, 8, 12], 30, 3, "submaximal", 5),
-  T("balance_hold", "balance", "s", [20, 30, 40], 60, 3, "non_exertional", 3),
-  T("mobility_flow", "mobility", "min", [5, 8, 10], 20, 1, "non_exertional", 3),
-  T("daily_steps", "body", "steps", [5000, 7000, 8000], 12000, 1, "non_exertional", 4),
-  T("wind_down", "lifestyle", "min", [20, 30, 30], 30, 1, "non_exertional", 3),
+  T("brisk_walk", "cardio", "min", [20, 25, 30], 60, 1, "non_exertional"),
+  T("steady_cardio", "cardio", "min", [15, 20, 30], 60, 1, "submaximal"),
+  T("intervals", "cardio", "reps", [4, 6, 8], 12, 1, "maximal"),
+  T("sit_to_stand", "strength", "reps", [8, 10, 15], 25, 3, "submaximal"),
+  T("plank", "strength", "s", [20, 30, 45], 120, 3, "submaximal"),
+  T("pushups", "muscularEndurance", "reps", [4, 8, 12], 30, 3, "submaximal"),
+  T("balance_hold", "balance", "s", [20, 30, 40], 60, 3, "non_exertional"),
+  T("mobility_flow", "mobility", "min", [5, 8, 10], 20, 1, "non_exertional"),
+  T("daily_steps", "body", "steps", [5000, 7000, 8000], 12000, 1, "non_exertional"),
+  T("wind_down", "lifestyle", "min", [20, 30, 30], 30, 1, "non_exertional"),
 ].map((t) => [t.code, t]));
 
 export const SESSION: Record<string, string[]> = {
@@ -155,12 +156,11 @@ export function makeParams(
   return { primary, secondary, ceiling: eff, base };
 }
 
-/** A small task every day, rest days included, so the daily streak means something. */
-export function microHabit(primary: string): string {
-  if (primary === "lifestyle") return "wind_down";
-  return primary === "mobility" ? "balance_hold" : "mobility_flow";
-}
-
+/**
+ * The week: the focus on Monday, Wednesday and Friday, the second focus on Tuesday and Thursday (so a
+ * muscle group always has 48 hours between sessions, ACSM 2009), an easy aerobic day on Saturday, and
+ * Sunday off.
+ */
 function dayCodes(p: PlanParams, weekday: number): string[] {
   const primary = SESSION[p.primary], secondary = SESSION[p.secondary];
   const aerobic = FAMILY[p.primary] === "aerobic";
@@ -173,16 +173,21 @@ function dayCodes(p: PlanParams, weekday: number): string[] {
     5: aerobic ? ["brisk_walk"] : ["daily_steps"],
     6: [],
   };
-  const codes = layout[weekday].map((c) => fit(c, p.ceiling));
-  codes.push(microHabit(p.primary));
-  return [...new Set(codes)]; // no duplicates, order kept
+  return [...new Set(layout[weekday].map((c) => fit(c, p.ceiling)))]; // no duplicates, order kept
+}
+
+/** True on the weekly rest day of a running plan. */
+export function isRestDay(p: PlanParams, startedOn: PyDate, day: PyDate): boolean {
+  const index = day.ordinal() - startedOn.ordinal();
+  return 0 <= index && index < PLAN_WEEKS * 7 && dayCodes(p, day.weekday()).length === 0;
 }
 
 const STEP = { min: 1, reps: 1, s: 5, steps: 100 } as const;
 
+/** The dose on day `dayIndex` of the plan: the same all week, 5 % more each new week, up to the cap. */
 export function dose(p: PlanParams, code: string, dayIndex: number): number {
   const t = TASKS[code];
-  const value = Math.min(t.cap, p.base[code] * (1 + DAILY_GAIN) ** dayIndex);
+  const value = Math.min(t.cap, p.base[code] * (1 + WEEKLY_GAIN) ** Math.floor(dayIndex / 7));
   const step = STEP[t.unit];
   return pyRound(value / step) * step;
 }
@@ -193,7 +198,6 @@ export interface DayTask {
   dose: number;
   unit: string;
   sets: number;
-  points: number;
 }
 
 /** Tasks planned for a calendar day; empty outside the plan. */
@@ -201,7 +205,7 @@ export function dayTasks(p: PlanParams, startedOn: PyDate, day: PyDate): DayTask
   const index = day.ordinal() - startedOn.ordinal();
   if (!(0 <= index && index < PLAN_WEEKS * 7)) return [];
   return dayCodes(p, day.weekday()).map((c) => ({
-    code: c, dimension: TASKS[c].dimension, dose: dose(p, c, index), unit: TASKS[c].unit, sets: TASKS[c].sets, points: TASKS[c].points,
+    code: c, dimension: TASKS[c].dimension, dose: dose(p, c, index), unit: TASKS[c].unit, sets: TASKS[c].sets,
   }));
 }
 
@@ -225,78 +229,8 @@ function tasksOn(spans: PlanSpan[], day: PyDate): DayTask[] {
   return [];
 }
 
+/** Every planned task of `day` is done (false on a day without tasks). */
 export function dayComplete(spans: PlanSpan[], done: Set<string>, day: PyDate): boolean {
   const tasks = tasksOn(spans, day);
   return tasks.length > 0 && tasks.every((t) => done.has(dayKey(day, t.code)));
 }
-
-export function streak(spans: PlanSpan[], done: Set<string>, today: PyDate): number {
-  let d = dayComplete(spans, done, today) ? today : today.addDays(-1);
-  let n = 0;
-  while (dayComplete(spans, done, d)) {
-    n += 1;
-    d = d.addDays(-1);
-  }
-  return n;
-}
-
-export interface PlanStats {
-  tasks_done: number;
-  perfect_days: number;
-  longest_streak: number;
-  perfect_weeks: number;
-  plan_completed: boolean;
-  points: number;
-}
-
-export const PERFECT_DAY_BONUS = 3;
-export const PLAN_COMPLETE_SHARE = 0.8;
-
-export function stats(spans: PlanSpan[], done: Iterable<[PyDate, string]>, today: PyDate): PlanStats {
-  const pairs = new Map<string, [PyDate, string]>();
-  for (const [d, c] of done) if (d.compare(today) <= 0) pairs.set(dayKey(d, c), [d, c]);
-  const doneSet = new Set(pairs.keys());
-  const days = [...new Map([...pairs.values()].map(([d]) => [d.ordinal(), d])).values()].sort((a, b) => a.compare(b));
-  let points = 0;
-  for (const [d, code] of pairs.values()) {
-    if (tasksOn(spans, d).some((t) => t.code === code)) points += TASKS[code].points;
-  }
-  const perfect = days.filter((d) => dayComplete(spans, doneSet, d));
-  let longest = 0, run = 0;
-  let prev: PyDate | null = null;
-  for (const d of perfect) {
-    run = prev !== null && d.ordinal() - prev.ordinal() === 1 ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    prev = d;
-  }
-  const perfectSet = new Set(perfect.map((d) => d.ordinal()));
-  let weeks = 0;
-  let completed = false;
-  for (const s of spans) {
-    for (let w = 0; w < PLAN_WEEKS; w++) {
-      const week = Array.from({ length: 7 }, (_, i) => s.started_on.addDays(w * 7 + i));
-      if (week[6].compare(today) <= 0 && week.every((d) => perfectSet.has(d.ordinal()))) weeks += 1;
-    }
-    const last = s.started_on.addDays(PLAN_WEEKS * 7 - 1);
-    if (s.ended_on === null || s.ended_on.compare(last) >= 0) {
-      const planned: string[] = [];
-      for (let i = 0; i < PLAN_WEEKS * 7; i++) {
-        const day = s.started_on.addDays(i);
-        for (const t of dayTasks(s.params, s.started_on, day)) planned.push(dayKey(day, t.code));
-      }
-      if (last.compare(today) <= 0 && planned.length) {
-        const share = planned.filter((k) => doneSet.has(k)).length / planned.length;
-        completed = completed || share >= PLAN_COMPLETE_SHARE;
-      }
-    }
-  }
-  return {
-    tasks_done: doneSet.size,
-    perfect_days: perfect.length,
-    longest_streak: longest,
-    perfect_weeks: weeks,
-    plan_completed: completed,
-    points: points + PERFECT_DAY_BONUS * perfect.length,
-  };
-}
-

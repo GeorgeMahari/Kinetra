@@ -13,7 +13,6 @@ import { PressableScale } from '@/design-system/motion';
 import { isPictogram, Pictogram } from '@/components/brand/Pictogram';
 import { usePlan } from '@/features/plan/usePlan';
 import { useTheme } from '@/design-system/ThemeProvider';
-import { blazeColors } from '@/design-system/tokens';
 
 export function TodayPlanCard() {
   const { t } = useTranslation();
@@ -33,7 +32,7 @@ export function TodayPlanCard() {
       accessibilityRole="button"
       accessibilityLabel={
         p
-          ? `${t('todayView.planTitle')}. ${t('plan.todayCount', { done, total })}. ${t('plan.streakA11y', { count: v.streak, best: v.best_streak })}`
+          ? `${t('todayView.planTitle')}. ${total ? t('plan.todayCount', { done, total }) : t('plan.restToday')}`
           : `${t('todayView.startTitle')}. ${tr(`dimensions.${v.suggestion.primary}.name`)}`
       }
       onPress={() => router.push('/plan')}
@@ -52,22 +51,15 @@ export function TodayPlanCard() {
           <AppText variant="heading">{p ? t('todayView.planTitle') : t('todayView.startTitle')}</AppText>
           <AppText variant="caption" color="textMuted">
             {p
-              ? complete
-                ? t('todayView.allDone')
-                : t('plan.todayCount', { done, total })
+              ? total === 0
+                ? t('plan.restToday')
+                : complete
+                  ? t('todayView.allDone')
+                  : t('plan.todayCount', { done, total })
               : tr(`dimensions.${v.suggestion.primary}.name`)}
           </AppText>
         </View>
-        {p ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Icon name="flame" size={22} color={v.streak ? blazeColors.yellow : colors.unknown} />
-            <AppText variant="metricSm" style={{ fontSize: 24, lineHeight: 28 }}>
-              {v.streak}
-            </AppText>
-          </View>
-        ) : (
-          <Icon name="trail" size={28} color={colors.brandText} />
-        )}
+        <Icon name="trail" size={28} color={colors.brandText} />
       </View>
       {p && total ? (
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>

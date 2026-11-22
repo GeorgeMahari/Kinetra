@@ -10,7 +10,6 @@ import { FadeInItem } from '@/design-system/motion';
 import { Screen } from '@/components/layout/Screen';
 import { CompletionTrail } from '@/features/profile/CompletionTrail';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
-import { useProgression } from '@/features/progression/useProgression';
 import { LANGUAGE_NAMES, type Language } from '@/i18n';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -19,7 +18,6 @@ export default function ProfileTab() {
   const tr = t as unknown as (key: string, o?: Record<string, unknown>) => string;
   const { spacing, preference } = useTheme();
   const { user } = useAuth();
-  const progression = useProgression();
   if (!user) return null;
   const p = user.profile;
 
@@ -35,15 +33,13 @@ export default function ProfileTab() {
       : preference === 'dark'
         ? t('profileTab.appearanceDark')
         : t('profileTab.appearanceSystem');
-  const earned = progression.data?.achievements.filter((a) => a.earned_at).length ?? 0;
-  const total = progression.data?.achievements.length ?? 0;
 
   return (
     <Screen>
       <View style={{ gap: spacing.xl }}>
         <AppText variant="title">{t('profileTab.title')}</AppText>
 
-        <ProfileHeader user={user} progression={progression.data} />
+        <ProfileHeader user={user} />
 
         <FadeInItem index={1}>
           <CompletionTrail profile={p} />
@@ -81,13 +77,6 @@ export default function ProfileTab() {
               title={t('body.entry')}
               subtitle={t('body.entryCaption')}
               onPress={() => router.push('/body')}
-            />
-            <ListRow
-              testID="open-achievements"
-              icon="flame"
-              title={tr('redesignProfile.rows.achievements')}
-              subtitle={total ? tr('redesignProfile.rows.achievementsCaption', { earned, total }) : undefined}
-              onPress={() => router.push('/achievements')}
             />
           </ListGroup>
         </FadeInItem>

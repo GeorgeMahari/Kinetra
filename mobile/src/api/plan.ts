@@ -10,7 +10,6 @@ export interface PlanTask {
   dose: number;
   unit: TaskUnit;
   sets: number;
-  points: number;
   done: boolean;
 }
 
@@ -54,17 +53,11 @@ export interface PlanView {
   zones: { dimension: DimensionCode; zone: Zone; level: number | null }[];
   suggestion: { primary: DimensionCode; secondary: DimensionCode };
   plan: Plan | null;
-  streak: number;
-  best_streak: number;
   tasks_done: number;
-  perfect_days: number;
 }
 
 export interface TaskResult {
   view: PlanView;
-  newly_earned: string[];
-  points: number;
-  level: number;
   day_complete: boolean;
 }
 

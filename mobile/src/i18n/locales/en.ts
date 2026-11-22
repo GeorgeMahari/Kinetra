@@ -6,7 +6,6 @@ import hybridEn from './hybrid.en';
 import redesignAuthEn from './redesignAuth.en';
 import redesignProfileEn from './redesignProfile.en';
 import planEn from './plan.en';
-import progressionEn from './progression.en';
 import personalEn from './personal.en';
 import firstRunEn from './firstRun.en';
 
@@ -15,7 +14,6 @@ const en = {
   ...insightsEn,
   ...devicesEn,
   ...parentalConsentEn,
-  ...progressionEn,
   ...planEn,
   ...personalEn,
   ...firstRunEn,

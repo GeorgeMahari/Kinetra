@@ -58,7 +58,8 @@ estimated or self-reported.
 - Name **Kinetra**; tagline "Know your body's full spectrum."; own logo and own 22-icon SVG set.
 - Voice: calm, neutral, never judging. Changes are shown as signed numbers without good/bad colouring;
   no confetti, no streak-loss shaming; recommendations propose the next small step.
-- Gamification rewards knowing and consistency (measuring, repeating, own records), never performance
+- No gamification (D50): no points, levels, achievements or streaks. Coming back is driven by the
+  score's change at the retest and by the next small step, never by fear of losing a run. Never performance
   against others.
 
 ## Evidence on Hand

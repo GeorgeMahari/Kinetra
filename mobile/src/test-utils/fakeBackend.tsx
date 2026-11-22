@@ -80,32 +80,6 @@ export interface Call {
 export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
   const calls: Call[] = [];
   const results: ReturnType<typeof pushupResult>[] = [];
-  let checkin: { week_start: string; sessions: number; strength_sessions: number | null; active_minutes: number | null } | null = null;
-  const progression = () => ({
-    version: 'progression-1',
-    points: 10 + (results.length ? 10 : 0) + (checkin && checkin.sessions > 0 ? 3 : 0),
-    level: 1,
-    level_floor: 0,
-    next_level_at: 30,
-    streak_weeks: checkin && checkin.sessions > 0 ? 1 : 0,
-    week_start: '2026-11-09',
-    checkin,
-    objectives: [
-      { code: 'active_sessions', target: 3, current: checkin?.sessions ?? 0, met: (checkin?.sessions ?? 0) >= 3 },
-      { code: 'strength_sessions', target: 1, current: checkin?.strength_sessions ?? 0, met: (checkin?.strength_sessions ?? 0) >= 1 },
-    ],
-    achievements: [
-      { code: 'profile_set_up', earned_at: '2026-11-12T10:00:00Z' },
-      { code: 'first_assessment', earned_at: results.length ? '2026-11-12T11:00:00Z' : null },
-      { code: 'full_spectrum', earned_at: null },
-    ],
-    newly_earned: [],
-    personal_bests: results.length > 1
-      ? [{ test_code: 'pushups', protocol_key: 'pushups|1|variant=toes', indicator: 'pushup_reps',
-           value: Math.max(...results.map((r) => r.inputs.reps)), unit: 'reps', result_id: results[0]!.id,
-           performed_at: '2026-11-12T12:00:00Z' }]
-      : [],
-  });
   let status: OnboardingStatus = { status: 'not_started', step: 0, draft: {}, completed_at: null, ...initial };
   let recommendations: unknown[] | null = null;
   let reportedSleep: { sleep_hours: number | null; sleep_quality: string | null } | null = null;
@@ -114,8 +88,8 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
   const planDone = new Set<string>();
   const planView = (today: string) => {
     const tasks = [
-      { code: 'steady_cardio', dimension: 'cardio', dose: 20, unit: 'min', sets: 1, points: 6 },
-      { code: 'mobility_flow', dimension: 'mobility', dose: 8, unit: 'min', sets: 1, points: 3 },
+      { code: 'steady_cardio', dimension: 'cardio', dose: 20, unit: 'min', sets: 1 },
+      { code: 'mobility_flow', dimension: 'mobility', dose: 8, unit: 'min', sets: 1 },
     ].map((t) => ({ ...t, done: planDone.has(t.code) }));
     const complete = tasks.every((t) => t.done);
     const monday = new Date(`${today}T12:00:00`);
@@ -148,10 +122,7 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
               target: 2660, unit: 'm', direction: 'up', reference_id: 'friend_2015_treadmill', latest: 2400, reached: false },
           }
         : null,
-      streak: planStarted && complete ? 1 : 0,
-      best_streak: planStarted && complete ? 1 : 0,
       tasks_done: planDone.size,
-      perfect_days: complete ? 1 : 0,
     };
   };
 
@@ -313,32 +284,17 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
               }]
             : [],
         };
-      case 'GET /progression':
-        return progression();
       case 'POST /plan': {
         planStarted = true;
         return planView((options.body as { today: string }).today);
       }
       case 'PUT /plan/tasks': {
         const b = options.body as { today: string; task_code: string; done: boolean };
-        const first = planDone.size === 0;
         if (b.done) planDone.add(b.task_code);
         else planDone.delete(b.task_code);
         const view = planView(b.today);
         const dayComplete = view.plan!.today.every((t) => t.done);
-        return {
-          view,
-          newly_earned: [...(b.done && first ? ['first_step'] : []), ...(dayComplete && b.done ? ['perfect_day'] : [])],
-          points: 100,
-          level: 3,
-          day_complete: dayComplete,
-        };
-      }
-      case 'PUT /progression/checkin': {
-        const b = options.body as { sessions: number; strength_sessions?: number | null; active_minutes?: number | null };
-        checkin = { week_start: '2026-11-09', sessions: b.sessions, strength_sessions: b.strength_sessions ?? null,
-          active_minutes: b.active_minutes ?? null };
-        return progression();
+        return { view, day_complete: dayComplete };
       }
       // Personalisation is opt-in per test (setBattery / setSportProfile); otherwise it fails like an
       // older server, and screens fall back to the plain catalogue.

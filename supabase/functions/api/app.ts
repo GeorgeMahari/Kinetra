@@ -14,7 +14,6 @@ import "./modules/consent/routes.ts";
 import "./modules/onboarding/routes.ts";
 import "./modules/assessments/routes.ts";
 import "./modules/insights/routes.ts";
-import "./modules/progression/routes.ts";
 import "./modules/plans/routes.ts";
 import "./modules/personalization/routes.ts";
 import "./modules/devices/routes.ts";

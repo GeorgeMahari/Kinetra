@@ -75,9 +75,3 @@ export async function targetReached(db: Db, user: User, rows: PlanRow[]): Promis
   }
   return false;
 }
-
-export async function planStats(db: Db, user: User, today: PyDate): Promise<[rules.PlanStats, boolean]> {
-  const rows = await plans(db, user);
-  const done = await completions(db, user);
-  return [rules.stats(spans(rows), done.pairs, today), await targetReached(db, user, rows)];
-}

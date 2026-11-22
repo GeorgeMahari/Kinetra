@@ -9,11 +9,7 @@ import { Icon } from '@/design-system/Icon';
 import { Screen } from '@/components/layout/Screen';
 import { EmptyState, ErrorState, LoadingState, Skeleton } from '@/components/feedback/States';
 import { SeriesCard } from '@/features/insights/SeriesCard';
-import { Notice } from '@/components/feedback/Notice';
-import { Button } from '@/components/forms/Button';
 import { SectionHeader } from '@/components/layout/ListRow';
-import { AchievementsList, LevelCard, PersonalBests, WeekCard } from '@/features/progression/ProgressionCards';
-import { useProgression } from '@/features/progression/useProgression';
 import { useDashboard, useProgress } from '@/features/insights/useInsights';
 import { ActivityCalendar } from '@/features/progress/ActivityCalendar';
 import { isPictogram, Pictogram } from '@/components/brand/Pictogram';
@@ -74,7 +70,6 @@ export default function ProgressTab() {
   const { t } = useTranslation();
   const { spacing } = useTheme();
   const dashboard = useDashboard();
-  const prog = useProgression();
 
   if (dashboard.isPending) {
     return (
@@ -99,23 +94,6 @@ export default function ProgressTab() {
           <AppText variant="title">{t('progress.title')}</AppText>
           <AppText color="textMuted">{t('progress.intro')}</AppText>
         </View>
-        {prog.data ? (
-          <>
-            {prog.data.newly_earned.map((c) => (
-              <Notice
-                key={c}
-                tone="success"
-                message={t('progression.newlyEarned', {
-                  name: t(`progression.achievements.${c}.name`),
-                })}
-              />
-            ))}
-            <LevelCard p={prog.data} />
-            <WeekCard p={prog.data} />
-          </>
-        ) : prog.isError ? (
-          <ErrorState error={prog.error} onRetry={() => void prog.refetch()} />
-        ) : null}
         <ActivityCalendar />
 
         {tested.length === 0 ? (
@@ -135,17 +113,6 @@ export default function ProgressTab() {
             ))}
           </View>
         )}
-
-        {prog.data ? (
-          <>
-            <PersonalBests p={prog.data} />
-            <View style={{ gap: spacing.sm }}>
-              <SectionHeader title={t('progression.achievementsTitle')} />
-              <AchievementsList p={prog.data} limit={3} />
-              <Button variant="ghost" label={t('progression.viewAll')} onPress={() => router.push('/achievements')} />
-            </View>
-          </>
-        ) : null}
       </View>
     </Screen>
   );

@@ -8,11 +8,11 @@ import { createFakeBackend, providers } from '@/test-utils/fakeBackend';
 
 import PlanTab from '../(app)/(tabs)/plan';
 
-const routes = { plan: PlanTab, assess: () => null, achievements: () => null, 'test/[code]': () => null };
+const routes = { plan: PlanTab, assess: () => null, 'test/[code]': () => null };
 
 beforeEach(() => i18n.changeLanguage('en'));
 
-it('starts a plan, ticks the day off and celebrates the finished day', async () => {
+it('starts a plan and ticks the day off, with no points, streaks or celebrations', async () => {
   const backend = createFakeBackend({ status: 'completed' });
   await renderRouter(routes, { initialUrl: '/plan', wrapper: providers(backend.request) });
 
@@ -30,10 +30,9 @@ it('starts a plan, ticks the day off and celebrates the finished day', async () 
   expect(screen.getByTestId('task-check-steady_cardio')).toHaveProp('accessibilityState', { checked: true });
 
   await fireEvent.press(screen.getByTestId('task-check-mobility_flow'));
-  expect(await screen.findByTestId('plan-celebration')).toBeTruthy();
-  expect(screen.getByText('Day complete!')).toBeTruthy();
-  expect(screen.getByTestId('celebration-achievement-perfect_day')).toBeTruthy();
-  expect(screen.getByTestId('plan-streak')).toHaveProp('accessibilityLabel', expect.stringContaining('in a row: 1'));
+  await waitFor(() => expect(screen.getByTestId('plan-today-count')).toHaveTextContent('2 of 2'));
+  expect(screen.queryByTestId('plan-streak')).toBeNull();
+  expect(screen.queryByText(/^\+\d+$/)).toBeNull();
 });
 
 it('keeps the evidence for the suggested focus one tap away', async () => {

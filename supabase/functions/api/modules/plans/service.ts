@@ -9,7 +9,6 @@ import * as insights from "../insights/service.ts";
 import * as onboarding from "../onboarding/service.ts";
 import { capacityWeights, DIMENSION_OF } from "../personalization/engine.ts";
 import * as personalization from "../personalization/service.ts";
-import * as progression from "../progression/service.ts";
 import type { User } from "../users/repo.ts";
 import * as queries from "./queries.ts";
 import * as rules from "./rules.ts";
@@ -140,10 +139,7 @@ export async function view(db: Db, user: User, today: PyDate) {
   const levels = await levelsOf(db, user, ov);
   const [primary, secondary] = rules.chooseFocus(levels, await relevance(db, user));
   const row = await active(db, user, today);
-  const rows = await queries.plans(db, user);
-  const spans = queries.spans(rows);
   const done = await queries.completions(db, user);
-  const st = rules.stats(spans, done.pairs, today);
 
   let plan = null;
   if (row !== null) {
@@ -174,7 +170,7 @@ export async function view(db: Db, user: User, today: PyDate) {
       week_index: Math.floor(index / 7),
       weeks: rules.PLAN_WEEKS,
       today: rules.dayTasks(p, row.started_on, today).map((t) => ({
-        code: t.code, dimension: t.dimension, dose: t.dose, unit: t.unit, sets: t.sets, points: t.points,
+        code: t.code, dimension: t.dimension, dose: t.dose, unit: t.unit, sets: t.sets,
         done: done.keys.has(rules.dayKey(today, t.code)),
       })),
       week,
@@ -186,10 +182,7 @@ export async function view(db: Db, user: User, today: PyDate) {
     zones: Object.entries(levels).map(([d, lv]) => ({ dimension: d, zone: rules.zone(lv), level: lv })),
     suggestion: { primary, secondary },
     plan,
-    streak: rules.streak(spans, done.keys, today),
-    best_streak: st.longest_streak,
-    tasks_done: st.tasks_done,
-    perfect_days: st.perfect_days,
+    tasks_done: done.pairs.filter(([d]) => d.compare(today) <= 0).length,
   };
 }
 
@@ -248,13 +241,9 @@ export async function setTask(db: Db, user: User, body: { today: PyDate; day: Py
   } else if (!body.done && existing) {
     await db.sql`DELETE FROM plan_task_completions WHERE id = ${existing.id}`;
   }
-  const prog = await progression.progression(db, user);
   const done = await queries.completions(db, user);
   return {
     view: await view(db, user, body.today),
-    newly_earned: prog.newly_earned,
-    points: prog.points,
-    level: prog.level,
     day_complete: planned.every((c) => done.keys.has(rules.dayKey(body.day, c))),
   };
 }

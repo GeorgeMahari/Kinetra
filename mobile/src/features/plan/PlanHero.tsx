@@ -17,8 +17,6 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withRepeat,
-  withSequence,
-  withSpring,
   withTiming,
   ZoomIn,
 } from 'react-native-reanimated';
@@ -28,27 +26,15 @@ import { useTranslation } from 'react-i18next';
 import type { Plan } from '@/api/plan';
 import { AppText } from '@/design-system/AppText';
 import { Blaze } from '@/components/brand/Blaze';
-import { Icon } from '@/design-system/Icon';
 import { AMBIENT_REPEATS, useVisibleLoop } from '@/design-system/visibleLoop';
 import { DIMENSIONS } from '@/features/dimensions/dimensions';
 import { useTheme } from '@/design-system/ThemeProvider';
-import { blazeColors } from '@/design-system/tokens';
 
 const AnimatedPath = createAnimatedComponent(Path);
 const HEIGHT = 96;
 const DRAW_MS = 900;
 
-export function PlanHero({
-  plan,
-  streak,
-  bestStreak,
-  level,
-}: {
-  plan: Plan;
-  streak: number;
-  bestStreak: number;
-  level?: { level: number; points: number; floor: number; next: number | null };
-}) {
+export function PlanHero({ plan }: { plan: Plan }) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
   const reduced = useReducedMotion();
@@ -100,11 +86,6 @@ export function PlanHero({
               {t(`dimensions.${plan.primary}.name`)}
             </AppText>
           </View>
-        </View>
-
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.md }}>
-          <Streak streak={streak} best={bestStreak} />
-          {level ? <LevelBar {...level} /> : null}
         </View>
       </View>
 
@@ -205,79 +186,5 @@ function Here({ x, y }: { x: number; y: number }) {
         style={{ position: 'absolute', left: x - 7, top: y - 7, width: 14, height: 14, borderRadius: 7, backgroundColor: colors.onShell }}
       />
     </>
-  );
-}
-
-function Streak({ streak, best }: { streak: number; best: number }) {
-  const { t } = useTranslation();
-  const { colors, spacing } = useTheme();
-  const reduced = useReducedMotion();
-  const flicker = useSharedValue(0);
-  const pop = useSharedValue(1);
-  // Flickers only with a streak, while Plan is focused and the flame is on screen.
-  const { ref } = useVisibleLoop(
-    flicker,
-    () => withRepeat(withSequence(withTiming(1, { duration: 900 }), withTiming(0, { duration: 1100 })), AMBIENT_REPEATS),
-    0,
-    streak > 0,
-  );
-  useEffect(() => {
-    if (reduced || streak === 0) return;
-    pop.set(withSequence(withTiming(1.25, { duration: 140 }), withSpring(1, { damping: 8, stiffness: 260 })));
-  }, [streak, reduced, pop]);
-  const flame = useAnimatedStyle(() => ({
-    transform: [{ scale: pop.value * (1 + 0.06 * flicker.value) }, { rotate: `${-4 + 8 * flicker.value}deg` }],
-  }));
-  return (
-    <View
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
-      accessible
-      accessibilityLabel={t('plan.streakA11y', { count: streak, best })}
-      testID="plan-streak"
-    >
-      <Animated.View ref={ref} style={[{ opacity: streak ? 1 : 0.45 }, flame]}>
-        <Icon name="flame" size={34} color={streak ? blazeColors.yellow : colors.onShellMuted} />
-      </Animated.View>
-      <View>
-        <AppText variant="display" color="onShell" style={{ fontVariant: ['tabular-nums'], lineHeight: 36 }}>
-          {streak}
-        </AppText>
-        <AppText variant="caption" color="onShellMuted">
-          {streak === 1 ? t('plan.streakOne') : t('plan.streakMany')}
-        </AppText>
-      </View>
-    </View>
-  );
-}
-
-function LevelBar({ level, points, floor, next }: { level: number; points: number; floor: number; next: number | null }) {
-  const { t } = useTranslation();
-  const { colors, spacing, radius } = useTheme();
-  const reduced = useReducedMotion();
-  const share = next ? Math.max(0, Math.min(1, (points - floor) / (next - floor))) : 1;
-  const fill = useSharedValue(reduced ? share : 0);
-  useEffect(() => {
-    fill.set(reduced ? share : withTiming(share, { duration: 800, easing: Easing.bezier(0.16, 1, 0.3, 1) }));
-  }, [share, reduced, fill]);
-  const bar = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
-  return (
-    <View
-      style={{ flex: 1, maxWidth: 170, gap: spacing.xs }}
-      accessible
-      accessibilityLabel={t('plan.levelA11y', { level, points, next: next ?? points })}
-      testID="plan-level"
-    >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <AppText variant="label" color="onShell">
-          {t('plan.level', { level })}
-        </AppText>
-        <AppText variant="caption" color="onShellMuted" style={{ fontVariant: ['tabular-nums'] }}>
-          {next ? `${points}/${next}` : points}
-        </AppText>
-      </View>
-      <View style={{ height: 8, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' }}>
-        <Animated.View style={[{ height: '100%', borderRadius: radius.pill, backgroundColor: colors.onShell }, bar]} />
-      </View>
-    </View>
   );
 }

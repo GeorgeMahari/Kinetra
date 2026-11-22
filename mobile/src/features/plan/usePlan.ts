@@ -74,7 +74,6 @@ export function useSetTask(today: string = localToday()) {
     onSuccess: (result) => {
       // This mutation still counts as pending here, so 1 means "no other tick is waiting".
       if (qc.isMutating({ mutationKey: TASK_MUTATION }) <= 1) qc.setQueryData(k, result.view);
-      void qc.invalidateQueries({ queryKey: ['assessments', 'progression'] });
     },
   });
 }

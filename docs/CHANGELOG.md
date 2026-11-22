@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-22: Tests first, one Physical Score, no gamification
+
+- **Physical Score (score-1, D48).** `GET /api/v1/score`: one number from 0 to 100, from published
+  norms only. Weighted areas: cardio 30, strength 25, body 20, balance 15, mobility 10. Every part is
+  shown, and the score is empty rather than guessed. See SCORE.md.
+- **Tests first (D49).**
+  - A new user does a safety check (`POST /api/v1/onboarding/screening`), then up to 7 home tests,
+    then sees the score.
+  - Today is built around the score.
+  - Goals and sports become optional personalisation.
+- **No gamification (D50).** Points, levels, achievements, streaks and celebrations are removed from
+  the API and the app.
+- **plan-3.** Doses grow 5 % a week instead of 1 % a day, and Sunday is a rest day.
+- **Tests.**
+  - API suite: 9 score tests; progression tests removed.
+  - Deno: score and plan-3 unit tests.
+  - App: first-run flow tests, with the exact screening payload.
+
 ## 2026-11-22: One API, simpler repository
 
 The product is being simplified for the company's evaluation (decisions in D47 and the plan

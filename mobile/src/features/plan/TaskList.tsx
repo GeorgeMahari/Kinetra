@@ -46,6 +46,16 @@ export function TaskList({
   const { t } = useTranslation();
   const { colors, spacing, radius, elevation } = useTheme();
   const done = tasks.filter((x) => x.done).length;
+  if (tasks.length === 0) {
+    return (
+      <View style={{ gap: spacing.sm }}>
+        <AppText variant="heading">{t('plan.todayTitle')}</AppText>
+        <AppText testID="plan-rest-day" variant="body" color="textMuted">
+          {t('plan.restToday')}
+        </AppText>
+      </View>
+    );
+  }
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
@@ -80,7 +90,6 @@ function TaskRow({ task, onToggle }: { task: PlanTask; onToggle: (code: string, 
   const tr = loose(t);
   const { spacing } = useTheme();
   const [open, setOpen] = useState(false);
-  const [burst, setBurst] = useState(0);
   const dim = DIMENSIONS.find((d) => d.key === task.dimension);
   const name = tr(`plan.tasks.${task.code}.name`);
   const dose = doseText(t, task, i18n.resolvedLanguage);
@@ -88,7 +97,6 @@ function TaskRow({ task, onToggle }: { task: PlanTask; onToggle: (code: string, 
   const toggle = () => {
     const next = !task.done;
     haptic(next ? 'success' : 'select');
-    if (next) setBurst((b) => b + 1);
     onToggle(task.code, next);
   };
 
@@ -118,7 +126,6 @@ function TaskRow({ task, onToggle }: { task: PlanTask; onToggle: (code: string, 
         </Pressable>
         <View style={{ alignItems: 'center', minWidth: 40 }}>
           {dim ? <Blaze {...dim.blaze} size={22} /> : null}
-          <PointsChip points={task.points} done={task.done} burst={burst} />
         </View>
       </View>
       {open ? (
@@ -184,29 +191,3 @@ function CheckButton({ done, onPress, label, testID }: { done: boolean; onPress:
   );
 }
 
-/** "+5" under the blaze; on each tick a copy floats up and fades. */
-function PointsChip({ points, done, burst }: { points: number; done: boolean; burst: number }) {
-  const reduced = useReducedMotion();
-  const rise = useSharedValue(0);
-  useEffect(() => {
-    if (!burst || reduced) return;
-    rise.set(0);
-    rise.set(withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) }));
-  }, [burst, reduced, rise]);
-  const floating = useAnimatedStyle(() => ({
-    opacity: rise.value > 0 && rise.value < 1 ? 1 - rise.value : 0,
-    transform: [{ translateY: -26 * rise.value }, { scale: 1 + 0.3 * rise.value }],
-  }));
-  return (
-    <View style={{ marginTop: 4 }}>
-      <AppText variant="caption" color={done ? 'brandText' : 'textMuted'} style={{ fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-        +{points}
-      </AppText>
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, alignItems: 'center' }, floating]}>
-        <AppText variant="label" color="brandText" style={{ fontWeight: '700' }}>
-          +{points}
-        </AppText>
-      </Animated.View>
-    </View>
-  );
-}

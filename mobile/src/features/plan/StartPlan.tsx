@@ -122,14 +122,14 @@ export function StartPlan({
 
       <View style={{ gap: spacing.sm }}>
         <AppText variant="heading">{t('plan.howItWorks')}</AppText>
-        {(['daily', 'growth', 'streak', 'retest'] as const).map((k, i) => (
+        {(['daily', 'growth', 'rest', 'retest'] as const).map((k, i) => (
           <Animated.View
             key={k}
             entering={FadeInDown.delay(120 + i * 70).duration(300).reduceMotion(ReduceMotion.System)}
             style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}
           >
             <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={k === 'streak' ? 'flame' : k === 'retest' ? 'trail' : 'check'} size={16} color={colors.brandText} />
+              <Icon name={k === 'retest' ? 'trail' : 'check'} size={16} color={colors.brandText} />
             </View>
             <AppText style={{ flex: 1 }} color="textMuted">
               {t(`plan.steps.${k}`)}

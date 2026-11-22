@@ -206,7 +206,7 @@ See D41 for the source of each test and why it is approximate. Details that chan
 - **3-minute step test:** the optional `beats_first_minute` (beats counted seated for a full minute from 5 s after
   stepping) is rated with the YMCA table by age group (18–25 … 66+) and sex. Walking recovery is not rated.
 
-## 8. Plans: zones, focus, tasks and targets (`plan-1`, D42)
+## 8. Plans: zones, focus, tasks and targets (`plan-3`, D42, D50)
 
 **Evidence behind the focus order** (cited in the app under "Why it matters"; all observational
 associations, shown as such):
@@ -218,7 +218,13 @@ associations, shown as such):
 
 **Zones** from the map standing: attention < 0.45 <= fine < 0.85 <= strength.
 
-**Tasks and starting doses** (attention / fine / strength), growing 1% per plan day, capped:
+**Progression (`plan-3`).** A dose stays the same for a whole week, then grows 5 % at the start of the
+next week, up to its cap: about +41 % over the 8 weeks. ACSM's position stand on progression in
+resistance training advises increases of about 2–10 % once the current load is managed; 5 % sits at
+the cautious end, for beginners (ACSM, Med Sci Sports Exerc 2009;41:687). The former `plan-2` grew
+doses 1 % a day, compounded: +73 % in 8 weeks, with no rest days and no source.
+
+**Tasks and starting doses** (attention / fine / strength), growing 5 % per plan week, capped:
 
 | Task | Dimension | Start | Cap | Lowest ceiling |
 |---|---|---|---|---|
@@ -233,9 +239,10 @@ associations, shown as such):
 | Daily steps | body | 5000 / 7000 / 8000 | 12000 | non-exertional |
 | Evening wind-down | lifestyle | 20 / 30 / 30 min | 30 min | non-exertional |
 
-**Week**: Monday, Wednesday, Friday the primary session (Friday intervals for an aerobic focus when
-allowed); Tuesday and Thursday the secondary; Saturday a walk or steps; Sunday rest. Every day adds one
-small habit (mobility; balance for a mobility focus; wind-down for a lifestyle focus).
+**Week**: Monday, Wednesday and Friday the primary session (Friday intervals for an aerobic focus when
+allowed); Tuesday and Thursday the secondary; Saturday a walk or steps; Sunday off. Primary and
+secondary always belong to different families (aerobic, muscle, control), so the same muscles get
+48 hours between sessions (ACSM 2009). There is no task on Sunday, and no streak to keep.
 
 **Target**: the value on the focus test at the group's median (when below it), else the 75th, then the
 90th percentile or the next category; 45 s for one-leg stance; a waist of 0.49 x height when the

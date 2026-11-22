@@ -460,3 +460,18 @@ The company found the app too long and too technical before it shows anything. A
 
 Goals and sports become optional personalisation afterwards. The screening still comes first,
 because safety is enforced by the server (D28).
+
+### D50 — No gamification; plan-3 grows 5 % a week with a rest day (2026-11-22; supersedes D33, D34 and D42's streak)
+
+The company found the levels, points, achievements and streaks unconvincing, and the owner agreed to
+cut them. They also contradicted the brand: a daily streak pressures people not to lose a run.
+
+- **Removed:** the API `progression` module, the app's progression cards, achievements screen and
+  celebrations, plan points and streaks.
+- **Return visits:** the score's change at the retest (every 28 days) and the next small step carry
+  them now.
+- **Data:** `activity_checkins` and `user_achievements` are no longer written. They stay in the
+  database and in the data export until a reviewed migration drops them after a backup.
+- **plan-3:** the old 1 %-a-day compound growth had no source and reached +73 % in 8 weeks. Doses now
+  grow 5 % a week, within ACSM's 2–10 % range, and Sunday is a rest day. Running plans follow the new
+  schedule from now on.

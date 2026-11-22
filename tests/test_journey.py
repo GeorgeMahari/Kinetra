@@ -147,31 +147,20 @@ def test_full_user_journey(api: Client, migrated_engine: Engine) -> None:
         201,
     )
 
-    # 5. Dashboard, progress, progression.
+    # 5. Dashboard, progress, score.
     dash = ok(api.get(f"{V}/dashboard", headers=h))
     assert {m["dimension"]: m["coverage"] for m in dash["profile_map"]}["cardio"] == "current"
     assert any(r["code"] == "sleep_seven_hours" for r in dash["recommendations"])
     prog = ok(api.get(f"{V}/progress?test_code=pushups", headers=h))
     assert prog["indicators"][0]["series"][0]["change_vs_previous"] == 4
-    ok(
-        api.put(
-            f"{V}/progression/checkin",
-            headers=h,
-            json={"sessions": 3, "strength_sessions": 1},
-        )
-    )
-    progression = ok(api.get(f"{V}/progression", headers=h))
-    assert progression["level"] >= 2
-    assert {"first_assessment", "personal_best", "first_retest"} <= {
-        a["code"] for a in progression["achievements"] if a["earned_at"]
-    }
+    score = ok(api.get(f"{V}/score", headers=h))
+    assert {a["area"] for a in score["areas"]} == {"cardio", "strength", "body", "balance", "mobility"}
 
     # 6. Session rotation, export, sign-out, deletion.
     rotated = ok(api.post(f"{V}/auth/refresh", json={"refresh_token": tokens["refresh_token"]}))
     h = {"Authorization": f"Bearer {rotated['access_token']}"}
     export = ok(api.get(f"{V}/me/export", headers=h))
     assert len(export["assessments"]["test_results"]) == 4
-    assert export["progression"]["activity_checkins"][0]["sessions"] == 3
     assert PASSWORD not in str(export) and "argon2" not in str(export)
     ok(api.post(f"{V}/me/delete", headers=h, json={"password": PASSWORD}), 204)
 
@@ -244,7 +233,7 @@ def test_heavy_account_stays_fast(api: Client) -> None:
     timings = {}
     for path in (
         "/dashboard",
-        "/progression",
+        "/score",
         "/assessments/overview",
         "/progress?test_code=plank",
         "/me/export",

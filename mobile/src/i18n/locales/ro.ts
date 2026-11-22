@@ -6,7 +6,6 @@ import hybridRo from './hybrid.ro';
 import redesignAuthRo from './redesignAuth.ro';
 import redesignProfileRo from './redesignProfile.ro';
 import planRo from './plan.ro';
-import progressionRo from './progression.ro';
 import personalRo from './personal.ro';
 import firstRunRo from './firstRun.ro';
 import type { TranslationResources } from './en';
@@ -16,7 +15,6 @@ const ro: TranslationResources = {
   ...insightsRo,
   ...devicesRo,
   ...parentalConsentRo,
-  ...progressionRo,
   ...planRo,
   ...personalRo,
   ...firstRunRo,

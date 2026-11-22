@@ -11,7 +11,10 @@ from tests.test_auth_api import auth, register_ok
 
 pytestmark = pytest.mark.db
 
-TODAY = datetime.now(UTC).date()
+_NOW = datetime.now(UTC).date()
+# Sunday is the plan's rest day (no tasks, plan-3): on a Sunday the tests use Saturday, which the
+# server still accepts as the device's date (one day of clock skew).
+TODAY = _NOW - timedelta(days=1) if _NOW.weekday() == 6 else _NOW
 
 
 def plan(api: Client, h: dict[str, str], today: Any = TODAY) -> dict[str, Any]:
@@ -59,7 +62,8 @@ class TestPlan:
         zones = {z["dimension"]: z["zone"] for z in v["zones"]}
         assert zones["muscularEndurance"] == "attention" and zones["balance"] == "unknown"
         assert v["suggestion"]["primary"] == "muscularEndurance"
-        assert v["streak"] == 0
+        # No streaks and no points (D50).
+        assert "streak" not in v and "perfect_days" not in v
 
     def test_start_gives_todays_tasks_this_week_and_a_target(self, api: Client, user: dict[str, str]) -> None:
         resp = api.post("/api/v1/plan", headers=user, json={"today": TODAY.isoformat()})
@@ -72,24 +76,22 @@ class TestPlan:
         again = api.post("/api/v1/plan", headers=user, json={"today": TODAY.isoformat()})
         assert again.status_code == 409
 
-    def test_ticking_every_task_completes_the_day_and_earns_achievements(
-        self, api: Client, user: dict[str, str]
-    ) -> None:
+    def test_ticking_every_task_completes_the_day(self, api: Client, user: dict[str, str]) -> None:
         api.post("/api/v1/plan", headers=user, json={"today": TODAY.isoformat()})
         codes = [t["code"] for t in plan(api, user)["plan"]["today"]]
         first = tick(api, user, codes[0])
-        assert "first_step" in first["newly_earned"]
+        assert set(first) == {"view", "day_complete"}
         assert first["day_complete"] is (len(codes) == 1)
         for c in codes[1:]:
             last = tick(api, user, c)
         if len(codes) > 1:
-            assert last["day_complete"] and "perfect_day" in last["newly_earned"]
+            assert last["day_complete"]
         v = plan(api, user)
-        assert v["streak"] == 1 and v["perfect_days"] == 1
+        assert v["tasks_done"] == len(codes)
         assert all(t["done"] for t in v["plan"]["today"])
-        # Unticking takes the day back out of the streak.
+        assert all("points" not in t for t in v["plan"]["today"])
         tick(api, user, codes[0], done=False)
-        assert plan(api, user)["streak"] == 0
+        assert plan(api, user)["tasks_done"] == len(codes) - 1
 
     def test_only_planned_tasks_of_today_or_yesterday(self, api: Client, user: dict[str, str]) -> None:
         api.post("/api/v1/plan", headers=user, json={"today": TODAY.isoformat()})
@@ -133,7 +135,7 @@ class TestPlan:
         for c in [t["code"] for t in plan(api, user)["plan"]["today"]]:
             last = tick(api, user, c)
         assert last["day_complete"] is True
-        assert last["view"]["streak"] == 1 and last["view"]["perfect_days"] == 1
+        assert last["view"]["plan"]["primary"] == "strength"
 
     def test_abandon_ends_the_plan(self, api: Client, user: dict[str, str]) -> None:
         api.post("/api/v1/plan", headers=user, json={"today": TODAY.isoformat()})

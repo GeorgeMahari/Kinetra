@@ -6,7 +6,6 @@ import hybridRu from './hybrid.ru';
 import redesignAuthRu from './redesignAuth.ru';
 import redesignProfileRu from './redesignProfile.ru';
 import planRu from './plan.ru';
-import progressionRu from './progression.ru';
 import personalRu from './personal.ru';
 import firstRunRu from './firstRun.ru';
 import type { TranslationResources } from './en';
@@ -16,7 +15,6 @@ const ru: TranslationResources = {
   ...insightsRu,
   ...devicesRu,
   ...parentalConsentRu,
-  ...progressionRu,
   ...planRu,
   ...personalRu,
   ...firstRunRu,

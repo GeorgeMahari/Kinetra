@@ -11,7 +11,7 @@ What Kinetra protects, how, and what is knowingly left for later. Reviewed at Mi
 | Ages 14–15 only: the parent's email, a link-token **hash**, the policy version and timestamps | Proving the parent's consent (D39); deleted with the account on refusal or after 7 days | `parental_consents` |
 | Optional: name, height, sex-for-norms ("prefer not to say" by default) | Display, BMI, sex-specific references | `user_profiles` |
 | Goals, activity profile, readiness answers | Choosing safe, relevant tests | onboarding tables |
-| Test results, measurements, weekly check-ins, achievements | The product itself | assessment and progression tables |
+| Test results, measurements, plan ticks; older weekly check-ins and achievements (kept, no longer written) | The product itself | assessment, plan and former progression tables |
 | Refresh-token **hashes** | Sessions | `refresh_tokens` |
 | One-time-code **HMACs**, email-verified time | Email verification, password reset | `auth_codes`, `users` |
 
