@@ -1,4 +1,4 @@
-/** Authentication dependencies (backend/app/modules/auth/deps.py). */
+/** Authentication dependencies. */
 import type { Db } from "../../core/db.ts";
 import { AppError } from "../../core/errors.ts";
 import type { Ctx } from "../../core/http.ts";

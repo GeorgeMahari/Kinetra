@@ -1,6 +1,6 @@
 /**
  * Result-entry form specs. Ranges mirror the backend input models
- * (backend/app/modules/assessments/engine/catalog.py); the server re-validates everything.
+ *; the server re-validates everything.
  */
 import type { TestCode } from '@/api/assessments';
 

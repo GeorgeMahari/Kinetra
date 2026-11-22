@@ -1,4 +1,4 @@
-/** Liveness and readiness (backend/app/modules/health/router.py). */
+/** Liveness and readiness. */
 import { getPool } from "../core/db.ts";
 import { jsonResponse } from "../core/errors.ts";
 import { route } from "../core/http.ts";

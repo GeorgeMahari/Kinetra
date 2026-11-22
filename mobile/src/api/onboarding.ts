@@ -1,4 +1,4 @@
-/** Types and calls for /catalog and /onboarding. Codes mirror backend/app/modules/onboarding/vocab.py. */
+/** Types and calls for /catalog and /onboarding. Codes mirror supabase/functions/api/modules/onboarding */
 
 export const GOALS = [
   'improve_endurance',

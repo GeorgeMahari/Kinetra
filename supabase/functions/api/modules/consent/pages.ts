@@ -1,5 +1,5 @@
 /**
- * The parent's consent pages (backend/app/modules/consent/pages.py): no scripts, no external
+ * The parent's consent pages: no scripts, no external
  * resources, every inserted value escaped. Texts come from pages.json, exported from Python.
  */
 import P from "./pages.json" with { type: "json" };

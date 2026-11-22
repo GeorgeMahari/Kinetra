@@ -1,5 +1,5 @@
 /**
- * Improvement plans (backend/app/modules/plans/rules.py, D42): health zones, a focus, daily tasks that
+ * Improvement plans: health zones, a focus, daily tasks that
  * grow 1% a day, and a daily streak. Pure and deterministic.
  *
  * Calendar days are PyDate values; set membership uses `dayKey` (ordinal and task code).

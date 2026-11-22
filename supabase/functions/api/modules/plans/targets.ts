@@ -1,5 +1,5 @@
 /**
- * Long-term targets (backend/app/modules/plans/targets.py, D42): the value to reach on the focus test by
+ * Long-term targets: the value to reach on the focus test by
  * the end of a plan, read backwards from the same norm tables that rate the result, never invented.
  */
 import data from "../assessments/engine/data.json" with { type: "json" };

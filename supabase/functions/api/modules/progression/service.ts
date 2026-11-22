@@ -1,4 +1,4 @@
-/** Progression: level, objectives, streaks, achievements (backend/app/modules/progression/service.py). */
+/** Progression: level, objectives, streaks, achievements. */
 import type { Db } from "../../core/db.ts";
 import { dbDate, dbTimestamp, todayUtc } from "../../core/values.ts";
 import { ageOn } from "../../shared/age.ts";

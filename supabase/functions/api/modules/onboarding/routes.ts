@@ -1,4 +1,4 @@
-/** /catalog and /onboarding routes (backend/app/modules/onboarding/router.py and schemas.py). */
+/** /catalog and /onboarding routes. */
 import { route, validate } from "../../core/http.ts";
 import * as v from "../../core/validation.ts";
 import { pyRepr, reprList } from "../../shared/pyrepr.ts";

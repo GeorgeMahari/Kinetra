@@ -1,5 +1,5 @@
 /**
- * One database transaction per request, like backend/app/core/db.py's get_db: committed when the
+ * One database transaction per request, like supabase/functions/api/core/db.ts's get_db: committed when the
  * handler succeeds, rolled back on any error. `commitNow()` mirrors the places where Python calls
  * db.commit() before failing on purpose (a wrong code must still count as an attempt).
  *

@@ -1,5 +1,5 @@
 /**
- * Password policy (backend/app/modules/auth/passwords.py), NIST SP 800-63B. Lengths and distinct
+ * Password policy, NIST SP 800-63B. Lengths and distinct
  * characters count Unicode code points, as Python's len() and set() do.
  */
 export const MIN_LENGTH = 10;

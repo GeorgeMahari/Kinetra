@@ -1,5 +1,5 @@
 /**
- * One-time 6-digit codes (backend/app/modules/auth/codes.py). Only an HMAC-SHA256 of
+ * One-time 6-digit codes. Only an HMAC-SHA256 of
  * "purpose:user_id:code", keyed with the JWT secret, is stored, so both backends accept each
  * other's codes.
  */

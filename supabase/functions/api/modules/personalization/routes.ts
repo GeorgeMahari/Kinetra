@@ -1,4 +1,4 @@
-/** /personalization routes (backend/app/modules/personalization/router.py and schemas.py). */
+/** /personalization routes. */
 import { route, validate } from "../../core/http.ts";
 import * as v from "../../core/validation.ts";
 import { Goal, SportLevel } from "../../shared/vocab.ts";

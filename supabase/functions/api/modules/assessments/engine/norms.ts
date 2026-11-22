@@ -1,5 +1,5 @@
 /**
- * Age- and sex-specific norms (backend/app/modules/assessments/engine/norms.py, D41). Tables come
+ * Age- and sex-specific norms. Tables come
  * from data.json, exported from the Python sources. A value outside a table's coverage gets no
  * interpretation; tables are never extrapolated.
  */

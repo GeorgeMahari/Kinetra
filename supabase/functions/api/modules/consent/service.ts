@@ -1,5 +1,5 @@
 /**
- * Parental consent for users aged 14-15 (backend/app/modules/consent/service.py, DECISIONS D39).
+ * Parental consent for users aged 14-15.
  * The link token has 256 bits of entropy and is stored only as a SHA-256 hash.
  *
  * The parent's link: with KINETRA_CONSENT_PAGE_URL set (production), it opens the static page on

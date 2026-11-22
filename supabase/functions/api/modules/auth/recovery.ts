@@ -1,5 +1,5 @@
 /**
- * Email verification and password reset (backend/app/modules/auth/recovery.py).
+ * Email verification and password reset.
  * Privacy: `forgotPassword` behaves the same whether or not the email exists, and a reset with an
  * unknown email fails exactly like a wrong code.
  */

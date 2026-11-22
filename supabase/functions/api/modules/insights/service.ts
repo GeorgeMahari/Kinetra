@@ -1,4 +1,4 @@
-/** Insights: progress series and the dashboard (backend/app/modules/insights/service.py). */
+/** Insights: progress series and the dashboard. */
 import type { Db } from "../../core/db.ts";
 import { AppError } from "../../core/errors.ts";
 import { dbTimestamp, nowUtc, todayUtc } from "../../core/values.ts";

@@ -1,6 +1,6 @@
 /**
  * Settings from environment variables (Edge Function secrets in production), mirroring
- * backend/app/core/config.py. Names keep the KINETRA_ prefix so both backends share them.
+ * supabase/functions/api/core/config.ts. Names keep the KINETRA_ prefix so both backends share them.
  * Secrets are never logged and never sent to the client.
  */
 
@@ -127,7 +127,7 @@ function parseOrigins(raw: string): string[] {
     .filter((o) => o !== "");
 }
 
-/** Hosts that mean "the database on this computer" (backend/app/core/config.py LOCAL_DB_HOSTS). */
+/** Hosts that mean "the database on this computer". */
 const LOCAL_DB_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "db", "0.0.0.0", ""]);
 
 /**

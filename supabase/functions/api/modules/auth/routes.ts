@@ -1,4 +1,4 @@
-/** /auth routes (backend/app/modules/auth/router.py and schemas.py). */
+/** /auth routes. */
 import { emailAvailable, requireEmail } from "../../core/email.ts";
 import { route, validate } from "../../core/http.ts";
 import * as v from "../../core/validation.ts";

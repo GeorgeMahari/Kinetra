@@ -1,5 +1,5 @@
 /**
- * Parental consent routes (backend/app/modules/consent/router.py).
+ * Parental consent routes.
  *
  * - Public (`/consent/parental/{token}`): the parent's link. GET only shows the page, because email
  *   scanners and previewers fetch links; only the POST from the page's form records a decision.

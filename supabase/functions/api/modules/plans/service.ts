@@ -1,4 +1,4 @@
-/** Improvement plans: the Plan page's data, starting a plan, and ticking tasks (backend/app/modules/plans/service.py). */
+/** Improvement plans: the Plan page's data, starting a plan, and ticking tasks. */
 import type { Db } from "../../core/db.ts";
 import { AppError } from "../../core/errors.ts";
 import { dbFloat, todayUtc } from "../../core/values.ts";

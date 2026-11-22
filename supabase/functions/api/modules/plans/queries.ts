@@ -1,6 +1,6 @@
 /**
  * Loading plans and completions, and the plan stats progression needs
- * (backend/app/modules/plans/queries.py). Kept apart from the service to avoid an import cycle.
+ *. Kept apart from the service to avoid an import cycle.
  */
 import type { Db } from "../../core/db.ts";
 import { dbDate, dbTimestamp } from "../../core/values.ts";

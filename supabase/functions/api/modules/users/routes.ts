@@ -1,4 +1,4 @@
-/** /me routes (backend/app/modules/users/router.py, service.py, schemas.py). */
+/** /me routes. */
 import { AppError } from "../../core/errors.ts";
 import { route, validate } from "../../core/http.ts";
 import { verifyPassword } from "../../core/security.ts";

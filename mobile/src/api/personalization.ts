@@ -1,6 +1,6 @@
 /**
  * Types and calls for /personalization (personalization-1). Codes mirror
- * backend/app/modules/personalization (capacities, knowledge, engine).
+ * supabase/functions/api/modules/personalization (capacities, knowledge, engine).
  */
 import type { TestCode } from './assessments';
 import type { DimensionCode, Goal } from './onboarding';

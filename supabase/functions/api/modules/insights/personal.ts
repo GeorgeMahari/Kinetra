@@ -1,5 +1,5 @@
 /**
- * Personal recommendations (backend/app/modules/insights/personal.py, insights-4). Pure. Each is
+ * Personal recommendations. Pure. Each is
  * grounded in real data: a never-done priority test, a priority retest, training for a capacity in a
  * norm's attention zone, a declining trend, or a documented threshold crossed.
  */

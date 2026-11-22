@@ -1,4 +1,4 @@
-/** Registration, sign-in and refresh-token rotation (backend/app/modules/auth/service.py). */
+/** Registration, sign-in and refresh-token rotation. */
 import { getSettings } from "../../core/config.ts";
 import type { Db } from "../../core/db.ts";
 import { requireEmail } from "../../core/email.ts";

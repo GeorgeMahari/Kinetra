@@ -1,5 +1,5 @@
 /**
- * Progress and recommendation rules (backend/app/modules/insights/rules.py, insights-4). Pure.
+ * Progress and recommendation rules. Pure.
  * Recommendations are general wellness guidance; a rule fires only when its inputs are known.
  */
 import type { PyDateTime } from "../../core/validation.ts";

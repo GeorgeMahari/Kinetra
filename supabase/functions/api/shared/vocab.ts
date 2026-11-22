@@ -1,5 +1,5 @@
 /**
- * Controlled vocabularies (backend/app/shared/vocab.py and modules/onboarding/vocab.py). Codes are
+ * Controlled vocabularies. Codes are
  * stable API/DB values; the order of each list is the Python enum's declaration order (it drives
  * error messages and some iteration orders).
  */

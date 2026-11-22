@@ -1,4 +1,4 @@
-/** /plan routes (backend/app/modules/plans/router.py and schemas.py). Every query is scoped to the user. */
+/** /plan routes. Every query is scoped to the user. */
 import { route, validate } from "../../core/http.ts";
 import * as v from "../../core/validation.ts";
 import { currentUser, userOf } from "../auth/deps.ts";

@@ -1,4 +1,4 @@
-/** /assessments routes (backend/app/modules/assessments/router.py and schemas.py). */
+/** /assessments routes. */
 import { route, validate } from "../../core/http.ts";
 import * as v from "../../core/validation.ts";
 import { currentUser, userOf } from "../auth/deps.ts";

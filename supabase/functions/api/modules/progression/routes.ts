@@ -1,4 +1,4 @@
-/** /progression routes (backend/app/modules/progression/router.py and schemas.py). */
+/** /progression routes. */
 import { route, validate } from "../../core/http.ts";
 import * as v from "../../core/validation.ts";
 import { currentUser, userOf } from "../auth/deps.ts";

@@ -1,5 +1,5 @@
 /**
- * The personalisation engine (backend/app/modules/personalization/engine.py, personalization-1).
+ * The personalisation engine.
  * Pure: capacity weights from sports, ranked goals and explicit priorities; a tiered battery.
  * Knowledge tables come from knowledge.json, exported from the Python sources.
  */

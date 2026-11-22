@@ -1,5 +1,5 @@
 /**
- * Outgoing email (backend/app/core/email.py). Delivery is best effort everywhere: failures are
+ * Outgoing email. Delivery is best effort everywhere: failures are
  * logged, never shown, and never delay the response.
  * - console: kept in memory and logged (development and tests; refused in production).
  * - resend: Resend's HTTPS API (Edge Functions cannot open SMTP ports 25/587). The key comes only

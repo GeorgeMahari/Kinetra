@@ -1,5 +1,5 @@
 /**
- * Imports from health platforms into `measurements` (backend/app/modules/devices). Idempotent per
+ * Imports from health platforms into `measurements`. Idempotent per
  * (user, source, external_id); imported values keep their source; future-dated items are skipped.
  */
 import { route, validate } from "../../core/http.ts";

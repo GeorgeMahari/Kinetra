@@ -1,5 +1,5 @@
 /**
- * The error envelope, identical to backend/app/core/errors.py:
+ * The error envelope, identical to supabase/functions/api/core/errors.ts:
  *   {"error": {"code": "...", "message": "...", "details": [...]}}
  * The mobile app maps `code` (and, for 422, each detail's `field` and `type`) to its own messages.
  */

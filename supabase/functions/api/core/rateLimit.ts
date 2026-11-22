@@ -1,5 +1,5 @@
 /**
- * Sliding-window limiter (backend/app/core/rate_limit.py), shared by every invocation through the
+ * Sliding-window limiter, shared by every invocation through the
  * rate_limit_events table. A hit counts even when the request that made it fails afterwards (a
  * wrong password still uses an attempt), as in Python: it is committed at once.
  *

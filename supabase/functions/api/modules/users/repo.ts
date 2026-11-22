@@ -1,4 +1,4 @@
-/** The users and user_profiles tables (backend/app/modules/users/models.py). */
+/** The users and user_profiles tables. */
 import type { Db } from "../../core/db.ts";
 import { dbDate, dbFloat, dbTimestamp } from "../../core/values.ts";
 import type { PyDate, PyDateTime } from "../../core/validation.ts";

@@ -1,5 +1,5 @@
 /**
- * Deterministic onboarding rules (backend/app/modules/onboarding/rules.py, onboarding-rules-2).
+ * Deterministic onboarding rules.
  * Pure functions: follow-up questions, readiness screening (ACSM pre-participation logic; it only
  * limits the intensity of tests Kinetra suggests, never a diagnosis), dimension priorities.
  */

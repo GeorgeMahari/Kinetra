@@ -1,5 +1,5 @@
 /**
- * Password hashing and token primitives, interchangeable with backend/app/core/security.py:
+ * Password hashing and token primitives, interchangeable with supabase/functions/api/core/security.ts:
  * Argon2id with argon2-cffi's RFC 9106 low-memory defaults (64 MiB, t=3, p=4, 16-byte salt, 32-byte
  * hash, PHC string), HS256 access tokens with the same claims, SHA-256 hex refresh-token hashes.
  */

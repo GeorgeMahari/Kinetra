@@ -1,4 +1,4 @@
-/** Reference standards (backend/app/modules/assessments/engine/references.py), from data.json. */
+/** Reference standards, from data.json. */
 import data from "./data.json" with { type: "json" };
 
 export interface Reference {

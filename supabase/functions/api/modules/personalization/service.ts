@@ -1,4 +1,4 @@
-/** Personalisation (backend/app/modules/personalization/service.py). */
+/** Personalisation. */
 import type { Db } from "../../core/db.ts";
 import { AppError } from "../../core/errors.ts";
 import { dbTimestamp, nowUtc, toDb, todayUtc } from "../../core/values.ts";

@@ -1,5 +1,5 @@
 /**
- * Test-only routes (backend/app/core/testing.py), registered only when KINETRA_ENVIRONMENT=test:
+ * Test-only routes, registered only when KINETRA_ENVIRONMENT=test:
  * the API test suite reads the emails this server "sent" through the console backend.
  */
 import { getSettings } from "./config.ts";

@@ -1,4 +1,4 @@
-/** Onboarding (backend/app/modules/onboarding/service.py). */
+/** Onboarding. */
 import type { Db } from "../../core/db.ts";
 import { AppError } from "../../core/errors.ts";
 import { dbFloat, dbTimestamp, nowUtc, toDb, todayUtc } from "../../core/values.ts";

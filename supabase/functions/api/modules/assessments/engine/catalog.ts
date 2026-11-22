@@ -1,5 +1,5 @@
 /**
- * Test catalogue and calculations (backend/app/modules/assessments/engine/catalog.py, engine-3).
+ * Test catalogue and calculations.
  * Each test declares its dimension, intensity, input model and a pure `compute`. Inputs are
  * validated first; `compute` never guesses missing data.
  */

@@ -1,4 +1,4 @@
-/** /dashboard and /progress (backend/app/modules/insights/router.py). */
+/** /dashboard and /progress. */
 import { route, validate } from "../../core/http.ts";
 import * as v from "../../core/validation.ts";
 import { currentUser, userOf } from "../auth/deps.ts";

@@ -1,5 +1,5 @@
 /**
- * Progression rules (backend/app/modules/progression/rules.py, D33): achievements, points/levels,
+ * Progression rules: achievements, points/levels,
  * personal bests, weekly objectives, streaks. Pure and deterministic.
  */
 import type { PyDate, PyDateTime } from "../../core/validation.ts";

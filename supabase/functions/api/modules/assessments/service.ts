@@ -1,4 +1,4 @@
-/** Assessments (backend/app/modules/assessments/service.py). */
+/** Assessments. */
 import type { Db } from "../../core/db.ts";
 import { AppError } from "../../core/errors.ts";
 import { addSeconds, dbFloat, dbTimestamp, nowUtc, toDb } from "../../core/values.ts";

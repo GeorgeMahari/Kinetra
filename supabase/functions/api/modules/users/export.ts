@@ -1,5 +1,5 @@
 /**
- * GET /me/export (backend/app/modules/users/service.py `export_data` and each module's export):
+ * GET /me/export:
  * everything Kinetra stores about the user (GDPR Art. 15/20).
  *
  * Inside the free-form sections Python writes datetimes with `isoformat()` ("+00:00", not "Z");

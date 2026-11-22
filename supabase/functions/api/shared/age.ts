@@ -1,4 +1,4 @@
-/** backend/app/shared/age.py */
+/** Age in whole years on a given day. */
 import type { PyDate } from "../core/validation.ts";
 
 /** Completed years on a given day (born 29 February: a year older on 1 March in non-leap years). */
