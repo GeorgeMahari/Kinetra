@@ -6,7 +6,7 @@ import { battery, capacityWeights, TEST_PROFILES } from "../modules/personalizat
 import type { IntensityCeiling } from "../shared/vocab.ts";
 
 const cases = JSON.parse(
-  await Deno.readTextFile(new URL("../../../../tools/differential/fixtures/personalization_cases.json", import.meta.url)),
+  await Deno.readTextFile(new URL("./fixtures/personalization_cases.json", import.meta.url)),
 );
 const canon = (x: unknown) => JSON.stringify(x, (_k, val) => (typeof val === "number" ? Number(val) : val));
 

@@ -1,7 +1,6 @@
 """End-to-end check of a running Kinetra API and the database behind it.
 
-    cd backend
-    .venv\\Scripts\\python ..\\infra\\supabase\\smoke_test.py http://127.0.0.1:8000
+    tests\\.venv\\Scripts\\python infra\\supabase\\smoke_test.py <api-base-url>
 
 What it does, with two throwaway accounts (smoke-<random>@example.com):
 register, login, token refresh, profile update, onboarding (several related tables), create /
@@ -10,11 +9,13 @@ the first one's data), data still there after a new sign-in, and a direct databa
 rows exist with the right owner. At the end both accounts are deleted through the API (the
 account-deletion endpoint), and the script checks that none of their rows are left.
 
-The database check uses the same KINETRA_DB_* settings as the API (app.core.config). Nothing else
+The database check reads KINETRA_DB_HOST, KINETRA_DB_PORT, KINETRA_DB_USER, KINETRA_DB_NAME,
+KINETRA_DB_SSLMODE and KINETRA_DB_PASSWORD from the environment (the API's settings). Nothing else
 in the database is read or changed. Exit code 0 only when every step passed.
 """
 
 import json
+import os
 import secrets
 import sys
 import urllib.error
@@ -23,10 +24,20 @@ import uuid
 from datetime import UTC, date, datetime
 from typing import Any
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import URL, create_engine, text
 
-sys.path.insert(0, ".")
-from app.core.config import get_settings  # noqa: E402
+
+def database_url() -> URL:
+    return URL.create(
+        "postgresql+psycopg",
+        username=os.environ.get("KINETRA_DB_USER", "kinetra"),
+        password=os.environ.get("KINETRA_DB_PASSWORD") or os.environ.get("POSTGRES_PASSWORD"),
+        host=os.environ.get("KINETRA_DB_HOST", "127.0.0.1"),
+        port=int(os.environ.get("KINETRA_DB_PORT", "5433")),
+        database=os.environ.get("KINETRA_DB_NAME", "kinetra"),
+        query={"sslmode": os.environ["KINETRA_DB_SSLMODE"]} if os.environ.get("KINETRA_DB_SSLMODE") else {},
+    )
+
 
 PASSWORD = "smoke " + secrets.token_urlsafe(12)
 STEPS: list[tuple[str, bool]] = []
@@ -168,7 +179,7 @@ def main(base: str) -> int:
         status, listed = call(base, "GET", "/assessments/results", login2["access_token"])
         check("data still there after a new sign-in", [r["id"] for r in listed] == [r1["id"]])
 
-        engine = create_engine(get_settings().database_url(), connect_args={"connect_timeout": 15})
+        engine = create_engine(database_url(), connect_args={"connect_timeout": 15})
         with engine.connect() as conn:
             rows = conn.execute(
                 text("SELECT id::text, test_code FROM test_results WHERE user_id = :u"), {"u": user_a}
@@ -193,7 +204,7 @@ def main(base: str) -> int:
             ids.append(call(base, "GET", "/me", token)[1]["id"])
             status, _ = call(base, "POST", "/me/delete", token, {"password": PASSWORD})
             check(f"cleanup: delete {email}", status == 204)
-        engine = create_engine(get_settings().database_url(), connect_args={"connect_timeout": 15})
+        engine = create_engine(database_url(), connect_args={"connect_timeout": 15})
         with engine.connect() as conn:
             left = conn.execute(
                 text(

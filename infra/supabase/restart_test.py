@@ -1,9 +1,8 @@
 """Data saved through the public API is still there after the API restarts.
 
-    cd backend
-    .venv\\Scripts\\python ..\\infra\\supabase\\restart_test.py save   <api-base-url> <state-file>
+    tests\\.venv\\Scripts\\python infra\\supabase\\restart_test.py save   <api-base-url> <state-file>
     (restart the API)
-    .venv\\Scripts\\python ..\\infra\\supabase\\restart_test.py verify <api-base-url> <state-file>
+    tests\\.venv\\Scripts\\python infra\\supabase\\restart_test.py verify <api-base-url> <state-file>
 
 `save` registers a throwaway account (smoke-<random>@example.com), completes onboarding and saves a
 test result, then writes the account's email, its random password and the result id to the state
@@ -74,15 +73,11 @@ def verify(base: str, state: Path) -> None:
     try:
         creds = {"email": saved["email"], "password": saved["password"]}
         status, login = smoke_test.call(base, "POST", "/auth/login", body=creds)
-        if not smoke_test.check(
-            "after restart: sign in with the same account", status == 200
-        ):
+        if not smoke_test.check("after restart: sign in with the same account", status == 200):
             return
         token = login["access_token"]
         result = saved["result"]
-        status, got = smoke_test.call(
-            base, "GET", f"/assessments/results/{result['id']}", token
-        )
+        status, got = smoke_test.call(base, "GET", f"/assessments/results/{result['id']}", token)
         smoke_test.check(
             "after restart: the result reads back identically",
             status == 200 and got == result,
@@ -97,9 +92,7 @@ def verify(base: str, state: Path) -> None:
             "after restart: onboarding still saved",
             status == 200 and summary["goals"] == ["improve_endurance"],
         )
-        status, _ = smoke_test.call(
-            base, "POST", "/me/delete", token, {"password": saved["password"]}
-        )
+        status, _ = smoke_test.call(base, "POST", "/me/delete", token, {"password": saved["password"]})
         smoke_test.check("cleanup: delete the account", status == 204)
     finally:
         os.remove(state)

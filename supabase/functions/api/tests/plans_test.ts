@@ -7,7 +7,7 @@ import * as targets from "../modules/plans/targets.ts";
 import * as prog from "../modules/progression/rules.ts";
 
 const cases = JSON.parse(
-  await Deno.readTextFile(new URL("../../../../tools/differential/fixtures/plan_cases.json", import.meta.url)),
+  await Deno.readTextFile(new URL("./fixtures/plan_cases.json", import.meta.url)),
 );
 const canon = (x: unknown) =>
   JSON.stringify(x, (_k, val) => (typeof val === "number" ? Number(val) : val instanceof Map ? Object.fromEntries(val) : val));

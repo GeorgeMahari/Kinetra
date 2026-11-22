@@ -28,3 +28,6 @@ db/backups/
 
 # Public deployment: PID files and logs
 infra/public/run/
+
+# API test suite: logs of the function processes it starts
+tests/.api-*.log

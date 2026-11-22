@@ -6,7 +6,7 @@ import { assertEquals } from "@std/assert";
 import * as v from "../core/validation.ts";
 
 const fixture = JSON.parse(
-  await Deno.readTextFile(new URL("../../../../tools/differential/fixtures/validation_cases.json", import.meta.url)),
+  await Deno.readTextFile(new URL("./fixtures/validation_cases.json", import.meta.url)),
 );
 
 const KINDS: Record<string, v.Schema<unknown>> = {
@@ -70,7 +70,7 @@ Deno.test("validation matches Pydantic on every exported case", () => {
 
 Deno.test("UUIDs parse and fail exactly like pydantic-core (braces, urn:uuid:, golden cases)", () => {
   const golden: [string, string | null, string | null][] = JSON.parse(
-    Deno.readTextFileSync(new URL("../../../../tools/differential/fixtures/uuid_cases.json", import.meta.url)),
+    Deno.readTextFileSync(new URL("./fixtures/uuid_cases.json", import.meta.url)),
   );
   const bad: string[] = [];
   for (const [input, valid, error] of golden) {

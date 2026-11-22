@@ -8,7 +8,7 @@ import type { Issue } from "../core/validation.ts";
 import { type Context, protocolKey, run, TESTS } from "../modules/assessments/engine/catalog.ts";
 
 const cases = JSON.parse(
-  await Deno.readTextFile(new URL("../../../../tools/differential/fixtures/engine_cases.json", import.meta.url)),
+  await Deno.readTextFile(new URL("./fixtures/engine_cases.json", import.meta.url)),
 );
 
 /** JSON numbers by value (Python writes 5.0 where JavaScript writes 5). */

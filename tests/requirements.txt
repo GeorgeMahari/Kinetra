@@ -1,0 +1,5 @@
+# API test suite (black-box over HTTP). The API itself is the Supabase Edge Function (Deno).
+pytest>=9.2,<10
+SQLAlchemy>=2.0,<3
+psycopg[binary]>=3.2,<4
+ruff>=0.14

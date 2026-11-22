@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, George]
   pull_request:
 
 permissions:
@@ -13,20 +13,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  backend:
+  api:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          cache-dependency-path: tests/requirements.txt
 
       # No password is stored anywhere: a random one is generated for this run only.
       - name: Start an ephemeral PostgreSQL
@@ -34,25 +35,29 @@ jobs:
           PW="$(openssl rand -hex 24)"
           echo "::add-mask::$PW"
           echo "POSTGRES_PASSWORD=$PW" >> "$GITHUB_ENV"
-          docker run -d --name ci-db -e POSTGRES_USER=kinetra -e POSTGRES_PASSWORD="$PW" -e POSTGRES_DB=kinetra \
-            -v "$GITHUB_WORKSPACE/infra/postgres/init:/docker-entrypoint-initdb.d:ro" \
-            -p 127.0.0.1:5433:5432 postgres:18.1-alpine
+          docker run -d --name ci-db -e POSTGRES_USER=kinetra -e POSTGRES_PASSWORD="$PW" -e POSTGRES_DB=kinetra             -v "$GITHUB_WORKSPACE/infra/postgres/init:/docker-entrypoint-initdb.d:ro"             -p 127.0.0.1:5433:5432 postgres:18.1-alpine
           for i in $(seq 1 30); do docker exec ci-db pg_isready -U kinetra -d kinetra && break; sleep 2; done
 
-      - name: Install
-        run: pip install -e ".[dev]" pip-audit
-
-      - name: Lint and types
+      - name: Function lint, types and unit tests
+        working-directory: supabase/functions/api
         run: |
-          ruff check app tests alembic
-          ruff format --check app tests alembic
-          mypy app
+          deno lint
+          deno check index.ts
+          deno task test
 
-      - name: Tests (unit, API, migrations, journey)
-        run: pytest -o faulthandler_timeout=120
+      - name: Install the API test suite
+        run: pip install -r tests/requirements.txt pip-audit
+
+      - name: Lint the Python tests and scripts
+        run: |
+          ruff check --config tests/ruff.toml tests infra/supabase
+          ruff format --config tests/ruff.toml --check tests infra/supabase
+
+      - name: API tests over HTTP (the suite starts the function)
+        run: pytest tests
 
       - name: Dependency audit
-        run: pip-audit --skip-editable
+        run: pip-audit -r tests/requirements.txt
 
   mobile:
     runs-on: ubuntu-24.04
@@ -74,6 +79,9 @@ jobs:
 
       - name: Types
         run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx expo lint
 
       - name: Tests
         run: npx jest --ci

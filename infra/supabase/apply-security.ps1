@@ -53,7 +53,7 @@ if (-not $SkipRole) {
         Write-Host 'Created the KINETRA_APP_DB_PASSWORD user environment variable (not written to any file).'
     }
     $env:KINETRA_APP_DB_PASSWORD = $appPassword
-    $env:KINETRA_APP_DB_VERIFIER = & "$Root\backend\.venv\Scripts\python.exe" "$PSScriptRoot\scram_verifier.py" KINETRA_APP_DB_PASSWORD
+    $env:KINETRA_APP_DB_VERIFIER = & "$Root\tests\.venv\Scripts\python.exe" "$PSScriptRoot\scram_verifier.py" KINETRA_APP_DB_PASSWORD
     if ($LASTEXITCODE -ne 0) { throw 'Could not compute the SCRAM verifier' }
     Invoke-SqlFile "$Root\db\sql\supabase\01_app_role.sql" @('KINETRA_APP_DB_VERIFIER')
     Remove-Item Env:KINETRA_APP_DB_VERIFIER, Env:KINETRA_APP_DB_PASSWORD

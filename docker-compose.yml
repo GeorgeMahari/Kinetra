@@ -1,4 +1,5 @@
-# Local development services.
+# Local development database. The API is the Supabase Edge Function (supabase/functions/api),
+# run locally with `deno run -A index.ts` from that folder.
 # The password comes ONLY from the POSTGRES_PASSWORD environment variable — never a file.
 services:
   db:
@@ -23,21 +24,6 @@ services:
       timeout: 3s
       retries: 10
 
-  api:
-    build: ./backend
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      KINETRA_DB_HOST: db
-      KINETRA_DB_PORT: "5432"
-      KINETRA_DB_USER: ${POSTGRES_USER:-kinetra}
-      KINETRA_DB_NAME: ${POSTGRES_DB:-kinetra}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the POSTGRES_PASSWORD environment variable}
-      KINETRA_ENVIRONMENT: development
-    ports:
-      - "127.0.0.1:8000:8000"
-    profiles: ["full"]
 
 volumes:
   kinetra_pgdata:

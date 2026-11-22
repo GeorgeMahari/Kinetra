@@ -1,7 +1,6 @@
 """After a deploy: do sign-ins stay within the Edge Function's CPU (2 s) and memory (256 MB) limits?
 
-    cd backend
-    .venv\\Scripts\\python ..\\infra\\supabase\\login_load_probe.py https://<ref>.supabase.co/functions/v1/api
+    tests\\.venv\\Scripts\\python infra\\supabase\\login_load_probe.py https://<ref>.supabase.co/functions/v1/api
 
 Each sign-in verifies an Argon2id hash (64 MiB, t=3, p=4) in WebAssembly: about 0.3 s of CPU and
 64 MiB of memory on a desktop. Six throwaway accounts (smoke-<random>@example.com): the first signs
@@ -49,26 +48,16 @@ def main(base: str) -> int:
             status, body = smoke_test.call(base, "POST", "/auth/login", body=creds)
             if status == 200:
                 token = body["access_token"]
-                smoke_test.call(
-                    base, "POST", "/me/delete", token, {"password": smoke_test.PASSWORD}
-                )
+                smoke_test.call(base, "POST", "/me/delete", token, {"password": smoke_test.PASSWORD})
             else:
-                print(
-                    f"cleanup: could not sign in {email} (HTTP {status}); delete it later"
-                )
+                print(f"cleanup: could not sign in {email} (HTTP {status}); delete it later")
     codes = [s for s, _ in results]
     times = sorted(d for _, d in results)
     print(f"sign-ins: {len(results)}, status codes: {sorted(set(codes))}")
     p95 = times[int(len(times) * 0.95) - 1]
-    print(
-        f"latency s: median {statistics.median(times):.2f}, p95 {p95:.2f}, max {times[-1]:.2f}"
-    )
+    print(f"latency s: median {statistics.median(times):.2f}, p95 {p95:.2f}, max {times[-1]:.2f}")
     failed = [c for c in codes if c != 200]
-    print(
-        "PASS"
-        if not failed
-        else f"FAIL: {len(failed)} sign-ins failed ({sorted(set(failed))})"
-    )
+    print("PASS" if not failed else f"FAIL: {len(failed)} sign-ins failed ({sorted(set(failed))})")
     return 1 if failed else 0
 
 

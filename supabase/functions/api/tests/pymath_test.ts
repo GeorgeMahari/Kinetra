@@ -3,7 +3,7 @@ import { assertEquals } from "@std/assert";
 import { decimalRound, decimalSub, erf, pyRound } from "../shared/pymath.ts";
 
 const fx = JSON.parse(
-  await Deno.readTextFile(new URL("../../../../tools/differential/fixtures/pymath_cases.json", import.meta.url)),
+  await Deno.readTextFile(new URL("./fixtures/pymath_cases.json", import.meta.url)),
 );
 
 Deno.test("round() and Decimal quantize match Python", () => {

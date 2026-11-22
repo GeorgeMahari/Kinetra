@@ -1,17 +1,17 @@
 # Backs up the Kinetra schema (public) on Supabase to db\backups\ (ignored by git: personal data).
 #   powershell -ExecutionPolicy Bypass -File infra\supabase\backup-supabase.ps1
 # Read-only on Supabase. Uses a PostgreSQL 17 client (postgres:17-alpine) so the dump restores on 17.
-# Connection settings come from infra\public\.env.public; the admin password from the
+# Connection settings come from infra\supabase\.env.supabase; the admin password from the
 # SUPABASE_DB_PASSWORD user environment variable (never written to a file or a command line).
 # Restore: docs/SUPABASE_MIGRATION.md, section 6.
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\..\public\common.ps1"
-$s = Get-PublicSettings
+. "$PSScriptRoot\common.ps1"
+$s = Get-SupabaseSettings
 $dbHost = $s['KINETRA_DB_HOST']
 $appUser = $s['KINETRA_DB_USER']
 if (-not $dbHost -or -not $appUser -or $appUser -notmatch '\.(.+)$') {
-    throw 'Set KINETRA_DB_HOST and KINETRA_DB_USER (kinetra_app.<project-ref>) in infra\public\.env.public'
+    throw 'Set KINETRA_DB_HOST and KINETRA_DB_USER (kinetra_app.<project-ref>) in infra\supabase\.env.supabase'
 }
 $adminUser = 'postgres.' + $Matches[1]
 $password = Get-UserSecret 'SUPABASE_DB_PASSWORD'

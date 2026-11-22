@@ -16,7 +16,7 @@
 
 param(
     [string]$ProjectRef = 'vrdwcgzcgukzmyzyuedm',
-    [string]$EmailFrom = '',   # default: KINETRA_EMAIL_FROM from infra\public\.env.public (not committed)
+    [string]$EmailFrom = '',   # default: KINETRA_EMAIL_FROM from infra\supabase\.env.supabase (not committed)
     [string]$ConsentPageUrl = 'https://georgemahari.github.io/Kinetra/consent/',
     # Comma-separated, no quotes: Windows PowerShell 5.1 strips quotes from CLI arguments.
     [string]$CorsOrigins = 'https://georgemahari.github.io',
@@ -42,9 +42,9 @@ $resendKey = [Environment]::GetEnvironmentVariable('RESEND_API_KEY', 'Process')
 if (-not $resendKey) { $resendKey = [Environment]::GetEnvironmentVariable('RESEND_API_KEY', 'User') }
 if ($resendKey) {
     if (-not $EmailFrom) {
-        . "$Root\infra\public\common.ps1"
-        $EmailFrom = (Get-PublicSettings)['KINETRA_EMAIL_FROM']
-        if (-not $EmailFrom) { throw 'Pass -EmailFrom or set KINETRA_EMAIL_FROM in infra\public\.env.public' }
+        . "$PSScriptRoot\common.ps1"
+        $EmailFrom = (Get-SupabaseSettings)['KINETRA_EMAIL_FROM']
+        if (-not $EmailFrom) { throw 'Pass -EmailFrom or set KINETRA_EMAIL_FROM in infra\supabase\.env.supabase' }
     }
     # Resend sends only from a domain verified in its dashboard, and nobody can verify a free mailbox
     # domain. Without this check the deploy would succeed and every email would be refused (403).
