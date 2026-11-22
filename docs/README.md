@@ -10,6 +10,7 @@ read **DECISIONS**.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The API's modules and their dependency direction, the app's folders and conventions, the error contract |
 | [DECISIONS.md](DECISIONS.md) | Every product and technical decision, with its reason |
 | [SCIENCE.md](SCIENCE.md) | Screening, tests, norms, the Physical Score, recommendations and plans, with their sources |
+| [SCORE.md](SCORE.md) | The Physical Score: formula, weights and sources, the first-run battery, the API contract |
 | [SECURITY.md](SECURITY.md) | Data held, threat model, authentication, data protection |
 | [TESTING.md](TESTING.md) | Test layers, where tests live, how to run them |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Components, motion, haptics, charts and the body map, as built (visual identity: `../DESIGN.md`) |

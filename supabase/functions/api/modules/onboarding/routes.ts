@@ -94,6 +94,20 @@ const DraftUpdate = v.model({
   ),
 }, { name: "DraftUpdate" });
 
+const ScreeningRequest = v.model({
+  readiness: v.dict(v.bool(), v.enumOf(ReadinessQuestion)),
+  activity_level: v.enumOf(ActivityLevel),
+  exercise_sessions_per_week: sessions(),
+}, {
+  name: "ScreeningRequest",
+  extraForbid: true,
+  after: (m, loc, issues) => {
+    const missing = ReadinessQuestion.filter((q) => q !== "pregnancy" && !(q in m.readiness)).sort();
+    if (missing.length) return v.valueError(issues, loc, `Answer every screening question: ${reprList(missing)}`);
+    return m;
+  },
+});
+
 const FollowUpRequest = v.model({ activity: ActivityAnswers }, { name: "FollowUpRequest", extraForbid: true });
 
 route({
@@ -127,6 +141,16 @@ route({
   handler: async (ctx) => {
     const body = validate((p) => p.body(ctx, OnboardingAnswers));
     return await service.complete(ctx.db, userOf(ctx), body as unknown as service.OnboardingAnswers);
+  },
+});
+
+route({
+  method: "POST", path: "/api/v1/onboarding/screening", deps: [currentUser],
+  handler: async (ctx) => {
+    const body = validate((p) => p.body(ctx, ScreeningRequest));
+    return await service.screen(
+      ctx.db, userOf(ctx), body.readiness as Record<string, boolean>, body.activity_level, body.exercise_sessions_per_week,
+    );
   },
 });
 

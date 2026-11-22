@@ -186,6 +186,12 @@ Where a point sits on its spoke (0 = not rated, 0.2 = lowest band, 1 = best band
 Several rated indicators in one dimension sit at their mean. Tests without a verified norm (D26) get no
 position. The positions are display steps within one norm, never a score comparable across dimensions.
 
+## 6a. Physical Score (`score-1`, D48)
+
+The profile-map levels of section 6 are combined into one score from 0 to 100, with weighted areas
+(cardio 30, strength 25, body 20, balance 15, mobility 10). The score exists only after the
+first-run battery. Formula, sources for the weights, battery and limitations: [SCORE.md](SCORE.md).
+
 ## 7. Approximate norms (`engine-2`, D41)
 
 See D41 for the source of each test and why it is approximate. Details that change a result:

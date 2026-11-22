@@ -157,6 +157,37 @@ export async function complete(db: Db, user: User, answers: OnboardingAnswers) {
   return await getSummary(db, user);
 }
 
+/**
+ * The safety screening on its own, before any test (the first-run flow: tests first, questionnaire
+ * later). It sets the intensity ceiling exactly as the full onboarding does, and keeps the history
+ * (append-only). The activity answers only steer the screening; they are not stored as a profile.
+ */
+export async function screen(
+  db: Db, user: User, answers: Record<string, boolean>, activityLevel: ActivityLevel, sessionsPerWeek: number,
+) {
+  const questions = rules.screeningQuestions(pregnancyApplies(user));
+  if (questions.has("pregnancy") && !("pregnancy" in answers)) {
+    throw new AppError("validation_error", "Answer every screening question.", 422, [
+      { field: "readiness.pregnancy", type: "missing", message: "Required." },
+    ]);
+  }
+  const readiness = Object.fromEntries(Object.entries(answers).filter(([q]) => questions.has(q as ReadinessQuestion)));
+  const age = userAge(user);
+  const outcome = rules.screenReadiness(readiness, activityLevel, sessionsPerWeek, age, questions);
+  const answeredAt = nowUtc();
+  await db.sql`INSERT INTO readiness_screenings (id, user_id, answered_at, version, answers, result, intensity_ceiling)
+               VALUES (${crypto.randomUUID()}, ${user.id}, ${toDb(answeredAt)}, ${rules.SCREENING_VERSION},
+                       ${db.sql.json(readiness)}, ${outcome.result}, ${outcome.intensity_ceiling})`;
+  console.info(`Screening recorded user=${user.id} readiness=${outcome.result}`);
+  return {
+    result: outcome.result,
+    intensity_ceiling: rules.capForAge(outcome.intensity_ceiling, age),
+    reasons: outcome.reasons,
+    answered_at: answeredAt,
+    version: rules.SCREENING_VERSION,
+  };
+}
+
 // deno-lint-ignore no-explicit-any
 export type ProfileRow = Record<string, any>;
 

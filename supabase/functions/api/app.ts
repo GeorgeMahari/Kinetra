@@ -18,6 +18,7 @@ import "./modules/progression/routes.ts";
 import "./modules/plans/routes.ts";
 import "./modules/personalization/routes.ts";
 import "./modules/devices/routes.ts";
+import "./modules/score/routes.ts";
 import "./core/testing.ts";
 
 export function normalisePath(pathname: string): string {

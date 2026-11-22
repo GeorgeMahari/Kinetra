@@ -435,3 +435,28 @@ The Edge Function is live, free and always online, so it stays and the Python AP
   the Deno tests keep the golden cases exported from Python before the removal.
 - **Kept on purpose:** `shared/pymath.ts`. Stored values were rounded with Python's rules, so new
   values must round the same way.
+
+### D48 — One Physical Score, built only from norms (2026-11-22; supersedes D40's "no overall score")
+
+The company needs one number, for its web page and for people to follow. D40 refused a combined score
+so as not to invent one. score-1 keeps D40's honesty and gives the number:
+- it uses only the norm-based levels the profile map already had;
+- its weights are written down with their evidence;
+- the API shows every part (areas, dimensions, rated weight);
+- it is `null` rather than guessed when the battery is incomplete, or when norms cover less than half
+  of the weight.
+
+Nothing is stored. The score is computed from the saved results on each request, so `score-2` could
+change the formula without touching data. Details: SCORE.md.
+
+### D49 — Tests first, questionnaire later (2026-11-22)
+
+The company found the app too long and too technical before it shows anything. A new user now:
+1. answers a short safety screening;
+2. does a battery of at most 7 short home tests (`POST /onboarding/screening`, then the battery in
+   SCORE.md);
+3. sees the Physical Score;
+4. gets a profile built around the results.
+
+Goals and sports become optional personalisation afterwards. The screening still comes first,
+because safety is enforced by the server (D28).
