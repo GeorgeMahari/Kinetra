@@ -1,17 +1,14 @@
 import type { TestCode } from '@/api/assessments';
 import type { ScoreArea } from '@/api/score';
-import type { BlazeSpec } from '@/components/brand/Blaze';
-import { DIMENSIONS } from '@/features/dimensions/dimensions';
+import type { DimensionKey } from '@/features/dimensions/dimensions';
 
-const blazeOf = (key: (typeof DIMENSIONS)[number]['key']): BlazeSpec => DIMENSIONS.find((d) => d.key === key)!.blaze;
-
-/** Each area wears the blaze of its main dimension, so it reads as the same trail everywhere. */
-export const AREA_BLAZE: Record<ScoreArea, BlazeSpec> = {
-  cardio: blazeOf('cardio'),
-  strength: blazeOf('strength'),
-  body: blazeOf('body'),
-  balance: blazeOf('balance'),
-  mobility: blazeOf('mobility'),
+/** Each area shows the icon of its main dimension, so it reads the same everywhere. */
+export const AREA_DIMENSION: Record<ScoreArea, DimensionKey> = {
+  cardio: 'cardio',
+  strength: 'strength',
+  body: 'body',
+  balance: 'balance',
+  mobility: 'mobility',
 };
 
 /** About how long each first-run test takes, instructions included. */

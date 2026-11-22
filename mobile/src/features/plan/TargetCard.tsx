@@ -10,9 +10,9 @@ import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import type { PlanTarget } from '@/api/plan';
 import { AppText } from '@/design-system/AppText';
-import { Blaze } from '@/components/brand/Blaze';
 import { Button } from '@/components/forms/Button';
 import { Icon } from '@/design-system/Icon';
 import { DIMENSIONS } from '@/features/dimensions/dimensions';
@@ -46,7 +46,7 @@ export function TargetCard({ target, endsOn }: { target: PlanTarget; endsOn: str
       style={{ gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: target.reached ? colors.brand : colors.border, ...elevation.card }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        {dim ? <Blaze {...dim.blaze} size={28} /> : null}
+        {dim ? <DimensionIcon dimension={dim.key} size={32} /> : null}
         <View style={{ flex: 1 }}>
           <AppText variant="heading">{t('plan.targetTitle')}</AppText>
           <AppText variant="caption" color="textMuted">

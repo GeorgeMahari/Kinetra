@@ -1,8 +1,7 @@
 import { View } from 'react-native';
 
 import { DIMENSIONS, type DimensionKey } from '@/features/dimensions/dimensions';
-import { Icon } from '@/design-system/Icon';
-import { blazeColors, brand } from '@/design-system/tokens';
+import { DimensionIcon } from './DimensionIcon';
 
 /**
  * A dimension's mark on the profile map: its own pictogram on a disc in the dimension's trail
@@ -16,23 +15,9 @@ import { blazeColors, brand } from '@/design-system/tokens';
 export function DimensionMark({ dimension, size = 28 }: { dimension: DimensionKey; size?: number }) {
   const dim = DIMENSIONS.find((d) => d.key === dimension);
   if (!dim) return null;
-  const color = dim.blaze.color;
-  const ink = color === 'yellow' ? brand.ink : brand.white;
   return (
-    <View
-      testID={`dimension-mark-${dimension}`}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: blazeColors[color],
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Icon name={dim.icon} size={Math.round(size * 0.62)} color={ink} />
+    <View testID={`dimension-mark-${dimension}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <DimensionIcon dimension={dimension} size={size} />
     </View>
   );
 }

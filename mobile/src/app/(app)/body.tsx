@@ -10,11 +10,12 @@ import { ScrollView, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
+import type { DimensionKey } from '@/features/dimensions/dimensions';
 import { headlineIndicator, type TestCode, type TestResult } from '@/api/assessments';
 import type { DimensionCode } from '@/api/onboarding';
 import type { Zone } from '@/api/plan';
 import { AppText } from '@/design-system/AppText';
-import { Blaze } from '@/components/brand/Blaze';
 import { ZONE_STYLE, ZoneBadge } from '@/components/data/ZoneBadge';
 import { Icon } from '@/design-system/Icon';
 import { PressableScale } from '@/design-system/motion';
@@ -106,7 +107,7 @@ export default function BodyScreen() {
                   backgroundColor: colors.surface,
                 }}
               >
-                <Blaze {...d.blaze} size={20} />
+                <DimensionIcon dimension={d.key} size={28} />
                 <AppText variant="label">{t(`dimensions.${d.key}.name`)}</AppText>
               </PressableScale>
             );
@@ -189,7 +190,7 @@ export default function BodyScreen() {
                         </AppText>
                         {d ? <ZoneBadge zone={zoneOf(d)} size="sm" /> : null}
                       </View>
-                      {blaze ? <Blaze {...blaze} size={22} /> : null}
+                      {blaze ? <DimensionIcon dimension={d as DimensionKey} size={28} /> : null}
                     </PressableScale>
                   </View>
                 );

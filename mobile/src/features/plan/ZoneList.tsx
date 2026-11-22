@@ -7,9 +7,9 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import type { PlanView } from '@/api/plan';
 import { AppText } from '@/design-system/AppText';
-import { Blaze } from '@/components/brand/Blaze';
 import { ZoneBadge } from '@/components/data/ZoneBadge';
 import { FadeInItem, PressableScale } from '@/design-system/motion';
 import { DIMENSIONS } from '@/features/dimensions/dimensions';
@@ -42,7 +42,7 @@ export function ZoneList({ zones, focus }: { zones: PlanView['zones']; focus?: s
                 highlight={{ base: colors.surface, active: colors.brandSoft }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, minHeight: 56 }}
               >
-                {dim ? <Blaze {...dim.blaze} size={28} /> : null}
+                {dim ? <DimensionIcon dimension={dim.key} size={32} /> : null}
                 <View style={{ flex: 1, gap: 2 }}>
                   <AppText variant="label">{name}</AppText>
                   {focus === z.dimension ? (

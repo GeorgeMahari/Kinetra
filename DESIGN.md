@@ -196,6 +196,12 @@ night forest in dark mode, and the shell (the hero panels) is forest green.
 - **dataInkSoft** (teal-100 / teal-night) is used for area fills under lines, meter tracks and zone
   tints.
 
+### Dimension icons (2026-11-23)
+
+Each dimension is shown by the company's icon: a person doing the activity on a coloured disc
+(`mobile/assets/dimensions/*.png`, `components/brand/DimensionIcon`). Lifestyle has no icon in that
+set yet and keeps its blaze. The name is always written next to the icon.
+
 ### Waymark blazes
 
 Red, blue, yellow and green paints are each paired with a shape (bar, dot, cross, triangle) on a white

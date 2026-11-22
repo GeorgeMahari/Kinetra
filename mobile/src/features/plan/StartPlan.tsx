@@ -8,10 +8,10 @@ import { ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import type { DimensionCode } from '@/api/onboarding';
 import type { PlanView } from '@/api/plan';
 import { AppText } from '@/design-system/AppText';
-import { Blaze } from '@/components/brand/Blaze';
 import { Button } from '@/components/forms/Button';
 import { Disclosure } from '@/components/layout/Disclosure';
 import { Icon } from '@/design-system/Icon';
@@ -52,7 +52,7 @@ export function StartPlan({
           <Icon name="trail" size={40} color={colors.onShell} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: 'rgba(255,255,255,0.1)' }}>
-          {dim ? <Blaze {...dim.blaze} size={40} /> : null}
+          {dim ? <DimensionIcon dimension={dim.key} size={44} /> : null}
           <View style={{ flex: 1, gap: 2 }}>
             <AppText variant="caption" color="onShellMuted">
               {suggested ? t('plan.suggestedFocus') : t('plan.chosenFocus')}
@@ -110,7 +110,7 @@ export function StartPlan({
                   backgroundColor: active ? colors.brandSoft : colors.surface,
                 }}
               >
-                <Blaze {...d.blaze} size={20} />
+                <DimensionIcon dimension={d.key} size={28} />
                 <AppText variant="label" color={active ? 'brandText' : 'text'}>
                   {t(`dimensions.${d.key}.name`)}
                 </AppText>

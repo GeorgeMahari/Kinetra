@@ -7,11 +7,11 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { AreaScore } from '@/api/score';
-import { Blaze } from '@/components/brand/Blaze';
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import { AppText } from '@/design-system/AppText';
 import { useTheme } from '@/design-system/ThemeProvider';
 
-import { AREA_BLAZE } from './areas';
+import { AREA_DIMENSION } from './areas';
 
 function Bar({ value }: { value: number }) {
   const { colors, radius } = useTheme();
@@ -40,7 +40,7 @@ function Row({ a, last }: { a: AreaScore; last: boolean }) {
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <Blaze {...AREA_BLAZE[a.area]} size={28} />
+        <DimensionIcon dimension={AREA_DIMENSION[a.area]} size={36} />
         <View style={{ flex: 1, gap: 2 }}>
           <AppText variant="label">{t(`score.areas.${a.area}`)}</AppText>
           <AppText variant="caption" color="textMuted">

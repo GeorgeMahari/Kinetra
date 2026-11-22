@@ -14,11 +14,11 @@ import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import type { TestInfo } from '@/api/assessments';
 import type { DimensionCode } from '@/api/onboarding';
 import type { BatteryTest, Tier } from '@/api/personalization';
 import { AppText } from '@/design-system/AppText';
-import { Blaze } from '@/components/brand/Blaze';
 import { IntensityMeter } from '@/components/data/IntensityMeter';
 import { Icon } from '@/design-system/Icon';
 import { PressableScale } from '@/design-system/motion';
@@ -248,7 +248,7 @@ export default function Assess() {
                   backgroundColor: on ? colors.surface : 'transparent',
                 }}
               >
-                {dim ? <Blaze {...dim.blaze} size={18} /> : null}
+                {dim ? <DimensionIcon dimension={dim.key} size={28} /> : null}
                 <AppText variant="label">{dim ? t(`dimensions.${dim.key}.name`) : t('assessView.all')}</AppText>
               </PressableScale>
             );
@@ -283,7 +283,7 @@ export default function Assess() {
           return (
             <View key={d.key} style={{ gap: spacing.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                <Blaze {...d.blaze} size={22} />
+                <DimensionIcon dimension={d.key} size={28} />
                 <AppText variant={profileSections.length > 0 ? 'label' : 'heading'}>{t(`dimensions.${d.key}.name`)}</AppText>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>

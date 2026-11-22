@@ -23,9 +23,9 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import type { Plan } from '@/api/plan';
 import { AppText } from '@/design-system/AppText';
-import { Blaze } from '@/components/brand/Blaze';
 import { AMBIENT_REPEATS, useVisibleLoop } from '@/design-system/visibleLoop';
 import { DIMENSIONS } from '@/features/dimensions/dimensions';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -77,7 +77,7 @@ export function PlanHero({ plan }: { plan: Plan }) {
     >
       <View style={{ paddingHorizontal: spacing.lg, gap: spacing.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          {dim ? <Blaze {...dim.blaze} size={36} /> : null}
+          {dim ? <DimensionIcon dimension={dim.key} size={40} /> : null}
           <View style={{ flex: 1 }}>
             <AppText variant="caption" color="onShellMuted">
               {t('plan.heroLabel')}

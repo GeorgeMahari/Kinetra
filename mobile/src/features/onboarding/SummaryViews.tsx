@@ -2,9 +2,9 @@ import { View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import type { OnboardingSummary } from '@/api/onboarding';
 import { AppText } from '@/design-system/AppText';
-import { Blaze } from '@/components/brand/Blaze';
 import { Icon } from '@/design-system/Icon';
 import { DIMENSIONS } from '@/features/dimensions/dimensions';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -106,7 +106,7 @@ export function PriorityList({ priorities, limit }: { priorities: OnboardingSumm
             style={{ flexDirection: 'row', gap: spacing.md }}
           >
             <View style={{ alignItems: 'center', width: 36 }}>
-              {meta ? <Blaze {...meta.blaze} size={first ? 36 : 30} /> : null}
+              {meta ? <DimensionIcon dimension={meta.key} size={first ? 40 : 34} /> : null}
               {!last ? (
                 <View
                   style={{
