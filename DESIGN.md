@@ -35,53 +35,53 @@ colors:
   error-300: "#F2766B"
 typography:
   display:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "32px"
     fontWeight: 700
     lineHeight: "38px"
     letterSpacing: "-0.8px"
   title:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "24px"
     fontWeight: 700
     lineHeight: "30px"
     letterSpacing: "-0.4px"
   heading:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "18px"
     fontWeight: 600
     lineHeight: "24px"
     letterSpacing: "-0.2px"
   body:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: "23px"
   label:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "14px"
     fontWeight: 600
     lineHeight: "19px"
   caption:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "13px"
     fontWeight: 400
     lineHeight: "18px"
   micro:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "11px"
     fontWeight: 600
     lineHeight: "14px"
     letterSpacing: "0.2px"
   metric:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "46px"
     fontWeight: 700
     lineHeight: "50px"
     letterSpacing: "-1.4px"
     fontFeature: "tnum"
   metric-sm:
-    fontFamily: "Geologica"
+    fontFamily: "Plus Jakarta Sans"
     fontSize: "28px"
     fontWeight: 700
     lineHeight: "32px"
@@ -159,7 +159,8 @@ night forest in dark mode, and the shell (the hero panels) is forest green.
 
 - Colour identifies, it never judges. A low result is never red, and a change is never green or red.
 - "Not assessed" is neutral grey with a dashed outline. It never looks like a bad result.
-- One family, Geologica, with Romanian diacritics and Cyrillic, plus tabular metric figures for numbers.
+- One family, Plus Jakarta Sans (the company's choice, 2026-11-23), with Romanian diacritics, plus tabular
+  metric figures for numbers. It has no Cyrillic: Russian text falls back to the system font.
 - Light and dark are equal. Dark mode is night forest, not inverted light mode.
 - Motion is short and calm, every animation respects Reduce Motion, and ambient loops rest after a
   few pulses.
@@ -232,13 +233,14 @@ confirmations. Neither is ever used to colour a result.
 
 ## Typography
 
-**Family:** Geologica 400, 500, 600 and 700, loaded through expo-font. It covers Romanian and Cyrillic.
+**Family:** Plus Jakarta Sans 400, 500, 600 and 700, loaded through expo-font. It covers Romanian;
+Russian falls back to the system font glyph by glyph.
 
 | Variant | Size / line | Weight | Use |
 |---|---|---|---|
-| display | 32/38, −0.8 | 700 | greeting, timer digits |
-| title | 24/30, −0.4 | 700 | screen titles, hero names |
-| heading | 18/24, −0.2 | 600 | section and card headings |
+| display | 32/40, −0.4 | 700 | greeting, timer digits |
+| title | 24/31, −0.2 | 700 | screen titles, hero names |
+| heading | 18/25, −0.1 | 700 | section and card headings |
 | body | 16/23 | 400 | explanations, instructions |
 | label | 14/19 | 600 | row titles, button labels, chip figures |
 | caption | 13/18 | 400 | descriptions, dates, hints |

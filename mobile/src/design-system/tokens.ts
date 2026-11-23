@@ -213,27 +213,30 @@ export const motion = {
 /** Icon sizes, so glyphs line up with text across screens. */
 export const iconSize = { sm: 16, md: 20, lg: 24, xl: 32, hero: 48 } as const;
 
-/** Geologica: one family with Romanian diacritics and Cyrillic. Weights map to loaded faces. */
+/**
+ * Plus Jakarta Sans (the company's choice, 2026-11-23). It covers Romanian diacritics; it has no
+ * Cyrillic, so Russian text falls back to the system font glyph by glyph. Weights map to loaded faces.
+ */
 export const fontFamily = {
-  400: 'Geologica_400Regular',
-  500: 'Geologica_500Medium',
-  600: 'Geologica_600SemiBold',
-  700: 'Geologica_700Bold',
+  400: 'PlusJakartaSans_400Regular',
+  500: 'PlusJakartaSans_500Medium',
+  600: 'PlusJakartaSans_600SemiBold',
+  700: 'PlusJakartaSans_700Bold',
 } as const;
 export type FontWeightKey = keyof typeof fontFamily;
 
 export const typography = {
-  display: { fontSize: 32, lineHeight: 38, fontWeight: '700' as const, letterSpacing: -0.8 },
-  title: { fontSize: 24, lineHeight: 30, fontWeight: '700' as const, letterSpacing: -0.4 },
-  heading: { fontSize: 18, lineHeight: 24, fontWeight: '600' as const, letterSpacing: -0.2 },
+  display: { fontSize: 32, lineHeight: 40, fontWeight: '700' as const, letterSpacing: -0.4 },
+  title: { fontSize: 24, lineHeight: 31, fontWeight: '700' as const, letterSpacing: -0.2 },
+  heading: { fontSize: 18, lineHeight: 25, fontWeight: '700' as const, letterSpacing: -0.1 },
   body: { fontSize: 16, lineHeight: 23, fontWeight: '400' as const },
   label: { fontSize: 14, lineHeight: 19, fontWeight: '600' as const },
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' as const },
   /** Chart axes and small data labels. */
   micro: { fontSize: 11, lineHeight: 14, fontWeight: '600' as const, letterSpacing: 0.2 },
   /** Headline measurements (performance-lab layer): tabular figures, tight tracking. */
-  metric: { fontSize: 46, lineHeight: 50, fontWeight: '700' as const, letterSpacing: -1.4, fontVariant: ['tabular-nums'] as 'tabular-nums'[] },
-  metricSm: { fontSize: 28, lineHeight: 32, fontWeight: '700' as const, letterSpacing: -0.6, fontVariant: ['tabular-nums'] as 'tabular-nums'[] },
+  metric: { fontSize: 46, lineHeight: 52, fontWeight: '700' as const, letterSpacing: -0.8, fontVariant: ['tabular-nums'] as 'tabular-nums'[] },
+  metricSm: { fontSize: 28, lineHeight: 34, fontWeight: '700' as const, letterSpacing: -0.3, fontVariant: ['tabular-nums'] as 'tabular-nums'[] },
 } as const;
 
 export type TypographyVariant = keyof typeof typography;

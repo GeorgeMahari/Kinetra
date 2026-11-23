@@ -18,7 +18,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brandText,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontSize: 12, fontFamily: 'Geologica_600SemiBold' },
+        tabBarLabelStyle: { fontSize: 12, fontFamily: 'PlusJakartaSans_600SemiBold' },
       }}
     >
       <Tabs.Screen

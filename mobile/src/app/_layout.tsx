@@ -1,12 +1,12 @@
 import '@/i18n';
 
 import {
-  Geologica_400Regular,
-  Geologica_500Medium,
-  Geologica_600SemiBold,
-  Geologica_700Bold,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
   useFonts,
-} from '@expo-google-fonts/geologica';
+} from '@expo-google-fonts/plus-jakarta-sans';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -37,10 +37,10 @@ function RootNavigator() {
   const { status, user } = useAuth();
   // The brand face; if it fails to load the app still runs on the system font.
   const [fontsLoaded, fontError] = useFonts({
-    Geologica_400Regular,
-    Geologica_500Medium,
-    Geologica_600SemiBold,
-    Geologica_700Bold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
   });
 
   if (status === 'loading' || (!fontsLoaded && !fontError)) return <Splash />;
