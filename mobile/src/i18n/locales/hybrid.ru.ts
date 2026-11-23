@@ -78,7 +78,7 @@ const hybridRu = {
     stepOf: 'Шаг {{n}} из {{total}}',
     trend: 'Ваша динамика',
     trendCaption: 'Последние результаты, тот же протокол',
-    moreAbout: 'Ограничения и точность',
+    moreAbout: 'Подробнее',
   },
   todayView: {
     planTitle: 'Шаг на сегодня',

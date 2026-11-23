@@ -46,10 +46,15 @@ it('records a result and shows it with provenance and no invented rating', async
   await fireEvent.press(await screen.findByTestId('test-pushups'));
 
   expect(await screen.findByText('How to do it')).toBeTruthy();
-  expect(screen.getByTestId('safety-text')).toHaveTextContent(/don’t hold your breath/);
+  // Safety notes sit under "More information" at the end, opened on demand.
+  expect(screen.queryByTestId('safety-text')).toBeNull();
+  await fireEvent.press(screen.getByText('More information'));
+  expect(await screen.findByTestId('safety-text')).toHaveTextContent(/don’t hold your breath/);
   expect(await screen.findByText('No results yet for this test.')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('enter-result'));
 
+  // No "I stopped early" option any more: a result is simply what was done.
+  expect(screen.queryByTestId('stopped-early')).toBeNull();
   // Nothing can be sent until the required answers are there.
   expect(await screen.findByTestId('save-result')).toBeDisabled();
   await fireEvent.press(screen.getByTestId('save-result'));

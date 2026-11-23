@@ -78,7 +78,7 @@ const hybridEn = {
     stepOf: 'Step {{n}} of {{total}}',
     trend: 'Your trend',
     trendCaption: 'Latest results, same protocol',
-    moreAbout: 'Limits and accuracy',
+    moreAbout: 'More information',
   },
   todayView: {
     planTitle: "Today's step",

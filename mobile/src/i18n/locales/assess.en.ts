@@ -26,8 +26,6 @@ const assessEn = {
   },
   enterResult: 'Enter result',
   saveResult: 'Save result',
-  stoppedEarly: 'I stopped before the end',
-  stoppedEarlyHint: 'Stopping is always fine. The result is kept, marked as incomplete.',
   performedNow: 'Recorded now',
   noHistory: 'No results yet for this test.',
   deleteResult: 'Delete this result',

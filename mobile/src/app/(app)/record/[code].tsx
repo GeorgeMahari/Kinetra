@@ -30,7 +30,6 @@ export default function RecordResult() {
   const spec = FORMS[testCode];
 
   const [values, setValues] = useState<FormValues>({});
-  const [stopped, setStopped] = useState(false);
   const [errors, setErrors] = useState<Record<string, FieldError>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -64,8 +63,8 @@ export default function RecordResult() {
     if (Object.keys(parsed.errors).length) return;
     setSaving(true);
     try {
-      const key = submissionKey({ testCode, inputs: parsed.inputs, stopped });
-      const result = await api.record(testCode, parsed.inputs, stopped, key);
+      const key = submissionKey({ testCode, inputs: parsed.inputs });
+      const result = await api.record(testCode, parsed.inputs, false, key);
       await invalidate();
       router.replace({ pathname: '/result/[id]', params: { id: result.id, fresh: '1' } });
     } catch (err) {
@@ -165,12 +164,6 @@ export default function RecordResult() {
               />
             );
           })}
-          <View style={{ gap: spacing.xs }}>
-            <Checkbox testID="stopped-early" checked={stopped} onChange={setStopped} label={t('assess.stoppedEarly')} />
-            <AppText variant="caption" color="textMuted">
-              {t('assess.stoppedEarlyHint')}
-            </AppText>
-          </View>
         </View>
       </Screen>
     </>

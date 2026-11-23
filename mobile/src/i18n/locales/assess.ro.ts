@@ -26,8 +26,6 @@ const assessRo = {
   },
   enterResult: 'Introdu rezultatul',
   saveResult: 'Salvează rezultatul',
-  stoppedEarly: 'M-am oprit înainte de final',
-  stoppedEarlyHint: 'Este întotdeauna în regulă să te oprești. Rezultatul se păstrează, marcat ca incomplet.',
   performedNow: 'Înregistrat acum',
   noHistory: 'Încă nu există rezultate pentru acest test.',
   deleteResult: 'Șterge acest rezultat',

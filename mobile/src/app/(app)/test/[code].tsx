@@ -185,18 +185,6 @@ export default function TestDetail() {
             <StepTrail steps={steps} />
           </Section>
 
-          <View
-            style={{ flexDirection: 'row', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.zoneAttentionSoft }}
-          >
-            <Icon name="alert" color={colors.zoneAttention} />
-            <View style={{ flex: 1, gap: spacing.xs }}>
-              <AppText variant="label">{t('assess.sections.safety')}</AppText>
-              <AppText variant="caption" testID="safety-text">
-                {t(`assess.tests.${testCode}.safety`)}
-              </AppText>
-            </View>
-          </View>
-
           {trend.length >= 2 ? (
             <Section title={t('assessView.trend')} testID="test-trend">
               <AppText variant="caption" color="textMuted">
@@ -261,8 +249,22 @@ export default function TestDetail() {
             )}
           </Section>
 
+          {/* Safety notes and the test's limits, opened on demand at the end of the page. */}
           <Disclosure label={t('assessView.moreAbout')} testID="test-limits">
-            <AppText color="textMuted">{t(`assess.tests.${testCode}.limitations`)}</AppText>
+            <View style={{ gap: spacing.md }}>
+              <View
+                style={{ flexDirection: 'row', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.zoneAttentionSoft }}
+              >
+                <Icon name="alert" color={colors.zoneAttention} />
+                <View style={{ flex: 1, gap: spacing.xs }}>
+                  <AppText variant="label">{t('assess.sections.safety')}</AppText>
+                  <AppText variant="caption" testID="safety-text">
+                    {t(`assess.tests.${testCode}.safety`)}
+                  </AppText>
+                </View>
+              </View>
+              <AppText color="textMuted">{t(`assess.tests.${testCode}.limitations`)}</AppText>
+            </View>
           </Disclosure>
         </View>
       </Screen>

@@ -78,7 +78,7 @@ const hybridRo = {
     stepOf: 'Pasul {{n}} din {{total}}',
     trend: 'Evoluția ta',
     trendCaption: 'Ultimele rezultate, cu același protocol',
-    moreAbout: 'Limite și precizie',
+    moreAbout: 'Mai multe informații',
   },
   todayView: {
     planTitle: 'Pasul de azi',
