@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { DateParts } from '@/features/auth/validation';
 import { useTheme } from '@/design-system/ThemeProvider';
-import { fontFamily, iconSize } from '@/design-system/tokens';
+import { iconSize } from '@/design-system/tokens';
+import { useFontFamily } from '@/design-system/useFontFamily';
 
 import { AppText } from '@/design-system/AppText';
 import { Icon } from '@/design-system/Icon';
@@ -34,6 +35,7 @@ export function DateOfBirthField({
 }) {
   const { t } = useTranslation();
   const { colors, spacing, radius, typography } = useTheme();
+  const faces = useFontFamily();
   const monthRef = useRef<TextInputHandle>(null);
   const yearRef = useRef<TextInputHandle>(null);
   const [focused, setFocused] = useState<keyof DateParts | null>(null);
@@ -89,7 +91,7 @@ export function DateOfBirthField({
               backgroundColor: on ? colors.surface : colors.surfaceSunken,
               color: colors.text,
               textAlign: 'center',
-              fontFamily: fontFamily[600],
+              fontFamily: faces[600],
               fontVariant: ['tabular-nums'],
             },
           ]}

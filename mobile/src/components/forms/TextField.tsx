@@ -5,7 +5,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/design-system/ThemeProvider';
-import { fontFamily, iconSize } from '@/design-system/tokens';
+import { iconSize } from '@/design-system/tokens';
+import { useFontFamily } from '@/design-system/useFontFamily';
 
 import { AppText } from '@/design-system/AppText';
 import { Icon } from '@/design-system/Icon';
@@ -30,6 +31,7 @@ export const TextField = forwardRef<TextInputHandle, TextFieldProps>(function Te
 ) {
   const { t } = useTranslation();
   const { colors, spacing, radius, typography } = useTheme();
+  const faces = useFontFamily();
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const ring = error ? colors.danger : focused ? colors.brand : colors.hairline;
@@ -70,7 +72,7 @@ export const TextField = forwardRef<TextInputHandle, TextFieldProps>(function Te
           }}
           style={[
             typography.body,
-            { flex: 1, minHeight: 52, paddingHorizontal: spacing.md, color: colors.text, fontFamily: fontFamily[400] },
+            { flex: 1, minHeight: 52, paddingHorizontal: spacing.md, color: colors.text, fontFamily: faces[400] },
             style,
           ]}
         />

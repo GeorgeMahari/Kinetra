@@ -214,8 +214,9 @@ export const motion = {
 export const iconSize = { sm: 16, md: 20, lg: 24, xl: 32, hero: 48 } as const;
 
 /**
- * Plus Jakarta Sans (the company's choice, 2026-11-23). It covers Romanian diacritics; it has no
- * Cyrillic, so Russian text falls back to the system font glyph by glyph. Weights map to loaded faces.
+ * Plus Jakarta Sans (the company's choice, 2026-11-23) covers English and Romanian but has no Cyrillic.
+ * Russian uses Manrope, the closest geometric sans with full Cyrillic, so a Russian screen is in one
+ * font rather than a mix with the system font. Weights map to loaded faces; pick with useFontFamily().
  */
 export const fontFamily = {
   400: 'PlusJakartaSans_400Regular',
@@ -223,7 +224,19 @@ export const fontFamily = {
   600: 'PlusJakartaSans_600SemiBold',
   700: 'PlusJakartaSans_700Bold',
 } as const;
+export const cyrillicFontFamily = {
+  400: 'Manrope_400Regular',
+  500: 'Manrope_500Medium',
+  600: 'Manrope_600SemiBold',
+  700: 'Manrope_700Bold',
+} as const;
 export type FontWeightKey = keyof typeof fontFamily;
+export type FontFamilyMap = Record<FontWeightKey, string>;
+
+/** The font faces for a language: Manrope for Russian, Plus Jakarta Sans otherwise. */
+export function fontFamilyFor(language: string | undefined): FontFamilyMap {
+  return language === 'ru' ? cyrillicFontFamily : fontFamily;
+}
 
 export const typography = {
   display: { fontSize: 32, lineHeight: 40, fontWeight: '700' as const, letterSpacing: -0.4 },

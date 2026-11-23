@@ -159,8 +159,9 @@ night forest in dark mode, and the shell (the hero panels) is forest green.
 
 - Colour identifies, it never judges. A low result is never red, and a change is never green or red.
 - "Not assessed" is neutral grey with a dashed outline. It never looks like a bad result.
-- One family, Plus Jakarta Sans (the company's choice, 2026-11-23), with Romanian diacritics, plus tabular
-  metric figures for numbers. It has no Cyrillic: Russian text falls back to the system font.
+- Plus Jakarta Sans (the company's choice, 2026-11-23) for English and Romanian, plus tabular metric
+  figures for numbers. It has no Cyrillic, so Russian uses Manrope, the closest geometric sans with
+  Cyrillic: one font per screen, never a mix (`useFontFamily()`).
 - Light and dark are equal. Dark mode is night forest, not inverted light mode.
 - Motion is short and calm, every animation respects Reduce Motion, and ambient loops rest after a
   few pulses.
@@ -233,8 +234,8 @@ confirmations. Neither is ever used to colour a result.
 
 ## Typography
 
-**Family:** Plus Jakarta Sans 400, 500, 600 and 700, loaded through expo-font. It covers Romanian;
-Russian falls back to the system font glyph by glyph.
+**Family:** Plus Jakarta Sans 400, 500, 600 and 700 for English and Romanian; Manrope in the same
+weights for Russian. Both are loaded through expo-font; `useFontFamily()` picks them by language.
 
 | Variant | Size / line | Weight | Use |
 |---|---|---|---|
