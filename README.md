@@ -29,6 +29,17 @@ Docs: [index](docs/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Scienc
 - **Languages:** English, Romanian and Russian, plus light and dark themes. Export and deletion of
   all your data.
 
+## Quick start on the Android emulator
+
+One command (or a double-click on `tools\start-dev.cmd`) starts the database, the API on port 8010,
+the emulator and Metro, and opens the app in Expo Go:
+
+```powershell
+tools\start-dev.cmd      # stop everything: tools\stop-dev.cmd
+```
+
+The API uses the `kinetra_test` database (the test suite rebuilds it, so keep nothing there).
+
 ## Prerequisites
 
 - Docker Desktop (local PostgreSQL)
