@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/design-system/AppText';
 import { Icon } from '@/design-system/Icon';
 import { PressableScale } from '@/design-system/motion';
-import { isPictogram, Pictogram } from '@/components/brand/Pictogram';
+import { BadgeIcon, hasBadgeIcon } from '@/components/brand/TestIcon';
 import { usePlan } from '@/features/plan/usePlan';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -66,7 +66,7 @@ export function TodayPlanCard() {
           {p.today.map((task) => (
             <View key={task.code} style={{ alignItems: 'center', gap: 4 }}>
               <View style={{ opacity: task.done ? 1 : 0.55 }}>
-                {isPictogram(task.code) ? <Pictogram name={task.code} size={44} /> : null}
+                {hasBadgeIcon(task.code) ? <BadgeIcon name={task.code} size={44} /> : null}
               </View>
               <View
                 style={{

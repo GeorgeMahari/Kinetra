@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
 import { Card } from '@/components/layout/Card';
-import { Pictogram } from '@/components/brand/Pictogram';
+import { BadgeIcon } from '@/components/brand/TestIcon';
 import { ErrorState, Skeleton } from '@/components/feedback/States';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -54,7 +54,7 @@ export function OnboardingCard({ autoOpen = true }: { autoOpen?: boolean }) {
     return (
       <View style={{ backgroundColor: colors.shell, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <Pictogram name={started ? 'brisk_walk' : 'single_leg_stance'} size={52} variant="bare" color={colors.onShell} />
+          <BadgeIcon name={started ? 'brisk_walk' : 'single_leg_stance'} size={52} />
           <AppText variant="heading" color="onShell" style={{ flex: 1 }}>
             {t(started ? 'onboarding.cardTitleContinue' : 'onboarding.cardTitleStart')}
           </AppText>

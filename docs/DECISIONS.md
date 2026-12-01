@@ -489,4 +489,7 @@ today's self, a shield with a heart), so the first screen already looks like the
   themed layers, splash and favicon.
 - **Account screens:** sign-in (yesterday and today's self), sign-up (the 12-minute run badge), forgot password
   (a padlock and key) and verify email (an envelope with a tick) use the same badges.
+- **Onboarding, test intro and Today's plan:** the eight plan activities that are not tests (walk,
+  cycling, intervals, sit-to-stand, balance, mobility, daily steps, wind-down) have badges too
+  (`activity_icons()`, `mobile/assets/activities/`). The old line pictograms remain only in the dev gallery.
 - **App icon:** the new PNGs reach phones only with the next APK build (Expo Go shows its own icon).

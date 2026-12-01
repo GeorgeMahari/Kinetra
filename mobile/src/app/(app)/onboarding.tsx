@@ -10,7 +10,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
 import { Notice } from '@/components/feedback/Notice';
-import { Pictogram } from '@/components/brand/Pictogram';
+import { BadgeIcon } from '@/components/brand/TestIcon';
 import { Screen } from '@/components/layout/Screen';
 import { ErrorState, LoadingState } from '@/components/feedback/States';
 import {
@@ -164,7 +164,7 @@ export default function Onboarding() {
         return summary ? (
           <View style={{ gap: spacing.xl }}>
             <View style={{ backgroundColor: colors.shell, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm }}>
-              <Pictogram name="single_leg_stance" size={52} variant="bare" color={colors.onShell} />
+              <BadgeIcon name="single_leg_stance" size={52} />
               <AppText variant="title" color="onShell">
                 {t('onboarding.summaryTitle')}
               </AppText>

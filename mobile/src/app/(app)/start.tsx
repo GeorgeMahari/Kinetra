@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errorMessage';
 import type { SexForNorms } from '@/api/auth';
 import { ACTIVITY_LEVELS, type ActivityLevel, READINESS_QUESTIONS, type ReadinessQuestion } from '@/api/onboarding';
-import { Pictogram } from '@/components/brand/Pictogram';
+import { BadgeIcon } from '@/components/brand/TestIcon';
 import { ErrorState, LoadingState } from '@/components/feedback/States';
 import { Notice } from '@/components/feedback/Notice';
 import { Button } from '@/components/forms/Button';
@@ -52,7 +52,7 @@ function Intro({ onBegin }: { onBegin: () => void }) {
       <View style={{ backgroundColor: colors.shell, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.lg }}>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           {(['body_measurements', 'pushups', 'single_leg_stance', 'sit_reach'] as const).map((p) => (
-            <Pictogram key={p} name={p} size={44} variant="bare" color={colors.onShell} />
+            <BadgeIcon key={p} name={p} size={44} />
           ))}
         </View>
         <AppText variant="display" color="onShell">

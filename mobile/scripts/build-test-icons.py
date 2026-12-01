@@ -359,6 +359,98 @@ def dimension_icons() -> dict[str, tuple[str, str]]:
     }
 
 
+def activity_icons() -> dict[str, tuple[str, str]]:
+    """The plan's activities that are not tests, in the same badge style: code -> (dimension, art)."""
+    T = {k: v[3] for k, v in PALETTE.items()}
+    return {
+        "brisk_walk": (
+            "cardio",
+            limb("M50 38 L49 54")
+            + limb("M49 54 L56 64 L58 74 M49 54 L44 64 L38 72", GRAY, 5)
+            + limb("M50 42 L58 50 M50 42 L42 50", GRAY, 4)
+            + head(51, 30)
+            + stroke("M22 44 H32 M24 52 H32", 2, PALETTE["blue"][2])
+            + ground(22, 80, 74),
+        ),
+        "steady_cardio": (
+            "cardio",
+            # a person cycling
+            '<circle cx="34" cy="62" r="11" fill="#FFFFFF" stroke="#2D3748" stroke-width="2"/>'
+            + '<circle cx="68" cy="62" r="11" fill="#FFFFFF" stroke="#2D3748" stroke-width="2"/>'
+            + stroke("M34 62 L46 46 H62 L68 62 M46 46 L52 62 L62 46")
+            + limb("M50 30 L46 46")
+            + limb("M46 46 L54 52 L52 62", GRAY, 5)
+            + limb("M49 34 L60 40", GRAY, 4)
+            + head(53, 24),
+        ),
+        "intervals": (
+            "cardio",
+            # a sprinter and three bars of rising effort
+            shape("M60 62 H66 V74 H60 Z", T["blue"])
+            + shape("M68 52 H74 V74 H68 Z", T["blue"])
+            + shape("M76 42 H82 V74 H76 Z", T["blue"])
+            + limb("M38 36 L34 52")
+            + limb("M34 52 L46 58 L44 70 M34 52 L26 60 L20 56", GRAY, 5)
+            + limb("M37 40 L48 44 M37 40 L28 44", GRAY, 4)
+            + head(41, 28)
+            + ground(18, 84, 74),
+        ),
+        "sit_to_stand": (
+            "strength",
+            stroke("M26 74 V56 H44 M26 56 V40")
+            + limb("M50 40 L48 54")
+            + limb("M48 54 L58 58 L58 74", GRAY, 5)
+            + limb("M49 44 L62 46", GRAY, 4)
+            + head(51, 32)
+            + stroke("M70 64 V44 M65 49 L70 44 L75 49", 2.5, PALETTE["red"][2])
+            + ground(22, 80, 74),
+        ),
+        "balance_hold": (
+            "balance",
+            limb("M50 36 V54")
+            + limb("M50 54 V74", GRAY, 5)
+            + limb("M50 54 L64 56 L66 48", GRAY, 5)
+            + limb("M50 40 L36 32 M50 40 L64 32", GRAY, 4)
+            + head(50, 28)
+            + stroke("M24 52 Q20 58 24 64 M76 52 Q80 58 76 64", 2, PALETTE["purple"][2])
+            + ground(32, 68, 74),
+        ),
+        "mobility_flow": (
+            "mobility",
+            # a side stretch
+            limb("M50 44 L48 58")
+            + limb("M48 58 L38 74 M48 58 L60 74", GRAY, 5)
+            + limb("M50 46 L58 32 L52 22", GRAY, 4)
+            + limb("M50 46 L40 52", GRAY, 4)
+            + head(46, 36)
+            + stroke("M66 30 Q74 40 68 52", 2, PALETTE["teal"][2])
+            + stroke("M66 48 L68 52 L72 49", 2, PALETTE["teal"][2])
+            + ground(26, 74, 74),
+        ),
+        "daily_steps": (
+            "body",
+            # a running shoe on a dashed path that leads to a waymark flag
+            stroke("M22 74 Q40 64 56 66 T74 56", 2.5, PALETTE["yellow"][2])
+            + shape("M22 56 Q22 44 30 42 L36 46 Q40 48 44 46 Q56 50 60 56 Q62 62 56 62 H24 Q22 62 22 56 Z", T["yellow"])
+            + stroke("M22 62 H58", 2)
+            + stroke("M32 46 L34 50 M37 47 L39 51")
+            + stroke("M74 56 V30")
+            + shape("M74 30 L84 34 L74 38 Z", "#FFFFFF"),
+        ),
+        "wind_down": (
+            "lifestyle",
+            # a person resting on a pillow, a crescent moon
+            shape("M20 70 V52 M80 70 V60", GRAY)
+            + shape("M20 60 H80 V68 H20 Z", T["indigo"])
+            + shape("M26 52 Q26 47 32 47 H40 Q44 47 44 52 V56 H26 Z", "#FFFFFF")
+            + head(36, 47, 5.5)
+            + limb("M42 54 H74", GRAY, 7)
+            + shape("M66 22 A10 10 0 1 0 74 38 A8 8 0 1 1 66 22 Z", "#FDE68A")
+            + stroke("M20 70 V74 M80 70 V74"),
+        ),
+    }
+
+
 def brand_icons() -> dict[str, tuple[str, str]]:
     """The logo and the welcome page's promise icons, in the same badge style: code -> (colour, art)."""
     T = {k: v[3] for k, v in PALETTE.items()}
@@ -453,6 +545,17 @@ def main() -> None:
     for code, (colour, art) in dimension_icons().items():
         svg = badge(colour, art, code)
         (dims / f"{code}.svg").write_text(svg + "\n", encoding="utf-8", newline="\n")
+        lines.append(f"  {code}: {svg!r},".replace("\\'", "'"))
+    lines.append("};")
+    lines.append("")
+    lines.append("/** The plan's activities that are not tests, in the same badge style; colour = dimension. */")
+    lines.append("export const ACTIVITY_ICON_SVG: Record<string, string> = {")
+    acts = ROOT / "assets" / "activities"
+    acts.mkdir(parents=True, exist_ok=True)
+    for code, (dimension, art) in activity_icons().items():
+        colour = "indigo" if dimension == "lifestyle" else DIMENSION_COLOUR[dimension]
+        svg = badge(colour, art, code)
+        (acts / f"{code}.svg").write_text(svg + "\n", encoding="utf-8", newline="\n")
         lines.append(f"  {code}: {svg!r},".replace("\\'", "'"))
     lines.append("};")
     lines.append("")

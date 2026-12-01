@@ -19,7 +19,7 @@ import { AppText } from '@/design-system/AppText';
 import { Card } from '@/components/layout/Card';
 import { OptionCard, Stepper, YesNo } from '@/components/forms/Choice';
 import { Icon } from '@/design-system/Icon';
-import { Pictogram, type PictogramName } from '@/components/brand/Pictogram';
+import { BadgeIcon } from '@/components/brand/TestIcon';
 import { SegmentedControl } from '@/components/forms/SegmentedControl';
 import { LoadingState } from '@/components/feedback/States';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -32,13 +32,13 @@ type Update = (patch: Partial<OnboardingDraft>) => void;
 
 /** A step's illustrated header: trail-sign pictogram, title, and why we ask (in a sunken note). */
 /** `why` only where it says what to do or why sensitive data is asked; otherwise the title suffices. */
-export function StepHeader({ title, why, picto }: { title: string; why?: string; picto?: PictogramName }) {
+export function StepHeader({ title, why, picto }: { title: string; why?: string; picto?: string }) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
   return (
     <View style={{ gap: spacing.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        {picto ? <Pictogram name={picto} size={52} /> : null}
+        {picto ? <BadgeIcon name={picto} size={52} /> : null}
         <AppText variant="title" style={{ flex: 1 }}>
           {title}
         </AppText>
@@ -57,7 +57,7 @@ export function StepHeader({ title, why, picto }: { title: string; why?: string;
   );
 }
 
-const INTRO_PICTOS: PictogramName[] = ['brisk_walk', 'sit_reach', 'pulls', 'balance_hold'];
+const INTRO_PICTOS: string[] = ['brisk_walk', 'sit_reach', 'pulls', 'balance_hold'];
 
 export function IntroStep() {
   const { t } = useTranslation();
@@ -78,7 +78,7 @@ export function IntroStep() {
                 .damping(14)
                 .reduceMotion(ReduceMotion.System)}
             >
-              <Pictogram name={n} size={52} variant="bare" color={colors.onShell} />
+              <BadgeIcon name={n} size={52} />
             </Animated.View>
           ))}
         </View>
@@ -114,7 +114,7 @@ export function IntroStep() {
   );
 }
 
-const GOAL_PICTO: Record<Goal, PictogramName> = {
+const GOAL_PICTO: Record<Goal, string> = {
   improve_endurance: 'cooper_12min',
   get_stronger: 'pulls',
   improve_mobility: 'mobility_flow',
@@ -129,7 +129,7 @@ const GOAL_PICTO: Record<Goal, PictogramName> = {
   agility_coordination: 'agility_505',
 };
 
-const LEVEL_PICTO: Record<(typeof ACTIVITY_LEVELS)[number], PictogramName> = {
+const LEVEL_PICTO: Record<(typeof ACTIVITY_LEVELS)[number], string> = {
   sedentary: 'chair_stand_30s',
   light: 'brisk_walk',
   moderate: 'steady_cardio',
@@ -139,7 +139,7 @@ const LEVEL_PICTO: Record<(typeof ACTIVITY_LEVELS)[number], PictogramName> = {
 
 export function GoalsStep({ draft, update }: { draft: OnboardingDraft; update: Update }) {
   const { t } = useTranslation();
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
   const goals = draft.goals ?? [];
   const toggle = (g: Goal) => {
     if (goals.includes(g)) update({ goals: goals.filter((x) => x !== g) });
@@ -166,12 +166,7 @@ export function GoalsStep({ draft, update }: { draft: OnboardingDraft; update: U
             selected={goals.includes(g)}
             onPress={() => toggle(g)}
             leading={
-              <Pictogram
-                name={GOAL_PICTO[g]}
-                size={40}
-                variant="bare"
-                color={goals.includes(g) ? colors.brandText : colors.textMuted}
-              />
+              <BadgeIcon name={GOAL_PICTO[g]} size={40} />
             }
           />
         ))}
@@ -187,7 +182,7 @@ export function GoalsStep({ draft, update }: { draft: OnboardingDraft; update: U
 
 export function ActivityStep({ draft, update }: { draft: OnboardingDraft; update: Update }) {
   const { t } = useTranslation();
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
   const a = draft.activity ?? {};
   const set = (patch: Partial<ActivityAnswers>) => update({ activity: { ...a, ...patch } });
   return (
@@ -204,12 +199,7 @@ export function ActivityStep({ draft, update }: { draft: OnboardingDraft; update
             selected={a.activity_level === l}
             onPress={() => set({ activity_level: l })}
             leading={
-              <Pictogram
-                name={LEVEL_PICTO[l]}
-                size={40}
-                variant="bare"
-                color={a.activity_level === l ? colors.brandText : colors.textMuted}
-              />
+              <BadgeIcon name={LEVEL_PICTO[l]} size={40} />
             }
           />
         ))}
