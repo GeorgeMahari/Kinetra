@@ -114,7 +114,8 @@ export default function TestDetail() {
 
   return (
     <>
-      <Stack.Screen options={{ title: t(`assess.tests.${testCode}.name`) }} />
+      {/* The hero carries the name in full; a header copy of it was cut to one line. */}
+      <Stack.Screen options={{ title: '' }} />
       <Screen
         header
         footer={
@@ -138,7 +139,7 @@ export default function TestDetail() {
             <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
               <TestIcon code={testCode} size={76} />
               <View style={{ flex: 1, gap: spacing.xs }}>
-                <AppText variant="title" color="onShell" numberOfLines={2}>
+                <AppText variant="title" color="onShell">
                   {t(`assess.tests.${testCode}.name`)}
                 </AppText>
                 <IntensityMeter intensity={test.intensity} onShell />
