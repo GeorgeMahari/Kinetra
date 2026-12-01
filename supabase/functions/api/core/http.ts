@@ -286,6 +286,8 @@ async function handle(req: Request, url: URL, path: string, peer: string, bytes:
   const m = r.regex.exec(path)!;
   const params = Object.fromEntries(r.keys.map((k, i) => [k, m[i + 1]]));
   const run = async (db: Db) => {
+    // A GET reads only, so repeated reads inside it can share one answer (see Db.memo).
+    if (db && req.method === "GET") db.enableReadCache();
     const ctx: Ctx = { req, url, params, clientIp: clientIp(req, peer), rawBody, hasBody, db, state: {} };
     for (const dep of r.deps ?? []) await dep(ctx);
     const result = await r.handler(ctx);

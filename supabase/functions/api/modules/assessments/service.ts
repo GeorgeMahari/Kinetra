@@ -205,8 +205,11 @@ export async function deleteResult(db: Db, user: User, id: string) {
 
 export async function overview(db: Db, user: User) {
   const ceiling = await latestIntensityCeiling(db, user);
-  const rows = await db.sql.unsafe(`SELECT ${COLS} FROM test_results WHERE user_id = $1
-                                    ORDER BY performed_at DESC, created_at DESC`, [user.id]);
+  // Only the newest completed result of each test, chosen by the database: the whole history used
+  // to be sent over the pooler to keep about one row in twelve (1.1-1.7 s for 250 results).
+  const rows = await db.memo(`latest_results:${user.id}`, () => db.sql.unsafe(`SELECT DISTINCT ON (test_code) ${COLS}
+    FROM test_results WHERE user_id = $1 AND status = 'completed'
+    ORDER BY test_code, performed_at DESC, created_at DESC`, [user.id]));
   const latestByTest = new Map<string, ResultRow>();
   for (const r of rows) {
     if (r.test_code in TESTS && r.status === "completed" && !latestByTest.has(r.test_code)) latestByTest.set(r.test_code, r);

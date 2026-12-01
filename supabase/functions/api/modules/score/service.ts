@@ -8,9 +8,16 @@ import * as rules from "./rules.ts";
 
 const DAY_US = 86_400n * 1_000_000n;
 
-async function scoredResults(db: Db, userId: string): Promise<rules.ScoredResult[]> {
-  const rows = await db.sql`SELECT test_code, performed_at, status, indicators FROM test_results
-    WHERE user_id = ${userId}`;
+/**
+ * The newest completed result of each test (at or before `before`, when given). The score only ever
+ * looks at those, so the database picks them instead of sending the whole history.
+ */
+async function scoredResults(db: Db, userId: string, before: bigint | null = null): Promise<rules.ScoredResult[]> {
+  const cutoff = before === null ? null : PyDateTime.fromEpochMicros(before, 0).toJSON();
+  const rows = await db.sql`SELECT DISTINCT ON (test_code) test_code, performed_at, status, indicators FROM test_results
+    WHERE user_id = ${userId} AND status = 'completed'
+      AND (${cutoff}::timestamptz IS NULL OR performed_at <= ${cutoff}::timestamptz)
+    ORDER BY test_code, performed_at DESC, created_at DESC`;
   return rows.map((r) => ({
     test_code: r.test_code as string,
     performed_at: dbTimestamp(r.performed_at as string)!.epochMicros(),
@@ -36,11 +43,12 @@ export async function physicalScore(db: Db, user: User) {
   if (newest !== null) {
     const dayStart = (newest / DAY_US) * DAY_US;
     const cutoff = dayStart - 1n;
-    const before = rules.physicalScore(results, ceiling, cutoff);
+    const earlier = await scoredResults(db, user.id, cutoff);
+    const before = rules.physicalScore(earlier, ceiling, cutoff);
     if (before.score !== null) {
       // `as_of` is when that previous score was last measured (its newest battery result), not the
       // cutoff: "+8 since 14 Nov", the day the person actually tested, not "since yesterday 23:59 UTC".
-      const prevLatest = rules.latestByTest(results, cutoff);
+      const prevLatest = rules.latestByTest(earlier, cutoff);
       let measured: bigint | null = null;
       for (const b of before.battery) {
         const r = prevLatest.get(b.test_code);

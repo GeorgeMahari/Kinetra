@@ -44,6 +44,27 @@ export function getPool(): Sql {
 export class Db {
   private constructor(private readonly conn: postgres.ReservedSql) {}
 
+  /** Request-scoped read cache; only switched on for GET requests, which never write what it holds. */
+  private cache: Map<string, Promise<unknown>> | null = null;
+
+  enableReadCache(): void {
+    this.cache = new Map();
+  }
+
+  /**
+   * The same read, asked for again in one request (the dashboard used to read the activity profile
+   * four times), returns the first answer. Without the cache (writes possible) it simply runs `fn`.
+   */
+  memo<T>(key: string, fn: () => Promise<T>): Promise<T> {
+    if (!this.cache) return fn();
+    let p = this.cache.get(key) as Promise<T> | undefined;
+    if (!p) {
+      p = fn();
+      this.cache.set(key, p);
+    }
+    return p;
+  }
+
   static async open(): Promise<Db> {
     const conn = await getPool().reserve();
     await conn`BEGIN`;

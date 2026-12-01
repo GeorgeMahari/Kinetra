@@ -79,8 +79,16 @@ export async function standings(db: Db, user: User, ov?: Overview, snapshot?: on
 /** Headline values per test, oldest first, from the latest protocol only; notes of the latest result. */
 async function histories(db: Db, userId: string, codes: string[]): Promise<Map<string, History>> {
   const wanted = codes.filter((c) => c in TESTS);
-  const rows = await db.sql`SELECT test_code, protocol_key, indicators FROM test_results
-    WHERE user_id = ${userId} AND status = 'completed' AND test_code = ANY(${wanted}) ORDER BY performed_at, created_at`;
+  const heads = wanted.map((c) => TESTS[c].headline);
+  // Only what the history needs travels: each result's headline value, and the full indicators of the
+  // newest result per test (for its notes). The whole history used to be sent, indicators and all.
+  const rows = await db.sql`SELECT r.test_code, r.protocol_key,
+      (SELECT i -> 'value' FROM jsonb_array_elements(r.indicators) i WHERE i ->> 'code' = h.headline LIMIT 1) AS value,
+      CASE WHEN row_number() OVER (PARTITION BY r.test_code ORDER BY r.performed_at DESC, r.created_at DESC) = 1
+        THEN r.indicators END AS latest_indicators
+    FROM test_results r JOIN unnest(${wanted}::text[], ${heads}::text[]) AS h(code, headline) ON h.code = r.test_code
+    WHERE r.user_id = ${userId} AND r.status = 'completed'
+    ORDER BY r.performed_at, r.created_at`;
   // deno-lint-ignore no-explicit-any
   const byTest = new Map<string, any[]>();
   for (const r of rows) {
@@ -89,17 +97,14 @@ async function histories(db: Db, userId: string, codes: string[]): Promise<Map<s
   }
   const out = new Map<string, History>();
   for (const [code, rs] of byTest) {
-    const headline = TESTS[code].headline;
     const protocol = rs[rs.length - 1].protocol_key;
     const values: number[] = [];
     for (const r of rs) {
       if (r.protocol_key !== protocol) continue;
-      // deno-lint-ignore no-explicit-any
-      const ind = (r.indicators as any[]).find((i) => i.code === headline);
-      if (ind && ind.value !== null && ind.value !== undefined) values.push(Number(ind.value));
+      if (r.value !== null && r.value !== undefined) values.push(Number(r.value));
     }
     // deno-lint-ignore no-explicit-any
-    const notes = (rs[rs.length - 1].indicators as any[]).flatMap((i) => i.notes ?? []);
+    const notes = ((rs[rs.length - 1].latest_indicators ?? []) as any[]).flatMap((i) => i.notes ?? []);
     out.set(code, { values, latest_notes: notes });
   }
   return out;

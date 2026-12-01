@@ -84,7 +84,7 @@ interface StateRow {
 }
 
 async function state(db: Db, userId: string): Promise<StateRow | null> {
-  const rows = await db.sql`SELECT step, draft, completed_at FROM onboarding_states WHERE user_id = ${userId}`;
+  const rows = await db.memo(`onboarding_state:${userId}`, () => db.sql`SELECT step, draft, completed_at FROM onboarding_states WHERE user_id = ${userId}`);
   if (!rows.length) return null;
   return { step: Number(rows[0].step), draft: rows[0].draft as Record<string, unknown>, completed_at: dbTimestamp(rows[0].completed_at as string) };
 }
@@ -193,16 +193,16 @@ export type ProfileRow = Record<string, any>;
 
 /** The current activity snapshot (the latest), or null before onboarding. */
 export async function latestProfile(db: Db, userId: string): Promise<ProfileRow | null> {
-  const rows = await db.sql`SELECT id::text AS id, recorded_at, activity_level, exercise_sessions_per_week,
+  const rows = await db.memo(`activity_profile:${userId}`, () => db.sql`SELECT id::text AS id, recorded_at, activity_level, exercise_sessions_per_week,
         typical_session_minutes, training_experience, strength_sessions_per_week, cardio_sessions_per_week,
         mobility_practice, stairs_tolerance, floor_rise, sleep_hours, sleep_quality
-      FROM activity_profiles WHERE user_id = ${userId} ORDER BY recorded_at DESC, id DESC LIMIT 1`;
+      FROM activity_profiles WHERE user_id = ${userId} ORDER BY recorded_at DESC, id DESC LIMIT 1`);
   return rows.length ? rows[0] : null;
 }
 
 async function latestScreening(db: Db, userId: string) {
-  const rows = await db.sql`SELECT answered_at, version, answers, result, intensity_ceiling FROM readiness_screenings
-      WHERE user_id = ${userId} ORDER BY answered_at DESC, id DESC LIMIT 1`;
+  const rows = await db.memo(`screening:${userId}`, () => db.sql`SELECT answered_at, version, answers, result, intensity_ceiling FROM readiness_screenings
+      WHERE user_id = ${userId} ORDER BY answered_at DESC, id DESC LIMIT 1`);
   return rows.length ? rows[0] : null;
 }
 
@@ -212,8 +212,8 @@ export async function orderedGoals(db: Db, userId: string): Promise<Goal[]> {
 }
 
 export async function profileCategories(db: Db, profileId: string): Promise<Set<SportCategory>> {
-  const rows = await db.sql`SELECT s.category FROM sports s JOIN activity_profile_sports aps ON aps.sport_code = s.code
-      WHERE aps.profile_id = ${profileId} AND aps.sessions_per_week > 0`;
+  const rows = await db.memo(`profile_categories:${profileId}`, () => db.sql`SELECT s.category FROM sports s JOIN activity_profile_sports aps ON aps.sport_code = s.code
+      WHERE aps.profile_id = ${profileId} AND aps.sessions_per_week > 0`);
   return new Set(rows.map((r) => r.category as SportCategory));
 }
 
