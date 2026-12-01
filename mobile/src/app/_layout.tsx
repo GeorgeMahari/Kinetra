@@ -11,11 +11,12 @@ import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { clearPersistedQueries, persistQueryCache, restoreQueryCache } from '@/api/queryPersistence';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { LogoMark } from '@/components/brand/Logo';
 import { ThemeProvider, useTheme } from '@/design-system/ThemeProvider';
@@ -33,7 +34,7 @@ function Splash() {
   );
 }
 
-function RootNavigator() {
+function RootNavigator({ cacheRestored }: { cacheRestored: boolean }) {
   const { colors, scheme } = useTheme();
   const { status, user } = useAuth();
   // The brand face; if it fails to load the app still runs on the system font.
@@ -49,7 +50,7 @@ function RootNavigator() {
     Manrope_700Bold,
   });
 
-  if (status === 'loading' || (!fontsLoaded && !fontError)) return <Splash />;
+  if (status === 'loading' || !cacheRestored || (!fontsLoaded && !fontError)) return <Splash />;
 
   const signedIn = status === 'signedIn';
   // Ages 14-15 before a parent agrees: only the waiting screen exists (the API refuses the rest too).
@@ -85,13 +86,29 @@ export default function RootLayout() {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }),
   );
+  // The last server data, restored before the first screen so Today opens on it at once.
+  const [cacheRestored, setCacheRestored] = useState(false);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let alive = true;
+    void restoreQueryCache(queryClient).finally(() => {
+      if (!alive) return;
+      stop = persistQueryCache(queryClient);
+      setCacheRestored(true);
+    });
+    return () => {
+      alive = false;
+      stop?.();
+    };
+  }, [queryClient]);
+  const forgetData = useCallback(() => void clearPersistedQueries(queryClient), [queryClient]);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
-            <AuthProvider>
-              <RootNavigator />
+            <AuthProvider onSessionCleared={forgetData}>
+              <RootNavigator cacheRestored={cacheRestored} />
             </AuthProvider>
           </ThemeProvider>
         </QueryClientProvider>

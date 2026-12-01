@@ -7,6 +7,7 @@ import i18n from '@/i18n';
 
 import { AuthProvider, useAuth, type AuthContextValue } from '../AuthProvider';
 import type { TokenStorage } from '../tokenStorage';
+import type { UserCache } from '../userCache';
 
 const ME = {
   id: 'u1',
@@ -25,6 +26,21 @@ function memoryStorage(initial: string | null = null): TokenStorage & { value: s
     value: initial,
     async get() {
       return this.value;
+    },
+    async set(v) {
+      this.value = v;
+    },
+    async clear() {
+      this.value = null;
+    },
+  };
+}
+
+function memoryCache(initial: typeof ME | null = null): UserCache & { value: unknown } {
+  return {
+    value: initial,
+    async get() {
+      return this.value as never;
     },
     async set(v) {
       this.value = v;
@@ -62,7 +78,7 @@ function route(handlers: Record<string, () => Promise<Response>>) {
 describe('AuthProvider', () => {
   it('starts signed out when no session is stored', async () => {
     await render(
-      <AuthProvider storage={memoryStorage()}>
+      <AuthProvider storage={memoryStorage()} cache={memoryCache()}>
         <Probe />
       </AuthProvider>,
     );
@@ -77,7 +93,7 @@ describe('AuthProvider', () => {
       'GET /me': () => json(200, ME),
     });
     await render(
-      <AuthProvider storage={storage}>
+      <AuthProvider storage={storage} cache={memoryCache()}>
         <Probe />
       </AuthProvider>,
     );
@@ -103,7 +119,7 @@ describe('AuthProvider', () => {
       },
     });
     await render(
-      <AuthProvider storage={storage}>
+      <AuthProvider storage={storage} cache={memoryCache()}>
         <Probe />
       </AuthProvider>,
     );
@@ -131,7 +147,7 @@ describe('AuthProvider', () => {
       'GET /me': () => (refreshCalls === 1 ? json(200, ME) : json(401, { error: { code: 'unauthorized' } })),
     });
     await render(
-      <AuthProvider storage={storage}>
+      <AuthProvider storage={storage} cache={memoryCache()}>
         <Probe />
       </AuthProvider>,
     );
@@ -155,7 +171,7 @@ describe('AuthProvider', () => {
     const storage = memoryStorage('r0');
     fetchMock.mockRejectedValue(new TypeError('Network request failed'));
     await render(
-      <AuthProvider storage={storage}>
+      <AuthProvider storage={storage} cache={memoryCache()}>
         <Probe />
       </AuthProvider>,
     );
@@ -175,7 +191,7 @@ describe('AuthProvider', () => {
       },
     });
     await render(
-      <AuthProvider storage={storage}>
+      <AuthProvider storage={storage} cache={memoryCache()}>
         <Probe />
       </AuthProvider>,
     );
@@ -187,5 +203,62 @@ describe('AuthProvider', () => {
     expect(storage.value).toBeNull();
     expect(screen.getByTestId('status').props.children).toBe('signedOut');
     expect(ctx.sessionExpired).toBe(false);
+  });
+
+  it('opens at once on the cached profile and stays signed in when offline at launch', async () => {
+    const storage = memoryStorage('r0');
+    const cache = memoryCache(ME);
+    fetchMock.mockRejectedValue(new TypeError('Network request failed'));
+    await render(
+      <AuthProvider storage={storage} cache={cache}>
+        <Probe />
+      </AuthProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('status').props.children).toBe('signedIn'));
+    expect(ctx.user?.email).toBe('ana@example.com');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.getByTestId('status').props.children).toBe('signedIn');
+    expect(storage.value).toBe('r0');
+    expect(cache.value).not.toBeNull();
+  });
+
+  it('signs out from the cached profile, flagging the expiry, when the server rejects the session', async () => {
+    const storage = memoryStorage('r0');
+    const cache = memoryCache(ME);
+    const cleared = jest.fn();
+    route({ 'POST /auth/refresh': () => json(401, { error: { code: 'invalid_refresh_token' } }) });
+    await render(
+      <AuthProvider storage={storage} cache={cache} onSessionCleared={cleared}>
+        <Probe />
+      </AuthProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('status').props.children).toBe('signedOut'));
+    expect(ctx.sessionExpired).toBe(true);
+    expect(storage.value).toBeNull();
+    expect(cache.value).toBeNull();
+    expect(cleared).toHaveBeenCalled();
+  });
+
+  it('remembers the profile it loaded and forgets it on sign-out', async () => {
+    const storage = memoryStorage('r0');
+    const cache = memoryCache();
+    const cleared = jest.fn();
+    route({
+      'POST /auth/refresh': () => json(200, { access_token: 'a1', refresh_token: 'r1', expires_in: 900 }),
+      'GET /me': () => json(200, ME),
+      'POST /auth/logout': () => Promise.resolve({ ok: true, status: 204, json: () => Promise.resolve(null) } as Response),
+    });
+    await render(
+      <AuthProvider storage={storage} cache={cache} onSessionCleared={cleared}>
+        <Probe />
+      </AuthProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('status').props.children).toBe('signedIn'));
+    expect((cache.value as typeof ME).email).toBe('ana@example.com');
+    await act(async () => {
+      await ctx.signOut();
+    });
+    expect(cache.value).toBeNull();
+    expect(cleared).toHaveBeenCalledTimes(1);
   });
 });
