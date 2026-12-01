@@ -107,15 +107,23 @@ async function histories(db: Db, userId: string, codes: string[]): Promise<Map<s
 
 export async function dashboard(db: Db, user: User) {
   const now = nowUtc();
-  const ov = await assessments.overview(db, user);
-  const status = await onboarding.getStatus(db, user);
+  // Independent reads go out together: the request's one connection pipelines them, so the
+  // dashboard waits for three round trips instead of eight in a row (measured 1.3-1.5 s before).
+  const [ov, status, snapshot, recent] = await Promise.all([
+    assessments.overview(db, user),
+    onboarding.getStatus(db, user),
+    onboarding.latestActivitySnapshot(db, user.id),
+    assessments.listResults(db, user, null, 5),
+  ]);
   const completed = status.status === "completed";
-  const priorities = completed ? (await onboarding.getSummary(db, user)).priorities.map((p) => p.dimension) : [];
-  const snapshot = await onboarding.latestActivitySnapshot(db, user.id);
+  const [summary, levels] = await Promise.all([
+    completed ? onboarding.getSummary(db, user) : Promise.resolve(null),
+    standings(db, user, ov, snapshot),
+  ]);
+  const priorities = summary ? summary.priorities.map((p) => p.dimension) : [];
   const latestAt: Record<string, PyDateTime | null> = Object.fromEntries(
     ov.dimensions.map((d) => [d.dimension, d.latest.length ? d.latest[0].performed_at as PyDateTime : null]),
   );
-  const levels = await standings(db, user, ov, snapshot);
   const profileMap = ov.dimensions.map((d) => ({
     dimension: d.dimension,
     coverage: rules.coverage(d.status, latestAt[d.dimension], now),
@@ -164,7 +172,6 @@ export async function dashboard(db: Db, user: User) {
     code: r.code, kind: r.kind, priority: r.priority, dimension: r.dimension, test_code: r.test_code, params: { ...r.params },
     reasons: [...r.reasons], reference: r.reference_id ? { ...rules.REFERENCES[r.reference_id] } : null, general_guidance: r.general_guidance,
   }));
-  const recent = await assessments.listResults(db, user, null, 5);
   return {
     generated_at: now, insights_version: rules.INSIGHTS_VERSION, profile_map: profileMap, recommendations: recs,
     recent_results: recent, overview: ov,

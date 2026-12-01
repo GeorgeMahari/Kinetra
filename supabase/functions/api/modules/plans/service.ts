@@ -135,11 +135,15 @@ async function targetOut(db: Db, user: User, row: queries.PlanRow, ov: Overview)
 
 export async function view(db: Db, user: User, today: PyDate) {
   checkToday(today);
-  const ov = await assessments.overview(db, user);
+  // Independent reads are pipelined on the request's connection (Today waits on this one).
+  const [ov, rel, row, done] = await Promise.all([
+    assessments.overview(db, user),
+    relevance(db, user),
+    active(db, user, today),
+    queries.completions(db, user),
+  ]);
   const levels = await levelsOf(db, user, ov);
-  const [primary, secondary] = rules.chooseFocus(levels, await relevance(db, user));
-  const row = await active(db, user, today);
-  const done = await queries.completions(db, user);
+  const [primary, secondary] = rules.chooseFocus(levels, rel);
 
   let plan = null;
   if (row !== null) {
