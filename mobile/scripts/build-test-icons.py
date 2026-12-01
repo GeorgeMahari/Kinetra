@@ -31,6 +31,8 @@ PALETTE = {
     "purple": ("#F1EDFF", "#DCD3FE", "#8B5CF6", "#C4B5FD"),
     "yellow": ("#FEFBD8", "#FDEF96", "#EAB308", "#FDE047"),
     "indigo": ("#EBEDFF", "#C9CEFC", "#6366F1", "#A5B4FC"),
+    # The brand's own badge (the logo): Kinetra forest green.
+    "forest": ("#E3EEE6", "#B9DEC5", "#2F7A4F", "#7CC796"),
 }
 
 DIMENSION_COLOUR = {
@@ -357,6 +359,59 @@ def dimension_icons() -> dict[str, tuple[str, str]]:
     }
 
 
+def brand_icons() -> dict[str, tuple[str, str]]:
+    """The logo and the welcome page's promise icons, in the same badge style: code -> (colour, art)."""
+    T = {k: v[3] for k, v in PALETTE.items()}
+    return {
+        # The Kinetra mark: a person striding up a hill towards a waymark flag.
+        "logo": (
+            "forest",
+            shape("M18 74 L76 48 Q82 46 82 52 V74 Z", T["forest"])
+            + stroke("M74 51 V28")
+            + shape("M74 28 L86 33 L74 38 Z", "#FFFFFF")
+            + limb("M47 36 L43 52")
+            + limb("M43 52 L53 56 L56 61", GRAY, 5)
+            + limb("M43 52 L35 60 L29 66", GRAY, 5)
+            + limb("M46 40 L55 45 L60 41", GRAY, 4)
+            + limb("M46 40 L38 44 L34 50", GRAY, 4)
+            + head(50, 28),
+        ),
+        # Measured, not guessed: a clipboard of ticked results and a stopwatch.
+        "measured": (
+            "blue",
+            shape("M28 26 H62 V76 H28 Z", "#FFFFFF")
+            + shape("M38 21 H52 V30 H38 Z", T["blue"])
+            + stroke("M34 40 L37 43 L42 37 M47 40 H56")
+            + stroke("M34 52 L37 55 L42 49 M47 52 H56")
+            + stroke("M34 64 L37 67 L42 61 M47 64 H52")
+            + '<circle cx="68" cy="62" r="12" fill="#FFFFFF" stroke="#2D3748" stroke-width="2"/>'
+            + stroke("M68 55 V62 L72 65")
+            + stroke("M65 47 H71 M68 47 V50"),
+        ),
+        # You vs. you: yesterday's self (pale, smaller) and today's self a step further, arms up.
+        "you": (
+            "purple",
+            limb("M34 47 V60", "#FFFFFF", 8)
+            + limb("M32 60 L31 72 M36 60 L37 72", "#FFFFFF", 4)
+            + head(34, 39, 4.5, "#FFFFFF")
+            + limb("M62 38 V56")
+            + limb("M62 56 L57 72 M62 56 L67 72", GRAY, 5)
+            + limb("M62 41 L54 30 M62 41 L70 30", GRAY, 4)
+            + head(62, 30, 5.5, T["purple"])
+            + stroke("M36 30 Q42 18 50 22", 2.5, PALETTE["purple"][2])
+            + stroke("M45 19 L50 22 L46 26", 2.5, PALETTE["purple"][2])
+            + ground(22, 80, 74),
+        ),
+        # Safety first: a shield with a heart and a calm pulse.
+        "safety": (
+            "green",
+            shape("M50 20 L72 28 V48 Q72 66 50 78 Q28 66 28 48 V28 Z", T["green"])
+            + heart(50, 34, 22, "#FFFFFF")
+            + stroke("M34 58 H42 L45 53 L49 63 L52 58 H66", 2),
+        ),
+    }
+
+
 def main() -> None:
     assets = ROOT / "assets" / "tests"
     assets.mkdir(parents=True, exist_ok=True)
@@ -377,6 +432,16 @@ def main() -> None:
     for code, (colour, art) in dimension_icons().items():
         svg = badge(colour, art, code)
         (dims / f"{code}.svg").write_text(svg + "\n", encoding="utf-8", newline="\n")
+        lines.append(f"  {code}: {svg!r},".replace("\\'", "'"))
+    lines.append("};")
+    lines.append("")
+    lines.append("/** The logo and the welcome page's promise icons, in the same badge style. */")
+    lines.append("export const BRAND_ICON_SVG: Record<string, string> = {")
+    brand = ROOT / "assets" / "brand"
+    brand.mkdir(parents=True, exist_ok=True)
+    for code, (colour, art) in brand_icons().items():
+        svg = badge(colour, art, code)
+        (brand / f"{code}.svg").write_text(svg + "\n", encoding="utf-8", newline="\n")
         lines.append(f"  {code}: {svg!r},".replace("\\'", "'"))
     lines.append("};")
     out = ROOT / "src" / "components" / "brand" / "testIcons.generated.ts"

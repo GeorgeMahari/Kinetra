@@ -6,8 +6,8 @@ Short records of non-obvious decisions. Newest last.
 *Kinetic + spectra.* The product shows the *spectrum* of a person's physical capabilities
 rather than one number. The name is short, pronounceable in English, Romanian and Russian, and
 works as an umbrella brand for future apps ("Kinetra Sleep", "Kinetra Coach").
-The logo is an eight-axis spectrum with an asymmetric inner profile — literally the radar
-view of the product.
+The logo was an eight-axis spectrum with an asymmetric inner profile — literally the radar
+view of the product (replaced by the test-badge mark, D51).
 
 ### D2 — Modular monolith
 One deployable backend. The domain is cohesive, the team is small, and transactions
@@ -475,3 +475,16 @@ cut them. They also contradicted the brand: a daily streak pressures people not 
 - **plan-3:** the old 1 %-a-day compound growth had no source and reached +73 % in 8 weeks. Doses now
   grow 5 % a week, within ACSM's 2–10 % range, and Sunday is a rest day. Running plans follow the new
   schedule from now on.
+
+### D51 — The logo and the welcome icons use the test-badge style (2026-12-01; supersedes D1's logo)
+
+The radar diagram is gone from the app, so a logo drawn as a radar no longer meant anything. The
+mark is now a badge in the same style as the 20 test icons: a forest-green disc, a person striding
+up a hill towards a waymark flag (moving forward on a marked trail). The welcome page shows four test
+badges in its hero and three new badges for its promises (a clipboard and stopwatch, yesterday's and
+today's self, a shield with a heart), so the first screen already looks like the Tests page.
+
+- **Source:** `mobile/scripts/build-test-icons.py` (`brand_icons()`, files in `mobile/assets/brand/`);
+  `mobile/scripts/render-app-icons.py` rasterises `logo.svg` for the app icon, Android adaptive and
+  themed layers, splash and favicon.
+- **App icon:** the new PNGs reach phones only with the next APK build (Expo Go shows its own icon).

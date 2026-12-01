@@ -1,7 +1,7 @@
 /**
  * Welcome: the trail head of the product. A forest panel tells the story in one glance (people on the
- * trail, each a trail-sign pictogram arriving in turn along the ridge), then the three promises as
- * waypoints on a dashed trail, then language, server status and the two ways in.
+ * trail, each a test badge arriving in turn along the ridge), then the three promises as badges on a
+ * dashed trail, then language, server status and the two ways in.
  */
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -14,14 +14,15 @@ import { AppText } from '@/design-system/AppText';
 import { TrailRidge } from '@/features/auth/AuthHeader';
 import { Button } from '@/components/forms/Button';
 import { LanguagePicker } from '@/components/forms/LanguagePicker';
-import { Logo } from '@/components/brand/Logo';
+import { BrandIcon, Logo } from '@/components/brand/Logo';
 import { Notice } from '@/components/feedback/Notice';
-import { Pictogram, type PictogramName } from '@/components/brand/Pictogram';
+import { TestIcon } from '@/components/brand/TestIcon';
 import { Screen } from '@/components/layout/Screen';
 import { ServerStatusBanner } from '@/components/feedback/ServerStatusBanner';
 import { useTheme } from '@/design-system/ThemeProvider';
 
-const STORY: PictogramName[] = ['brisk_walk', 'cooper_12min', 'pushups', 'single_leg_stance'];
+// Four tests from four dimensions, in the same badges as the Tests page.
+const STORY = ['cooper_12min', 'pushups', 'sit_reach', 'single_leg_stance'];
 
 export default function Welcome() {
   const { t } = useTranslation();
@@ -30,10 +31,10 @@ export default function Welcome() {
   const { sessionExpired } = useAuth();
   const canProceed = server.state === 'online';
 
-  const pillars: { title: string; body: string; picto: PictogramName }[] = [
-    { title: t('welcome.pillarMeasured'), body: t('welcome.pillarMeasuredBody'), picto: 'sit_reach' },
-    { title: t('welcome.pillarYou'), body: t('welcome.pillarYouBody'), picto: 'balance_hold' },
-    { title: t('welcome.pillarSafe'), body: t('welcome.pillarSafeBody'), picto: 'resting_hr' },
+  const pillars: { title: string; body: string; icon: 'measured' | 'you' | 'safety' }[] = [
+    { title: t('welcome.pillarMeasured'), body: t('welcome.pillarMeasuredBody'), icon: 'measured' },
+    { title: t('welcome.pillarYou'), body: t('welcome.pillarYouBody'), icon: 'you' },
+    { title: t('welcome.pillarSafe'), body: t('welcome.pillarSafeBody'), icon: 'safety' },
   ];
 
   return (
@@ -85,7 +86,7 @@ export default function Welcome() {
                   .reduceMotion(ReduceMotion.System)}
                 style={{ transform: [{ translateY: (STORY.length - 1 - i) * 6 }] }}
               >
-                <Pictogram name={name} size={58} variant="bare" color={colors.onShell} />
+                <TestIcon code={name} size={58} />
               </Animated.View>
             ))}
           </View>
@@ -110,7 +111,7 @@ export default function Welcome() {
               style={{ flexDirection: 'row', gap: spacing.md }}
             >
               <View style={{ alignItems: 'center' }}>
-                <Pictogram name={p.picto} size={44} />
+                <BrandIcon name={p.icon} size={48} />
                 {i < pillars.length - 1 ? (
                   <View
                     style={{

@@ -1,116 +1,112 @@
-"""Renders the app icon, Android adaptive icon layers and splash image from the Kinetra mark.
+"""Renders the app icon, Android adaptive icon layers, splash image and favicon from the Kinetra mark.
 
-The geometry and colours are the ones in src/components/brand/Logo.tsx and
-src/design-system/tokens.ts (LogoMark: an eight-axis outline with an uneven inner profile,
-a gradient fill and a centre dot). Run from mobile/:  python scripts/render-app-icons.py
-Needs Pillow. Rendered at 4x and downsampled for smooth edges.
+The mark is assets/brand/logo.svg (the logo badge, built by scripts/build-test-icons.py). It is
+rasterised once at 1024 px by headless Chrome or Edge (transparent background), then composed with
+Pillow. Run from mobile/ after build-test-icons.py:  python scripts/render-app-icons.py
 """
 
-import math
+import shutil
+import subprocess
+import tempfile
+import time
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-SS = 4  # supersampling factor
+FOREST700 = (0x2F, 0x6B, 0x45)
 
-FOREST700 = "#2F6B45"
-FOREST600 = "#2F7A4F"
-FOREST300 = "#7CC796"
-BLAZE_BLUE = "#2563C9"
-WHITE = "#FFFFFF"
-
-AXES = 8
-OUTER = 44
-PROFILE = [0.92, 0.62, 0.8, 0.5, 0.86, 0.68, 0.74, 0.56]
+BROWSERS = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "google-chrome",
+    "chromium",
+]
 
 
-def rgb(hex_: str) -> tuple[int, int, int]:
-    h = hex_.lstrip("#")
-    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+def browser() -> str:
+    for b in BROWSERS:
+        if Path(b).exists() or shutil.which(b):
+            return b
+    raise SystemExit("Needs Chrome or Edge to rasterise the SVG logo.")
 
 
-def points(radii: list[float], scale: float, ox: float, oy: float) -> list[tuple[float, float]]:
-    out = []
-    for i, r in enumerate(radii):
-        a = math.pi * 2 * i / AXES - math.pi / 2
-        out.append((ox + (50 + math.cos(a) * r) * scale, oy + (50 + math.sin(a) * r) * scale))
+def rasterise(svg: Path, size: int = 1024) -> Image.Image:
+    """The SVG drawn at size x size on a transparent canvas."""
+    with tempfile.TemporaryDirectory() as tmp:
+        page = Path(tmp) / "logo.html"
+        png = Path(tmp) / "logo.png"
+        page.write_text(
+            "<html><body style='margin:0;background:transparent'>"
+            f"<div style='width:{size}px;height:{size}px'>{svg.read_text(encoding='utf-8')}</div></body></html>",
+            encoding="utf-8",
+        )
+        subprocess.run(
+            [
+                browser(), "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                f"--user-data-dir={Path(tmp) / 'profile'}", "--default-background-color=00000000",
+                f"--window-size={size},{size}", f"--screenshot={png}", page.as_uri(),
+            ],
+            check=True, capture_output=True, timeout=120,
+        )
+        # On Windows the launcher can return before the screenshot is written.
+        for _ in range(120):
+            if png.exists() and png.stat().st_size > 0:
+                break
+            time.sleep(0.5)
+        time.sleep(0.5)
+        img = Image.open(png).convert("RGBA").crop((0, 0, size, size))
+        img.load()
+        return img
+
+
+def fit(img: Image.Image, canvas: int, size: int) -> Image.Image:
+    """img scaled to size px, centred on a transparent canvas of canvas px."""
+    out = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+    small = img.resize((size, size), Image.LANCZOS)
+    out.alpha_composite(small, ((canvas - size) // 2, (canvas - size) // 2))
     return out
 
 
-def gradient(size: int, c0: str, c1: str) -> Image.Image:
-    """Diagonal linear gradient (x1=0,y1=0 -> x2=1,y2=1), like the SVG LinearGradient."""
-    a, b = rgb(c0), rgb(c1)
-    img = Image.new("RGBA", (size, size))
-    px = img.load()
-    for y in range(size):
-        for x in range(size):
-            t = (x + y) / (2 * (size - 1))
-            px[x, y] = tuple(round(a[k] + (b[k] - a[k]) * t) for k in range(3)) + (255,)
-    return img
+def monochrome(img: Image.Image) -> Image.Image:
+    """Android's themed icon: the badge as a white disc with its line art cut out (the system tints it)."""
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    src, dst = img.load(), out.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = src[x, y]
+            if a < 8:
+                continue
+            ink = (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.45
+            dst[x, y] = (255, 255, 255, 0 if ink else a)
+    return out
 
 
-def mark(canvas: int, mark_size: float, *, on_shell: bool, mono: bool = False) -> Image.Image:
-    """The LogoMark drawn centred on a transparent canvas of `canvas` px."""
-    big = canvas * SS
-    scale = mark_size * SS / 100
-    ox = oy = (big - mark_size * SS) / 2
-    layer = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-
-    outer = points([OUTER] * AXES, scale, ox, oy)
-    if mono:
-        ring = (255, 255, 255, 255)
-    elif on_shell:
-        ring = rgb(WHITE) + (round(255 * 0.4),)
-    else:
-        ring = rgb(FOREST300) + (round(255 * 0.55),)
-    # Closing past the first vertex gives that corner a proper join (no notch at the top).
-    draw.line(outer + outer[:2], fill=ring, width=max(1, round(2.5 * scale)), joint="curve")
-
-    profile = points([OUTER * f for f in PROFILE], scale, ox, oy)
-    shape = Image.new("L", (big, big), 0)
-    ImageDraw.Draw(shape).polygon(profile, fill=255)
-    if mono:
-        fill = Image.new("RGBA", (big, big), (255, 255, 255, 255))
-    else:
-        x0 = round(ox)
-        size = round(mark_size * SS)
-        grad = gradient(size // SS, WHITE if on_shell else FOREST600, FOREST300 if on_shell else BLAZE_BLUE)
-        grad = grad.resize((size, size), Image.BILINEAR)
-        fill = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-        fill.paste(grad, (x0, x0))
-    layer.paste(fill, (0, 0), shape)
-
-    cx = cy = big / 2
-    r = 4.5 * scale
-    dot = (0, 0, 0, 0) if mono else (rgb(FOREST700 if on_shell else WHITE) + (255,))
-    ImageDraw.Draw(layer).ellipse((cx - r, cy - r, cx + r, cy + r), fill=dot)
-    return layer.resize((canvas, canvas), Image.LANCZOS)
-
-
-def solid(canvas: int, color: str) -> Image.Image:
-    return Image.new("RGBA", (canvas, canvas), rgb(color) + (255,))
+def solid(canvas: int) -> Image.Image:
+    return Image.new("RGBA", (canvas, canvas), FOREST700 + (255,))
 
 
 def main() -> None:
-    # iOS / generic icon: the shell variant of the mark on the forest shell, no transparency.
-    icon = solid(1024, FOREST700)
-    icon.alpha_composite(mark(1024, 760, on_shell=True))
+    mark = rasterise(ASSETS / "brand" / "logo.svg")
+
+    # iOS / generic icon: the badge on the forest shell, no transparency.
+    icon = solid(1024)
+    icon.alpha_composite(fit(mark, 1024, 820))
     icon.convert("RGB").save(ASSETS / "icon.png")
 
     # Android adaptive icon: 512 px layers; content kept inside the central safe zone (~66%).
-    solid(512, FOREST700).save(ASSETS / "android-icon-background.png")
-    mark(512, 300, on_shell=True).save(ASSETS / "android-icon-foreground.png")
-    mark(512, 300, on_shell=True, mono=True).save(ASSETS / "android-icon-monochrome.png")
+    solid(512).save(ASSETS / "android-icon-background.png")
+    fit(mark, 512, 320).save(ASSETS / "android-icon-foreground.png")
+    monochrome(fit(mark, 512, 320)).save(ASSETS / "android-icon-monochrome.png")
 
-    # Splash: the light-ground mark on a transparent canvas (background colour set in app.json).
-    mark(1024, 1024, on_shell=False).save(ASSETS / "splash-icon.png")
+    # Splash: the badge on a transparent canvas (background colour set in app.json).
+    mark.save(ASSETS / "splash-icon.png")
 
     # Web favicon.
-    fav = solid(48, FOREST700)
-    fav.alpha_composite(mark(48, 40, on_shell=True))
+    fav = solid(48)
+    fav.alpha_composite(fit(mark, 48, 44))
     fav.save(ASSETS / "favicon.png")
+    print("app icons written")
 
 
 if __name__ == "__main__":
