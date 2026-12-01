@@ -11,6 +11,7 @@ import { AppText } from '@/design-system/AppText';
 import { Icon } from '@/design-system/Icon';
 import { PressableScale } from '@/design-system/motion';
 import { BadgeIcon, hasBadgeIcon } from '@/components/brand/TestIcon';
+import { Skeleton } from '@/components/feedback/States';
 import { usePlan } from '@/features/plan/usePlan';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -19,6 +20,25 @@ export function TodayPlanCard() {
   const tr = t as unknown as (key: string, o?: Record<string, unknown>) => string;
   const { colors, spacing, radius, elevation } = useTheme();
   const plan = usePlan();
+  const box = {
+    padding: spacing.lg,
+    gap: spacing.md,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    ...elevation.card,
+  } as const;
+  // While the plan loads, hold its place: the card used to pop in later and push the page down.
+  if (plan.isPending) {
+    return (
+      <View testID="today-plan-loading" style={[box, { borderColor: colors.border }]}>
+        <Skeleton width="45%" height={20} />
+        <Skeleton width="30%" height={14} />
+        <Skeleton width={44} height={44} />
+        <Skeleton width="35%" height={16} />
+      </View>
+    );
+  }
   if (!plan.data) return null;
   const v = plan.data;
   const p = v.plan;
@@ -36,15 +56,7 @@ export function TodayPlanCard() {
           : `${t('todayView.startTitle')}. ${tr(`dimensions.${v.suggestion.primary}.name`)}`
       }
       onPress={() => router.push('/plan')}
-      style={{
-        padding: spacing.lg,
-        gap: spacing.md,
-        borderRadius: radius.xl,
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: complete ? colors.brand : colors.border,
-        ...elevation.card,
-      }}
+      style={{ ...box, borderColor: complete ? colors.brand : colors.border }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md }}>
         <View style={{ flex: 1, gap: 2 }}>

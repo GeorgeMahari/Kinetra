@@ -40,12 +40,19 @@ export function RecentStrip({ results }: { results: TestResult[] }) {
               style={{ width: 148, padding: spacing.md, gap: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border }}
             >
               <TestIcon code={r.test_code} size={40} />
-              <AppText variant="caption" numberOfLines={1}>
+              {/* Two lines: long test names ("Muscle circumferences") were cut to one. */}
+              <AppText variant="caption" numberOfLines={2} style={{ minHeight: 36 }}>
                 {name}
               </AppText>
               <AppText variant="metricSm" color={value ? 'text' : 'unknown'} numberOfLines={1} style={{ fontSize: 22, lineHeight: 26 }}>
                 {value ?? '—'}
               </AppText>
+              {/* What the number is ("Symmetry between legs" for 96 %), as on Progress. */}
+              {h ? (
+                <AppText variant="micro" color="textMuted" numberOfLines={1}>
+                  {tr(`assess.indicators.${h.code}`)}
+                </AppText>
+              ) : null}
               <View>
                 <AppText variant="micro" color="textMuted">
                   {new Date(r.performed_at).toLocaleDateString(i18n.resolvedLanguage)}

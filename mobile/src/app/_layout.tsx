@@ -21,15 +21,18 @@ import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { LogoMark } from '@/components/brand/Logo';
 import { ThemeProvider, useTheme } from '@/design-system/ThemeProvider';
 
+/** Same mark, size and place as the native splash (app.json: imageWidth 160), so the hand-over is invisible. */
+const SPLASH_MARK = 160;
+
 function Splash() {
   const { colors, spacing } = useTheme();
   return (
-    <View
-      testID="splash"
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl, backgroundColor: colors.background }}
-    >
-      <LogoMark size={72} />
-      <ActivityIndicator color={colors.textMuted} />
+    <View testID="splash" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
+      <LogoMark size={SPLASH_MARK} />
+      <ActivityIndicator
+        color={colors.textMuted}
+        style={{ position: 'absolute', top: '50%', marginTop: SPLASH_MARK / 2 + spacing.xl }}
+      />
     </View>
   );
 }
