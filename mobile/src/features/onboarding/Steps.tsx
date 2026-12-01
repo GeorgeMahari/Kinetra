@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -73,9 +73,8 @@ export function IntroStep() {
           {INTRO_PICTOS.map((n, i) => (
             <Animated.View
               key={n}
-              entering={ZoomIn.delay(120 + i * 110)
-                .springify()
-                .damping(14)
+              entering={FadeInDown.delay(120 + i * 60)
+                .duration(260)
                 .reduceMotion(ReduceMotion.System)}
             >
               <BadgeIcon name={n} size={52} />
@@ -90,8 +89,8 @@ export function IntroStep() {
       {(['introPoint1', 'introPoint2', 'introPoint3'] as const).map((k, i) => (
         <Animated.View
           key={k}
-          entering={FadeInDown.delay(300 + i * 90)
-            .duration(300)
+          entering={FadeInDown.delay(260 + i * 50)
+            .duration(250)
             .reduceMotion(ReduceMotion.System)}
           style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}
         >

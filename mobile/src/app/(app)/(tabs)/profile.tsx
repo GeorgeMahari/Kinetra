@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
 import { ListGroup, ListRow } from '@/components/layout/ListRow';
-import { FadeInItem } from '@/design-system/motion';
+
 import { Screen } from '@/components/layout/Screen';
 import { CompletionTrail } from '@/features/profile/CompletionTrail';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
@@ -41,11 +41,11 @@ export default function ProfileTab() {
 
         <ProfileHeader user={user} />
 
-        <FadeInItem index={1}>
+        <View >
           <CompletionTrail profile={p} />
-        </FadeInItem>
+        </View>
 
-        <FadeInItem index={2}>
+        <View >
           <ListGroup title={t('profileTab.details')}>
             <ListRow title={t('profile.displayName')} detail={p.display_name ?? t('common.notSet')} />
             <ListRow title={t('home.age')} detail={p.age != null ? String(p.age) : t('common.notSet')} />
@@ -60,9 +60,9 @@ export default function ProfileTab() {
               onPress={() => router.push('/edit-profile')}
             />
           </View>
-        </FadeInItem>
+        </View>
 
-        <FadeInItem index={3}>
+        <View >
           <ListGroup title={tr('redesignProfile.groups.explore')}>
             <ListRow
               testID="open-sport-profile"
@@ -79,9 +79,9 @@ export default function ProfileTab() {
               onPress={() => router.push('/body')}
             />
           </ListGroup>
-        </FadeInItem>
+        </View>
 
-        <FadeInItem index={4}>
+        <View >
           <ListGroup title={tr('redesignProfile.groups.app')} footer={t('profileTab.appearanceHint')}>
             <ListRow
               testID="open-settings"
@@ -106,7 +106,7 @@ export default function ProfileTab() {
               onPress={() => router.push('/connected-data')}
             />
           </ListGroup>
-        </FadeInItem>
+        </View>
       </View>
     </Screen>
   );

@@ -7,7 +7,7 @@ import { errorMessage } from '@/api/errorMessage';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
 import { Icon } from '@/design-system/Icon';
-import { FadeInItem } from '@/design-system/motion';
+
 import { Notice } from '@/components/feedback/Notice';
 import { SegmentedControl } from '@/components/forms/SegmentedControl';
 import { TextField } from '@/components/forms/TextField';
@@ -55,7 +55,7 @@ export function ProfileForm({
   return (
     <View style={{ gap: spacing.xl }}>
       {status ? <Notice tone={status.tone} message={status.message} testID="profile-status" /> : null}
-      <FadeInItem index={0}>
+      <View >
         <FormSection title={tr('redesignProfile.edit.identityTitle')}>
           <TextField
             testID="display-name"
@@ -68,8 +68,8 @@ export function ProfileForm({
             error={errors.name ? t(`validation.${errors.name.key}`) : undefined}
           />
         </FormSection>
-      </FadeInItem>
-      <FadeInItem index={1}>
+      </View>
+      <View >
         <FormSection title={tr('redesignProfile.edit.bodyTitle')}>
           <TextField
             testID="height"
@@ -93,8 +93,8 @@ export function ProfileForm({
             error={errors.height ? t(`validation.${errors.height.key}`) : undefined}
           />
         </FormSection>
-      </FadeInItem>
-      <FadeInItem index={2}>
+      </View>
+      <View >
         <FormSection title={tr('redesignProfile.edit.normsTitle')}>
           <AppText variant="label">{t('profile.sexForNorms')}</AppText>
           <SegmentedControl<SexForNorms>
@@ -111,8 +111,8 @@ export function ProfileForm({
             {t('profile.sexForNormsHint')}
           </AppText>
         </FormSection>
-      </FadeInItem>
-      <FadeInItem index={3}>
+      </View>
+      <View >
         <View
           accessible
           accessibilityLabel={`${t('profile.dateOfBirth')}: ${profile.date_of_birth ?? t('common.notSet')}. ${tr('redesignProfile.edit.dobLocked')}`}
@@ -134,7 +134,7 @@ export function ProfileForm({
           </View>
           <AppText style={{ fontVariant: ['tabular-nums'] }}>{profile.date_of_birth ?? t('common.notSet')}</AppText>
         </View>
-      </FadeInItem>
+      </View>
       <Button testID="save-profile" label={t('common.save')} loading={saving} onPress={() => void submit()} />
     </View>
   );

@@ -12,7 +12,7 @@ import { Button } from '@/components/forms/Button';
 import { Icon } from '@/design-system/Icon';
 import { LanguagePicker } from '@/components/forms/LanguagePicker';
 import { ListGroup, ListRow } from '@/components/layout/ListRow';
-import { FadeInItem } from '@/design-system/motion';
+
 import { Notice } from '@/components/feedback/Notice';
 import { Screen } from '@/components/layout/Screen';
 import { ThemeTiles } from '@/features/settings/ThemeTiles';
@@ -69,16 +69,16 @@ export default function Settings() {
   return (
     <Screen header>
       <View style={{ gap: spacing.xl }}>
-        <FadeInItem index={0}>
+        <View >
           <Section title={tr('redesignProfile.settings.appearanceTitle')} testID="settings-appearance">
             <ThemeTiles />
             <AppText variant="caption" color="textMuted">
               {t('profileTab.appearanceHint')}
             </AppText>
           </Section>
-        </FadeInItem>
+        </View>
 
-        <FadeInItem index={1}>
+        <View >
           <Section title={tr('redesignProfile.settings.languageTitle')}>
             <LanguagePicker
               onSelect={(lang) => {
@@ -91,20 +91,20 @@ export default function Settings() {
             </AppText>
             {langMsg ? <Notice {...langMsg} /> : null}
           </Section>
-        </FadeInItem>
+        </View>
 
         {!user.email_verified ? (
-          <FadeInItem index={2}>
+          <View >
             <Section title={t('auth.verifyCardTitle')}>
               <AppText variant="caption" color="textMuted">
                 {t('auth.verifyCardBody')}
               </AppText>
               <Button testID="verify-open" label={t('auth.verifyNow')} onPress={() => router.push('/verify-email')} />
             </Section>
-          </FadeInItem>
+          </View>
         ) : null}
 
-        <FadeInItem index={3}>
+        <View >
           <ListGroup title={tr('redesignProfile.settings.accountTitle')}>
             <ListRow
               icon="profile"
@@ -125,9 +125,9 @@ export default function Settings() {
               }}
             />
           </View>
-        </FadeInItem>
+        </View>
 
-        <FadeInItem index={4}>
+        <View >
           <Section title={tr('redesignProfile.settings.dataTitle')}>
             <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' }}>
               <Icon name="shield" size={iconSize.md} color={colors.brandText} />
@@ -155,9 +155,9 @@ export default function Settings() {
               }}
             />
           </Section>
-        </FadeInItem>
+        </View>
 
-        <FadeInItem index={5}>
+        <View >
           <View style={{ gap: spacing.sm }} testID="settings-danger">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginLeft: spacing.xs }}>
               <Icon name="alert" size={iconSize.sm} color={colors.danger} />
@@ -232,9 +232,9 @@ export default function Settings() {
               {tr('redesignProfile.settings.dangerCaption')}
             </AppText>
           </View>
-        </FadeInItem>
+        </View>
 
-        <FadeInItem index={6}>
+        <View >
           <Section title={tr('redesignProfile.settings.aboutTitle')}>
             <AppText variant="caption" color="textMuted">
               {t('settings.version', { version: Constants.expoConfig?.version ?? '—' })}
@@ -243,7 +243,7 @@ export default function Settings() {
               {t('welcome.disclaimer')}
             </AppText>
           </Section>
-        </FadeInItem>
+        </View>
       </View>
     </Screen>
   );

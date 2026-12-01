@@ -5,7 +5,7 @@
  */
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { useServerStatus } from '@/api/health';
@@ -80,9 +80,9 @@ export default function Welcome() {
             {STORY.map((name, i) => (
               <Animated.View
                 key={name}
-                entering={ZoomIn.delay(260 + i * 140)
-                  .springify()
-                  .damping(14)
+                // A calm rise, one after another (was a springy zoom that bounced for about a second).
+                entering={FadeInDown.delay(180 + i * 60)
+                  .duration(260)
                   .reduceMotion(ReduceMotion.System)}
                 style={{ transform: [{ translateY: (STORY.length - 1 - i) * 6 }] }}
               >
@@ -105,8 +105,8 @@ export default function Welcome() {
           {pillars.map((p, i) => (
             <Animated.View
               key={p.title}
-              entering={FadeInDown.delay(380 + i * 90)
-                .duration(320)
+              entering={FadeInDown.delay(300 + i * 50)
+                .duration(250)
                 .reduceMotion(ReduceMotion.System)}
               style={{ flexDirection: 'row', gap: spacing.md }}
             >
