@@ -58,9 +58,9 @@ const firstRunEn = {
       'Published norms cover only part of your tests (for your age, or without a sex to compare with). The parts below still show where you stand.',
     meaningTitle: 'How to read it',
     meaning:
-      '50 is the middle: about half of people like you score higher, half lower. It compares you with published norms, not with other Kinetra users, and it is not a diagnosis.',
+      'Each part compares your results with published norms for your age and sex and turns them into 0 to 100; the score is their weighted average. 100 means a part is at or above the healthy or excellent range of its norm. It does not compare you with other Kinetra users, and it is not a diagnosis.',
     how: 'How it’s calculated',
-    toProfile: 'Go to my profile',
+    toProfile: 'Back to Today',
     areas: {
       cardio: 'Heart and lungs',
       strength: 'Strength',
@@ -69,8 +69,8 @@ const firstRunEn = {
       mobility: 'Flexibility',
     },
     areaHints: {
-      cardio: 'Resting pulse and how your heart handles a step test.',
-      strength: 'Push-ups and standing up from a chair.',
+      cardio: 'Resting pulse, plus the 12-minute run if you did it.',
+      strength: 'Push-ups and standing up from a chair, plus the plank if you did it.',
       body: 'Weight and waist for your height.',
       balance: 'Standing on one leg.',
       mobility: 'Reaching forward while sitting.',

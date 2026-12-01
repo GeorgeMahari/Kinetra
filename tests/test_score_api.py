@@ -128,17 +128,17 @@ class TestScore:
         record_battery(api, newcomer)
         first = api.get(f"{V}/score", headers=newcomer).json()["score"]
         # Move the first session four weeks back, then retest push-ups with a better result.
+        first_at = datetime.now(UTC) - timedelta(days=28)
         with migrated_engine.begin() as conn:
-            conn.execute(
-                text("UPDATE test_results SET performed_at = :t"),
-                {"t": datetime.now(UTC) - timedelta(days=28)},
-            )
+            conn.execute(text("UPDATE test_results SET performed_at = :t"), {"t": first_at})
         assert post(api, newcomer, "pushups", {"variant": "toes", "reps": 45}).status_code == 201
         s = api.get(f"{V}/score", headers=newcomer).json()
         due = {b["test_code"]: b["due"] for b in s["battery"]}
         assert due["pushups"] is False and due["sit_reach"] is True
         assert all(b["last_at"] for b in s["battery"])
         assert s["previous"]["score"] == first
+        # The previous score is dated by the session that produced it, not by "yesterday".
+        assert s["previous"]["as_of"][:10] == first_at.date().isoformat()
         assert s["score"] > first and s["change"] == s["score"] - first
 
     def test_scores_are_private(self, api: Client, newcomer: dict[str, str]) -> None:

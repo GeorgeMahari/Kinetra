@@ -78,7 +78,7 @@ it('shows the score, what it is made of and how to read it', async () => {
   await renderRouter(routes, { initialUrl: '/score', wrapper: providers(backend.request) });
   expect(await screen.findByTestId('score-value')).toHaveTextContent('61');
   expect(screen.getByTestId('area-cardio')).toHaveTextContent(/Heart and lungs/);
-  expect(screen.getByText(/50 is the middle/)).toBeTruthy();
+  expect(screen.getByText(/weighted average/)).toBeTruthy();
 });
 
 it('Back goes one step back through the start, not out of it', async () => {

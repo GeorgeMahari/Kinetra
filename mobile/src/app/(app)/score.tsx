@@ -33,7 +33,7 @@ export default function ScoreScreen() {
   return (
     <Screen
       onRefresh={() => score.refetch()}
-      footer={<Button testID="score-to-profile" label={t('score.toProfile')} onPress={goHome} />}
+      footer={<Button testID="score-to-today" label={t('score.toProfile')} onPress={goHome} />}
     >
       <Stack.Screen options={{ title: '' }} />
       <View style={{ gap: spacing.xl }}>

@@ -35,8 +35,19 @@ export async function physicalScore(db: Db, user: User) {
   }
   if (newest !== null) {
     const dayStart = (newest / DAY_US) * DAY_US;
-    const before = rules.physicalScore(results, ceiling, dayStart - 1n);
-    if (before.score !== null) previous = { score: before.score, as_of: at(dayStart - 1n) };
+    const cutoff = dayStart - 1n;
+    const before = rules.physicalScore(results, ceiling, cutoff);
+    if (before.score !== null) {
+      // `as_of` is when that previous score was last measured (its newest battery result), not the
+      // cutoff: "+8 since 14 Nov", the day the person actually tested, not "since yesterday 23:59 UTC".
+      const prevLatest = rules.latestByTest(results, cutoff);
+      let measured: bigint | null = null;
+      for (const b of before.battery) {
+        const r = prevLatest.get(b.test_code);
+        if (r && (measured === null || r.performed_at > measured)) measured = r.performed_at;
+      }
+      previous = { score: before.score, as_of: at(measured ?? cutoff) };
+    }
   }
   const oldest = current.oldest_battery_result_at;
   const now = nowUtc();

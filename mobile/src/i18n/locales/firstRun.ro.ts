@@ -58,9 +58,9 @@ const firstRunRo = {
       'Normele publicate acoperă doar o parte din testele tale (pentru vârsta ta sau fără un sex cu care să comparăm). Părțile de mai jos arată totuși unde te afli.',
     meaningTitle: 'Cum îl citești',
     meaning:
-      '50 e mijlocul: cam jumătate din oamenii ca tine au mai mult, jumătate mai puțin. Te compară cu norme publicate, nu cu alți utilizatori Kinetra, și nu e un diagnostic.',
+      'Fiecare parte îți compară rezultatele cu norme publicate pentru vârsta și sexul tău și le transformă într-o notă de la 0 la 100; scorul e media lor ponderată. 100 înseamnă că partea respectivă e în zona sănătoasă sau excelentă a normei, ori peste ea. Nu te compară cu alți utilizatori Kinetra și nu e un diagnostic.',
     how: 'Cum se calculează',
-    toProfile: 'Mergi la profilul meu',
+    toProfile: 'Înapoi la Azi',
     areas: {
       cardio: 'Inimă și plămâni',
       strength: 'Forță',
@@ -69,8 +69,8 @@ const firstRunRo = {
       mobility: 'Flexibilitate',
     },
     areaHints: {
-      cardio: 'Pulsul în repaus și cum face față inima la step test.',
-      strength: 'Flotări și ridicări de pe scaun.',
+      cardio: 'Pulsul în repaus, plus alergarea de 12 minute dacă ai făcut-o.',
+      strength: 'Flotări și ridicări de pe scaun, plus plank-ul dacă l-ai făcut.',
       body: 'Greutatea și talia raportate la înălțime.',
       balance: 'Stat într-un picior.',
       mobility: 'Întindere înainte din șezut.',
