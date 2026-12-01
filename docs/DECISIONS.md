@@ -487,4 +487,6 @@ today's self, a shield with a heart), so the first screen already looks like the
 - **Source:** `mobile/scripts/build-test-icons.py` (`brand_icons()`, files in `mobile/assets/brand/`);
   `mobile/scripts/render-app-icons.py` rasterises `logo.svg` for the app icon, Android adaptive and
   themed layers, splash and favicon.
+- **Account screens:** sign-in (yesterday and today's self), sign-up (the 12-minute run badge), forgot password
+  (a padlock and key) and verify email (an envelope with a tick) use the same badges.
 - **App icon:** the new PNGs reach phones only with the next APK build (Expo Go shows its own icon).

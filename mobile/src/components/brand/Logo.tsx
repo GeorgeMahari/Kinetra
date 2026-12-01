@@ -19,8 +19,10 @@ export function LogoMark({ size = 64 }: { size?: number; onShell?: boolean }) {
   );
 }
 
-/** A brand badge (the welcome page's promises), decorative: its text is always beside it. */
-export function BrandIcon({ name, size = 48 }: { name: 'measured' | 'you' | 'safety'; size?: number }) {
+export type BrandIconName = 'measured' | 'you' | 'safety' | 'recover' | 'email';
+
+/** A brand badge (welcome promises, account screens), decorative: its text is always beside it. */
+export function BrandIcon({ name, size = 48 }: { name: BrandIconName; size?: number }) {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <SvgXml xml={BRAND_ICON_SVG[name] ?? null} width={size} height={size} />

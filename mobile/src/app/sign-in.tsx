@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { AuthHeader } from '@/features/auth/AuthHeader';
 import { Button } from '@/components/forms/Button';
-import { Pictogram } from '@/components/brand/Pictogram';
+import { BrandIcon } from '@/components/brand/Logo';
 import { Screen } from '@/components/layout/Screen';
 import { SignInForm } from '@/features/auth/SignInForm';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -21,7 +21,7 @@ export default function SignIn() {
         <AuthHeader
           title={t('auth.signInTitle')}
           subtitle={t('auth.signInSubtitle')}
-          aside={<Pictogram name="brisk_walk" size={52} variant="bare" color={colors.onShell} />}
+          aside={<BrandIcon name="you" size={52} />}
         />
         {/* On success the protected stack swaps to the signed-in screens automatically. */}
         <SignInForm onSubmit={signIn} />

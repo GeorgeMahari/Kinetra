@@ -7,7 +7,7 @@ import { authApi } from '@/api/auth';
 import { errorMessage } from '@/api/errorMessage';
 import { AuthHeader } from '@/features/auth/AuthHeader';
 import { Button } from '@/components/forms/Button';
-import { Pictogram } from '@/components/brand/Pictogram';
+import { BrandIcon } from '@/components/brand/Logo';
 import { Notice } from '@/components/feedback/Notice';
 import { Screen } from '@/components/layout/Screen';
 import { TextField } from '@/components/forms/TextField';
@@ -20,7 +20,7 @@ import { useTheme } from '@/design-system/ThemeProvider';
  */
 export default function ForgotPassword() {
   const { t } = useTranslation();
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
   const [step, setStep] = useState<'email' | 'reset' | 'done'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -68,7 +68,7 @@ export default function ForgotPassword() {
         <AuthHeader
           title={t('auth.forgotTitle')}
           subtitle={step === 'email' ? t('auth.forgotSubtitle') : undefined}
-          aside={<Pictogram name="wind_down" size={52} variant="bare" color={colors.onShell} />}
+          aside={<BrandIcon name="recover" size={52} />}
         />
         {formError ? <Notice tone="error" message={formError} testID="forgot-error" /> : null}
 

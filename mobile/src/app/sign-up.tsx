@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { AuthHeader } from '@/features/auth/AuthHeader';
 import { Button } from '@/components/forms/Button';
-import { Pictogram } from '@/components/brand/Pictogram';
+import { TestIcon } from '@/components/brand/TestIcon';
 import { Screen } from '@/components/layout/Screen';
 import { SignUpForm } from '@/features/auth/SignUpForm';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -21,7 +21,7 @@ export default function SignUp() {
         <AuthHeader
           title={t('auth.signUpTitle')}
           subtitle={t('auth.signUpSubtitle')}
-          aside={<Pictogram name="cooper_12min" size={52} variant="bare" color={colors.onShell} />}
+          aside={<TestIcon code="cooper_12min" size={52} />}
         />
         <SignUpForm onSubmit={signUp} />
         <View style={{ paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.hairline }}>

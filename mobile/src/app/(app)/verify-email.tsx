@@ -8,7 +8,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { AppText } from '@/design-system/AppText';
 import { Button } from '@/components/forms/Button';
 import { Notice } from '@/components/feedback/Notice';
-import { Pictogram } from '@/components/brand/Pictogram';
+import { BrandIcon } from '@/components/brand/Logo';
 import { Screen } from '@/components/layout/Screen';
 import { TextField } from '@/components/forms/TextField';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -48,7 +48,7 @@ export default function VerifyEmail() {
             backgroundColor: colors.shell,
           }}
         >
-          <Pictogram name="resting_hr" size={48} variant="bare" color={colors.onShell} />
+          <BrandIcon name="email" size={48} />
           <AppText color="onShell" style={{ flex: 1 }}>
             {t('auth.verifyBody', { email: user.email })}
           </AppText>

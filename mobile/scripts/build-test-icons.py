@@ -409,6 +409,27 @@ def brand_icons() -> dict[str, tuple[str, str]]:
             + heart(50, 34, 22, "#FFFFFF")
             + stroke("M34 58 H42 L45 53 L49 63 L52 58 H66", 2),
         ),
+        # Forgot password: a padlock and the key that opens it.
+        "recover": (
+            "indigo",
+            stroke("M32 46 V36 Q32 24 44 24 Q56 24 56 36 V46", 5)
+            + stroke("M32 46 V36 Q32 24 44 24 Q56 24 56 36 V46", 2, GRAY)
+            + shape("M26 46 H62 V74 H26 Z", T["indigo"])
+            + '<circle cx="44" cy="57" r="4" fill="#2D3748"/>'
+            + stroke("M44 60 V66", 3)
+            + '<circle cx="70" cy="42" r="7" fill="#FDE68A" stroke="#2D3748" stroke-width="2"/>'
+            + shape("M68 49 H72 V70 L70 72 L68 70 Z", "#FDE68A")
+            + stroke("M72 60 H76 M72 65 H75"),
+        ),
+        # Verify your email: an envelope with a tick.
+        "email": (
+            "blue",
+            shape("M22 34 H70 V70 H22 Z", "#FFFFFF")
+            + stroke("M22 34 L46 54 L70 34")
+            + stroke("M22 70 L40 50 M70 70 L52 50")
+            + '<circle cx="70" cy="66" r="11" fill="#86EFAC" stroke="#2D3748" stroke-width="2"/>'
+            + stroke("M65 66 L69 70 L76 62", 2.5),
+        ),
     }
 
 
