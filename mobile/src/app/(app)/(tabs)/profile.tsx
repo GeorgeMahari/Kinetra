@@ -71,13 +71,6 @@ export default function ProfileTab() {
               subtitle={t('personal.profile.entryCaption')}
               onPress={() => router.push('/sport-profile')}
             />
-            <ListRow
-              testID="open-body"
-              icon="body"
-              title={t('body.entry')}
-              subtitle={t('body.entryCaption')}
-              onPress={() => router.push('/body')}
-            />
           </ListGroup>
         </View>
 

@@ -4,7 +4,6 @@
  * with the engine's own sentence; plain indicators as large-number tiles; the body areas the test
  * uses (illustrative); sources on demand. Every number shown comes from the stored result.
  */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated';
@@ -17,8 +16,6 @@ import { AnimatedNumber } from '@/components/data/AnimatedNumber';
 import { BandBar } from '@/components/data/BandBar';
 import { PercentileRuler } from '@/components/data/PercentileRuler';
 import { Icon } from '@/design-system/Icon';
-import { PressableScale } from '@/design-system/motion';
-import { REGIONS_BY_TEST } from '@/features/body/regions';
 import i18n from '@/i18n';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -237,40 +234,6 @@ function ResultHero({ result }: { result: TestResult }) {
   );
 }
 
-/** Body areas this test uses (illustrative), linking to the body map. */
-function BodyAreas({ code }: { code: TestResult['test_code'] }) {
-  const { t } = useTranslation();
-  const tr = t as unknown as (key: string, o?: Record<string, unknown>) => string;
-  const { colors, spacing, radius } = useTheme();
-  const regions = REGIONS_BY_TEST[code] ?? [];
-  if (!regions.length) return null;
-  return (
-    <PressableScale
-      testID="result-body-areas"
-      accessibilityRole="button"
-      accessibilityHint={t('body.entryCaption')}
-      onPress={() => router.push('/body')}
-      highlight={{ base: colors.surface, active: colors.brandSoft }}
-      style={{ gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <AppText variant="label">{tr('resultView.areasTitle')}</AppText>
-        <Icon name="chevronRight" size={18} color={colors.brandText} />
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
-        {regions.map((r) => (
-          <View key={r} style={{ paddingVertical: 4, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceSunken }}>
-            <AppText variant="caption">{tr(`body.regions.${r}`)}</AppText>
-          </View>
-        ))}
-      </View>
-      <AppText variant="micro" color="textMuted">
-        {tr('resultView.areasNote')}
-      </AppText>
-    </PressableScale>
-  );
-}
-
 export function ResultView({ result }: { result: TestResult }) {
   const { t } = useTranslation();
   const tr = t as unknown as (key: string, o?: Record<string, unknown>) => string;
@@ -305,7 +268,6 @@ export function ResultView({ result }: { result: TestResult }) {
           </View>
         </View>
       ) : null}
-      <BodyAreas code={result.test_code} />
       <AppText variant="caption" color="textMuted">
         {t('assess.provenanceHelp')}
       </AppText>

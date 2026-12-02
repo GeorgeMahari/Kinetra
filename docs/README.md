@@ -13,7 +13,7 @@ read **DECISIONS**.
 | [SCORE.md](SCORE.md) | The Physical Score: formula, weights and sources, the first-run battery, the API contract |
 | [SECURITY.md](SECURITY.md) | Data held, threat model, authentication, data protection |
 | [TESTING.md](TESTING.md) | Test layers, where tests live, how to run them |
-| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Components, motion, haptics, charts and the body map, as built (visual identity: `../DESIGN.md`) |
+| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Components, motion, haptics and charts, as built (visual identity: `../DESIGN.md`) |
 | [OPERATIONS.md](OPERATIONS.md) | Deploying the API, schema changes, secrets, backups, local development |
 | [OTA_UPDATE_AND_RELEASE_WORKFLOW.md](OTA_UPDATE_AND_RELEASE_WORKFLOW.md) | OTA updates and APK releases |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, by date |

@@ -1,7 +1,7 @@
 # Kinetra Hybrid: design system in code
 
 This is a companion to the root `DESIGN.md`, which covers the visual identity, tokens and colour rules.
-This file covers the component catalogue, motion, haptics, data visualisation, the body map and the
+This file covers the component catalogue, motion, haptics, data visualisation and the
 gamification surfaces as they ship in `mobile/src`. If this file and the code disagree, the code is
 right.
 
@@ -79,23 +79,10 @@ loading), `TextField` (label, error, password visibility toggle), `Checkbox`, `C
 
 The mapping from interpretation scheme to visual is in `features/assessments/interpretationVisual.ts`.
 
-## 6. The body map (illustrative anatomy)
+## 6. The body map (removed)
 
-Files: `features/body/regions.ts`, `features/body/BodyMap.tsx`, `app/(app)/body.tsx`.
-
-The conditions from the 2026-11-15 approval are built in:
-
-- **Illustrative, not medical.** The screen always shows the disclaimer (`body.disclaimer`): it says
-  which areas tests involve, from their protocols, that it does not measure the areas, and that it is
-  not a medical assessment.
-- **Protocol-based regions only.** `REGIONS_BY_TEST` lists the areas each test's written
-  instructions use, and nothing else.
-- **No anatomical scores.** No area has a value. Areas are coloured only with the health zone of the
-  selected dimension, the same `ZoneBadge` colours as everywhere else, and unselected areas stay neutral.
-- **Selecting an area** focuses the figure on it (a spring scale that is skipped under Reduce Motion)
-  and lists the tests that use it, with their latest real result or "not done yet", linked to the
-  test page.
-- **Reduce Motion** is respected for the focus zoom and the entrances.
+Removed on 2026-12-02 (D53): the screen, its Profile entry and the "body areas this test uses" card
+on a result.
 
 ## 7. Gamification surfaces (removed)
 
@@ -117,7 +104,6 @@ Levels, points, achievements, streaks, weekly objectives and celebrations were r
 | Progress | level hero | week check-in, calendar, trends (series cards), personal bests, achievements |
 | Progress detail | test sign, measurement count and period | a series card per indicator and protocol, "Repeat this test" |
 | Profile map | the eight-spoke map | legend; key rows open the assessments filtered to that dimension |
-| Body map | figure (front/back) | dimension chips, area list with real results |
 | Achievements | diamond row with the earned/total count | badge grid |
 | Profile / Settings / Connected data | profile header, completion trail | grouped lists, theme tiles, danger zone |
 

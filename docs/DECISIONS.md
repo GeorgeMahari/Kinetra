@@ -516,3 +516,9 @@ NHANES pulse, Tveter chair stand, Strand plank and CHMS sit-and-reach move smoot
 bands) and the step test (YMCA, 7 bands) are category tables by design. The stance test still cannot tell
 young adults apart above the normal range: the eyes-closed variant (Springer 18-39: 15.2 ± 13.3 s) would,
 and is the next step if balance needs more resolution.
+
+### D53 — The body map is removed (2026-12-02)
+
+At George's request the body map is gone: the screen (`/body`), its row under Profile > Explore, the
+"Body areas this test uses" card on a result, and their strings. It was illustrative only (no measurement
+per area) and added a screen without adding information to the score or the plan.

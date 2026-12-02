@@ -138,7 +138,7 @@ components:
 
 This file describes what ships in `mobile/src/design-system/tokens.ts` and the components built on it. The
 token file is the source of truth; when the two disagree, the code wins and this file is out of date.
-Component rules, motion, data visualisation and the body map are in `docs/DESIGN_SYSTEM.md`.
+Component rules, motion, and data visualisation are in `docs/DESIGN_SYSTEM.md`.
 
 ## Overview
 
@@ -152,8 +152,7 @@ night forest in dark mode, and the shell (the hero panels) is forest green.
   and the plan is a route with markers.
 - **Performance lab.** Measurements use a deep-teal data ink, hairline grids, sunken wells, tabular
   metric figures, percentile rulers, band bars and interactive charts.
-- **Human wellness.** Trail-sign pictograms show people doing each test. An illustrative body map
-  shows which areas a test involves. Copy is plain and calm and never judges.
+- **Human wellness.** Trail-sign pictograms show people doing each test. Copy is plain and calm and never judges.
 
 **Key characteristics**
 
@@ -258,7 +257,7 @@ The layout is a single column inside `Screen`, with 24 px (`xl`) between section
 cards, built on a 4 px spacing scale. Each tab opens with a shell hero, then content cards, then
 secondary lists. A screen has at most one primary (filled) action, often in the footer. There are
 five bottom tabs: Today, Plan, Assess, Progress and Profile. Flows such as a test, recording,
-results, the body map and the profile map open above the tabs with a back arrow.
+results and the profile map open above the tabs with a back arrow.
 
 ## Elevation and depth
 
