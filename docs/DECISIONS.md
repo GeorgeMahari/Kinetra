@@ -560,6 +560,7 @@ From a tester's walkthrough of the first run:
   average (90+). The engine still stores the percentile; only the display changed.
 - **Less on a result.** Only an estimate carries a provenance badge and an explanation; measured and
   calculated values need no label.
-- **Metronome.** The step test's timer beats 96 a minute itself (a vibration and four dots for up, up,
-  down, down), so no separate metronome is needed. A ticking sound needs an audio module in the app
-  binary, so it comes with the next APK.
+- **Metronome.** The step test's timer beats 96 a minute itself (a tick, a vibration and four dots for up,
+  up, down, down), so no separate metronome is needed. The tick needs `expo-audio` in the app binary: the
+  OTA for build 8 has vibration and dots only; the tick ships with build 9, together with the Expo patch
+  updates that `expo-doctor` asked for.

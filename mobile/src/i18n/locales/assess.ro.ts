@@ -411,7 +411,7 @@ const assessRo = {
       name: 'Recuperarea pulsului (test pe treaptă)',
       purpose: 'Cât de repede scade pulsul după un efort standard de 3 minute de urcat pe treaptă.',
       steps: [
-        'Pornește cronometrul: el ține ritmul pentru tine, 96 pe minut, cu o vibrație și un puls pe ecran. Un pas la fiecare bătaie (sus, sus, jos, jos).',
+        'Pornește cronometrul: el ține ritmul pentru tine, 96 pe minut, cu un tic, o vibrație și un puls pe ecran. Un pas la fiecare bătaie (sus, sus, jos, jos).',
         'Urcă și coboară timp de exact 3 minute pe o treaptă stabilă de circa 30 cm.',
         'Oprește-te și măsoară imediat pulsul (dispozitiv sau numără 15 secunde și înmulțește cu 4).',
         'Recuperează-te cum alegi, așezat(ă) sau mergând încet, și măsoară din nou după 60 de secunde și, dacă vrei, după 120 de secunde.',

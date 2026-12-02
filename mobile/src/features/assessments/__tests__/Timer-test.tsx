@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-it('beats as a metronome while the timer runs: a vibration on every beat', async () => {
+it('beats as a metronome while the timer runs: a tick and a vibration on every beat', async () => {
   await render(
     <ThemeProvider scheme="light">
       <Timer mode="countdown" seconds={180} bpm={96} />
@@ -38,6 +38,8 @@ it('beats as a metronome while the timer runs: a vibration on every beat', async
   // 96 a minute is one beat every 625 ms: the first at the start, then three more within 2 s.
   await act(() => jest.advanceTimersByTime(2000));
   expect(beats()).toBe(4);
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  expect(require('expo-audio').__player.play).toHaveBeenCalledTimes(4);
   await fireEvent.press(screen.getByTestId('timer-stop'));
   await act(() => jest.advanceTimersByTime(2000));
   expect(beats()).toBe(4);

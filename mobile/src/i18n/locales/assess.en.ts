@@ -411,7 +411,7 @@ const assessEn = {
       name: 'Heart rate recovery (step test)',
       purpose: 'How quickly your heart rate falls after a standard 3-minute stepping effort.',
       steps: [
-        'Start the timer: it keeps the beat for you, 96 a minute, with a vibration and a pulse on screen. One step per beat (up, up, down, down).',
+        'Start the timer: it keeps the beat for you, 96 a minute, with a tick, a vibration and a pulse on screen. One step per beat (up, up, down, down).',
         'Step for exactly 3 minutes on a stable step about 30 cm high.',
         'Stop and immediately measure your heart rate (device, or count 15 seconds and multiply by 4).',
         'Recover the way you choose, seated or walking slowly, and measure again after 60 seconds and, if you like, after 120 seconds.',

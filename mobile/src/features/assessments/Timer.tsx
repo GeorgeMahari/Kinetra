@@ -1,3 +1,4 @@
+import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
@@ -26,8 +27,8 @@ export function formatClock(totalSeconds: number): string {
  * an uncapped stopwatch sweeps once a minute. The ring follows the same 200 ms ticks as the
  * digits, so nothing animates while the timer is idle. A success haptic marks the limit.
  *
- * `bpm`: a built-in metronome for stepping tests. While the timer runs, every beat vibrates and lights
- * the next of four dots (one step cycle: up, up, down, down). Beats follow the wall clock too.
+ * `bpm`: a built-in metronome for stepping tests. While the timer runs, every beat ticks, vibrates and
+ * lights the next of four dots (one step cycle: up, up, down, down). Beats follow the wall clock too.
  */
 export function Timer({
   mode,
@@ -69,6 +70,11 @@ export function Timer({
 
   // The metronome: beat n falls at startedAt + n periods, scheduled one at a time against the clock.
   const [beat, setBeat] = useState<number | null>(null);
+  const tickSound = useAudioPlayer(require('../../../assets/sounds/tick.wav'));
+  useEffect(() => {
+    // The tick plays even with the phone on silent (iOS), since stepping without it is the hard part.
+    if (bpm) setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
+  }, [bpm]);
   useEffect(() => {
     if (startedAt == null || !bpm) return;
     const period = 60_000 / bpm;
@@ -76,13 +82,15 @@ export function Timer({
     let id: ReturnType<typeof setTimeout>;
     const strike = () => {
       setBeat(n);
+      tickSound.seekTo(0).catch(() => undefined);
+      tickSound.play();
       if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
       n += 1;
       id = setTimeout(strike, Math.max(0, startedAt + n * period - Date.now()));
     };
     id = setTimeout(strike, 0);
     return () => clearTimeout(id);
-  }, [startedAt, bpm]);
+  }, [startedAt, bpm, tickSound]);
 
   const running = startedAt != null;
   const finished = !running && limit != null && elapsed >= limit;
