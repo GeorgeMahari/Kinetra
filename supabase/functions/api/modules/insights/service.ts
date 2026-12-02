@@ -59,10 +59,15 @@ export async function standings(db: Db, user: User, ov?: Overview, snapshot?: on
   if (snapshot === undefined) snapshot = await onboarding.latestActivitySnapshot(db, user.id);
   const a = age(user);
   const out: Record<string, rules.Standing | null> = {};
+  const rated = await assessments.latestRatedByTest(db, user.id);
   for (const d of ov.dimensions) {
     const judged: rules.StandingBasis[] = [];
-    for (const r of d.latest) {
-      if (r.status !== "completed") continue;
+    for (const newest of d.latest) {
+      if (newest.status !== "completed") continue;
+      // The newest result, unless it has no rating: then the newest one of that test that has.
+      const unrated = !newest.indicators.some((i) => i.interpretation);
+      const fallback = unrated ? rated.get(newest.test_code) : undefined;
+      const r = fallback ? assessments.toOut(fallback) : newest;
       for (const i of r.indicators) {
         if (i.interpretation) {
           const p = i.interpretation.detail?.percentile;

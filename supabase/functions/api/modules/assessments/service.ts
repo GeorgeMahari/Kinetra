@@ -203,6 +203,21 @@ export async function deleteResult(db: Db, user: User, id: string) {
   await db.sql`DELETE FROM test_results WHERE id = ${row.id}`;
 }
 
+/** SQL: the result carries at least one indicator a norm judged. */
+const RATED = `EXISTS (SELECT 1 FROM jsonb_array_elements(indicators) i
+  WHERE jsonb_typeof(i -> 'interpretation') = 'object')`;
+
+/**
+ * Per test, the newest completed result that a norm could rate. A newer result without a rating (an
+ * optional input left out, such as the step test's seated beat count) does not erase the last rating.
+ */
+export async function latestRatedByTest(db: Db, userId: string): Promise<Map<string, ResultRow>> {
+  const rows = await db.memo(`latest_rated:${userId}`, () => db.sql.unsafe(`SELECT DISTINCT ON (test_code) ${COLS}
+    FROM test_results WHERE user_id = $1 AND status = 'completed' AND ${RATED}
+    ORDER BY test_code, performed_at DESC, created_at DESC`, [userId]));
+  return new Map((rows as ResultRow[]).map((r) => [r.test_code as string, r]));
+}
+
 export async function overview(db: Db, user: User) {
   const ceiling = await latestIntensityCeiling(db, user);
   // Only the newest completed result of each test, chosen by the database: the whole history used

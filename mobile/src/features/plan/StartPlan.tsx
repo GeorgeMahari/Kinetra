@@ -65,7 +65,7 @@ export function StartPlan({
         <AppText color="onShellMuted">
           {suggested && zone === 'attention'
             ? t('plan.reasonAttention')
-            : suggested && zone !== 'unknown'
+            : suggested && zone !== 'unknown' && zone !== 'unrated'
               ? t('plan.reasonLowest')
               : suggested
                 ? t('plan.reasonUnknown')

@@ -62,6 +62,7 @@ const planRo = {
       attention: 'Atenție',
       fine: 'În regulă',
       strength: 'Punct forte',
+      unrated: 'Măsurat, fără normă',
       unknown: 'Neevaluată',
     },
     focusTag: 'Focusul planului',

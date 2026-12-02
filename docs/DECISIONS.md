@@ -531,3 +531,12 @@ questionnaire (goals, activity, sports, follow-ups, safety check), opened from t
 intro → "Continue to the tests" → the test checklist. The questionnaire's safety check sets which tests
 are allowed, so the start's short safety check is asked only of someone whose questionnaire is done but
 who has no safety check yet. People who already have a safety check go straight to their tests, as before.
+
+### D55 — A retest without a rating keeps the last rating; "measured, no norm" is not "not assessed" (2026-12-02)
+
+George's plan showed Cardiovascular recovery as "Not assessed" after more than forty step tests: his newest
+one was saved without the optional seated beat count, the only input the YMCA norm rates, and every view
+read the rating of the newest result only. Now, per test, the newest result a norm rated is used for the
+profile levels (plan zones, recommendations) and for the Physical Score; "last done" and "due" still come
+from the newest result. A dimension with results that no norm covers is shown in the plan as "Measured, no
+norm": the API keeps the zone `unknown` and adds `measured: true`, so apps that predate it still work.

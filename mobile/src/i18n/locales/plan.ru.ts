@@ -62,6 +62,7 @@ const planRu = {
       attention: 'Внимание',
       fine: 'В норме',
       strength: 'Сильная сторона',
+      unrated: 'Измерено, без нормы',
       unknown: 'Не оценено',
     },
     focusTag: 'Фокус плана',

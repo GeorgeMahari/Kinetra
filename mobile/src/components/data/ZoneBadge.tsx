@@ -15,6 +15,7 @@ export const ZONE_STYLE: Record<Zone, { icon: IconName; ink: keyof ThemeColors; 
   attention: { icon: 'alert', ink: 'zoneAttention', soft: 'zoneAttentionSoft' },
   fine: { icon: 'check', ink: 'zoneFine', soft: 'zoneFineSoft' },
   strength: { icon: 'flame', ink: 'zoneStrength', soft: 'zoneStrengthSoft' },
+  unrated: { icon: 'check', ink: 'textMuted', soft: 'surfaceSunken' },
   unknown: { icon: 'unknown', ink: 'unknown', soft: 'surfaceSunken' },
 };
 

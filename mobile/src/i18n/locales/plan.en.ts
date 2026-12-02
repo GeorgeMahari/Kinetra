@@ -62,6 +62,7 @@ const planEn = {
       attention: 'Attention',
       fine: 'Fine',
       strength: 'Strength',
+      unrated: 'Measured, no norm',
       unknown: 'Not assessed',
     },
     focusTag: 'Plan focus',

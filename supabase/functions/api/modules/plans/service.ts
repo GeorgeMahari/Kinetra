@@ -183,7 +183,14 @@ export async function view(db: Db, user: User, today: PyDate) {
   }
   return {
     today,
-    zones: Object.entries(levels).map(([d, lv]) => ({ dimension: d, zone: rules.zone(lv), level: lv })),
+    // measured: the dimension has results, so an "unknown" zone means no norm covers them, not that
+    // nothing was measured (a separate field, so older apps keep reading the four zones they know).
+    zones: Object.entries(levels).map(([d, lv]) => ({
+      dimension: d,
+      zone: rules.zone(lv),
+      level: lv,
+      measured: ov.dimensions.some((x) => x.dimension === d && x.status === "assessed"),
+    })),
     suggestion: { primary, secondary },
     plan,
     tasks_done: done.pairs.filter(([d]) => d.compare(today) <= 0).length,

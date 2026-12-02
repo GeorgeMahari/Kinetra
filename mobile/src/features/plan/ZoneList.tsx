@@ -18,7 +18,7 @@ import { useTheme } from '@/design-system/ThemeProvider';
 export function ZoneList({ zones, focus }: { zones: PlanView['zones']; focus?: string }) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
-  const order = { attention: 0, fine: 1, strength: 2, unknown: 3 } as const;
+  const order = { attention: 0, fine: 1, strength: 2, unrated: 3, unknown: 4 } as const;
   const rows = [...zones].sort((a, b) => order[a.zone] - order[b.zone]);
   return (
     <View style={{ gap: spacing.sm }} testID="plan-zones">

@@ -12,12 +12,19 @@ const DAY_US = 86_400n * 1_000_000n;
  * The newest completed result of each test (at or before `before`, when given). The score only ever
  * looks at those, so the database picks them instead of sending the whole history.
  */
-async function scoredResults(db: Db, userId: string, before: bigint | null = null): Promise<rules.ScoredResult[]> {
+async function scoredResults(
+  db: Db, userId: string, before: bigint | null = null, preferRated = false,
+): Promise<rules.ScoredResult[]> {
   const cutoff = before === null ? null : PyDateTime.fromEpochMicros(before, 0).toJSON();
+  // preferRated: the newest result a norm rated, else the newest one. A newer unrated retest (such as a
+  // step test without the seated beat count) does not erase the last rating.
   const rows = await db.sql`SELECT DISTINCT ON (test_code) test_code, performed_at, status, indicators FROM test_results
     WHERE user_id = ${userId} AND status = 'completed'
       AND (${cutoff}::timestamptz IS NULL OR performed_at <= ${cutoff}::timestamptz)
-    ORDER BY test_code, performed_at DESC, created_at DESC`;
+    ORDER BY test_code,
+      (${preferRated}::boolean AND EXISTS (SELECT 1 FROM jsonb_array_elements(indicators) i
+        WHERE jsonb_typeof(i -> 'interpretation') = 'object')) DESC,
+      performed_at DESC, created_at DESC`;
   return rows.map((r) => ({
     test_code: r.test_code as string,
     performed_at: dbTimestamp(r.performed_at as string)!.epochMicros(),
@@ -30,11 +37,12 @@ const at = (us: bigint | null) => (us === null ? null : PyDateTime.fromEpochMicr
 
 export async function physicalScore(db: Db, user: User) {
   const ceiling = await latestIntensityCeiling(db, user);
-  const results = await scoredResults(db, user.id);
+  const [results, newestRows] = await Promise.all([scoredResults(db, user.id, null, true), scoredResults(db, user.id)]);
   const current = rules.physicalScore(results, ceiling);
   // The previous score: everything measured before the day of the newest battery result.
   let previous = null;
-  const latest = rules.latestByTest(results);
+  // When each test was last done (any result, rated or not): last tested, due.
+  const latest = rules.latestByTest(newestRows);
   let newest: bigint | null = null;
   for (const b of current.battery) {
     const r = latest.get(b.test_code);
@@ -43,7 +51,7 @@ export async function physicalScore(db: Db, user: User) {
   if (newest !== null) {
     const dayStart = (newest / DAY_US) * DAY_US;
     const cutoff = dayStart - 1n;
-    const earlier = await scoredResults(db, user.id, cutoff);
+    const earlier = await scoredResults(db, user.id, cutoff, true);
     const before = rules.physicalScore(earlier, ceiling, cutoff);
     if (before.score !== null) {
       // `as_of` is when that previous score was last measured (its newest battery result), not the
