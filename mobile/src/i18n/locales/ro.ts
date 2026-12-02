@@ -166,6 +166,7 @@ const ro: TranslationResources = {
     skipped: 'Omis',
     finish: 'Vezi profilul meu',
     done: 'Mergi la Azi',
+    toTests: 'Continuă la teste',
     whyTitle: 'De ce întrebăm',
     introTitle: 'Hai să ne cunoaștem',
     introBody: 'Câteva întrebări (circa 3 minute) ajută Kinetra să aleagă evaluările potrivite pentru tine. Progresul se salvează după fiecare pas, așa că poți opri și continua mai târziu.',

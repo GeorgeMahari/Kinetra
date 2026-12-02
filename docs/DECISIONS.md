@@ -522,3 +522,12 @@ and is the next step if balance needs more resolution.
 At George's request the body map is gone: the screen (`/body`), its row under Profile > Explore, the
 "Body areas this test uses" card on a result, and their strings. It was illustrative only (no measurement
 per area) and added a screen without adding information to the score or the plan.
+
+### D54 — First run: who you are, then your sport profile, then the tests (2026-12-02; supersedes D49's order)
+
+George asked that a new person first gives their details and sport profile, and only then does the tests.
+The start now runs: intro → about you (name, required; sex for norms; height) → the onboarding
+questionnaire (goals, activity, sports, follow-ups, safety check), opened from the start without its own
+intro → "Continue to the tests" → the test checklist. The questionnaire's safety check sets which tests
+are allowed, so the start's short safety check is asked only of someone whose questionnaire is done but
+who has no safety check yet. People who already have a safety check go straight to their tests, as before.

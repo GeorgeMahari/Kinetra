@@ -2,7 +2,7 @@
  * Today, built around the Physical Score (D48, D49).
  *
  * - Before the first-run tests are done: only those tests, with the way to continue. A brand-new
- *   person is taken to the start once per app session.
+ *   person is taken to the start once per app session (profile, sport profile, then tests: D54).
  * - Afterwards: the score (opens its details), today's plan step, what the score is made of, the next
  *   steps and recent results. Personalising (goals, sports) is offered, never required.
  */

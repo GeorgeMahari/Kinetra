@@ -165,6 +165,7 @@ const en = {
     skipped: 'Skipped',
     finish: 'See my profile',
     done: 'Go to Today',
+    toTests: 'Continue to the tests',
     whyTitle: 'Why we ask',
     introTitle: 'Let’s get to know you',
     introBody: 'A few questions (about 3 minutes) help Kinetra choose the right assessments for you. Your progress is saved after every step, so you can stop and continue later.',

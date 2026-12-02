@@ -194,6 +194,8 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
         ];
       case 'POST /onboarding/complete':
         status = { status: 'completed', step: 0, draft: {}, completed_at: SUMMARY.completed_at };
+        // Its safety check sets the ceiling, as on the server.
+        ceiling = 'submaximal';
         return SUMMARY;
       case 'GET /assessments/tests':
         return [...TESTS, ...extraTests];
@@ -348,10 +350,11 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
   const setSportProfile = (p: unknown) => {
     sportProfile = p;
   };
-  /** A new account: no safety check, no tests, no score. */
-  const setNewcomer = () => {
+  /** A new account: no safety check, no tests, no score (the questionnaire as created). */
+  const setNewcomer = (onboarding: Partial<OnboardingStatus> = {}) => {
     ceiling = null;
     scoreDone.clear();
+    status = { ...status, ...onboarding };
   };
   return { setNewcomer, calls, timeoutNextSaves, resultCount: () => results.length, seedResult, setRecommendations, setReportedSleep, setBattery, setSportProfile, request: request as unknown as AuthContextValue['request'], getStatus: () => status };
 }

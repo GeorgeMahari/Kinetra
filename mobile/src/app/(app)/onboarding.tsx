@@ -1,4 +1,5 @@
-import { router, Stack } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
@@ -52,6 +53,9 @@ export default function Onboarding() {
   const status = useOnboardingStatus();
   const sports = useSports();
   const invalidate = useInvalidateOnboarding();
+  const queryClient = useQueryClient();
+  // Opened from the first-run start (D54): the tests come right after, so the start's intro is enough.
+  const firstRun = useLocalSearchParams<{ then?: string }>().then === 'tests';
 
   const [draft, setDraft] = useState<OnboardingDraft>({});
   const [step, setStep] = useState(0);
@@ -67,7 +71,9 @@ export default function Onboarding() {
     setResumed(true);
     if (status.data.status === 'in_progress') {
       setDraft(status.data.draft);
-      setStep(resumeStep(status.data.step, status.data.draft));
+      setStep(Math.max(firstRun ? 1 : 0, resumeStep(status.data.step, status.data.draft)));
+    } else if (firstRun) {
+      setStep(1);
     }
   }
 
@@ -118,6 +124,8 @@ export default function Onboarding() {
         }
         setSummary(await api.complete(answers));
         await invalidate();
+        // The safety check sets which tests the score's battery holds.
+        await queryClient.invalidateQueries({ queryKey: ['assessments'] });
         setStep(STEPS.indexOf('summary'));
       } else {
         await save(step + 1);
@@ -180,7 +188,11 @@ export default function Onboarding() {
 
   const footer =
     name === 'summary' ? (
-      <Button testID="onboarding-done" label={t('onboarding.done')} onPress={goHome} />
+      firstRun ? (
+        <Button testID="onboarding-to-tests" label={t('onboarding.toTests')} onPress={() => router.replace('/start')} />
+      ) : (
+        <Button testID="onboarding-done" label={t('onboarding.done')} onPress={goHome} />
+      )
     ) : (
       <>
         <Button
