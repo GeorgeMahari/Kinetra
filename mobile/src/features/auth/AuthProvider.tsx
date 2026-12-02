@@ -50,7 +50,9 @@ export function AuthProvider({
   const refreshing = useRef<Promise<boolean> | null>(null);
   // A ref, so a new callback from the parent never re-runs the launch effect.
   const onCleared = useRef(onSessionCleared);
-  onCleared.current = onSessionCleared;
+  useEffect(() => {
+    onCleared.current = onSessionCleared;
+  }, [onSessionCleared]);
 
   const applyUser = useCallback((me: Me) => {
     setUser(me);

@@ -157,7 +157,10 @@ class TestUnratedRetest:
         assert api.post(f"{V}/onboarding/screening", headers=newcomer, json=screening()).status_code == 200
         record_battery(api, newcomer)
         before = api.get(f"{V}/score", headers=newcomer).json()
-        zones = {z["dimension"]: z for z in api.get(f"{V}/plan", headers=newcomer, params={"today": today}).json()["zones"]}
+        zones = {
+            z["dimension"]: z
+            for z in api.get(f"{V}/plan", headers=newcomer, params={"today": today}).json()["zones"]
+        }
         recovery_before = zones["recovery"]
         assert recovery_before["zone"] != "unknown"
 
@@ -170,14 +173,27 @@ class TestUnratedRetest:
         step = next(b for b in after["battery"] if b["test_code"] == "hrr_step")
         # "Last done" is the newest result, even though the rating comes from the earlier one.
         assert step["last_at"][:19] == resp.json()["performed_at"][:19]
-        zones = {z["dimension"]: z for z in api.get(f"{V}/plan", headers=newcomer, params={"today": today}).json()["zones"]}
+        zones = {
+            z["dimension"]: z
+            for z in api.get(f"{V}/plan", headers=newcomer, params={"today": today}).json()["zones"]
+        }
         assert zones["recovery"] == recovery_before
 
-    def test_measured_without_a_norm_is_not_never_measured(self, api: Client, newcomer: dict[str, str]) -> None:
+    def test_measured_without_a_norm_is_not_never_measured(
+        self, api: Client, newcomer: dict[str, str]
+    ) -> None:
         today = datetime.now(UTC).date().isoformat()
         assert api.post(f"{V}/onboarding/screening", headers=newcomer, json=screening()).status_code == 200
         unrated = {k: v for k, v in BATTERY["hrr_step"].items() if k != "beats_first_minute"}
         assert post(api, newcomer, "hrr_step", unrated).status_code == 201
-        zones = {z["dimension"]: z for z in api.get(f"{V}/plan", headers=newcomer, params={"today": today}).json()["zones"]}
-        assert zones["recovery"] == {"dimension": "recovery", "zone": "unknown", "level": None, "measured": True}
+        zones = {
+            z["dimension"]: z
+            for z in api.get(f"{V}/plan", headers=newcomer, params={"today": today}).json()["zones"]
+        }
+        assert zones["recovery"] == {
+            "dimension": "recovery",
+            "zone": "unknown",
+            "level": None,
+            "measured": True,
+        }
         assert zones["balance"]["measured"] is False
