@@ -116,15 +116,38 @@ export function sitReachPercentile(reachCm: number, age: number | null, sex: str
 
 const SPRINGER = data.springer_eyes_open as unknown as Grouped<[number, number]>;
 
-/** The better leg, capped at the source's 45 s. Reaching the cap is the test's best result. */
-export function stancePercentile(leftS: number, rightS: number, age: number | null): Interpretation | null {
+/** Springer's bands, worst first (insights/rules.ts gives each a level). */
+export const STANCE_LABELS = ["springer_below_normal", "springer_low_normal", "springer_normal", "springer_typical"] as const;
+
+/**
+ * The better leg, capped at the source's 45 s, placed in the age group's reference range. Springer
+ * defines normal as the mean +/- 2 SD; several cells pile up at the 45 s cap (18-39: mean 44.7, most
+ * people reach the cap), so a percentile from a normal curve is meaningless there: 41 s and 45 s are
+ * both normal, not the 12th and the 100th percentile. Bands, in SDs from the group mean:
+ *   typical (at the mean or above, or at the cap) / normal (within 1 SD below) /
+ *   low normal (1-2 SD below) / below normal (more than 2 SD below).
+ * Ages 51-75 under 10 s are below normal whatever the spread: that is the threshold tied to
+ * mortality (Araujo et al., BJSM 2022), and the wide spread of the older groups would hide it.
+ */
+export function stanceCategory(leftS: number, rightS: number, age: number | null): Interpretation | null {
   if (age === null) return null;
   const r = row(SPRINGER, age);
   if (!r) return null;
   const [mean, sd] = r[2];
-  const best = Math.min(Math.max(leftS, rightS), data.springer_cap_s);
-  const p = best >= data.springer_cap_s ? 100.0 : normalPercentile((best - mean) / sd);
-  return pct(REF.SPRINGER_2007, p, { age_group: `${r[0]}-${r[1]}`, capped: best >= data.springer_cap_s });
+  const cap = data.springer_cap_s;
+  const best = Math.min(Math.max(leftS, rightS), cap);
+  const z = (best - mean) / sd;
+  const under10 = 51 <= age && age <= 75 && best < 10;
+  const tier = under10 || z < -2 ? 0 : z < -1 ? 1 : z < 0 && best < cap ? 2 : 3;
+  return {
+    reference_id: REF.SPRINGER_2007, scheme: "category", label: STANCE_LABELS[tier],
+    detail: {
+      age_group: `${r[0]}-${r[1]}`, capped: best >= cap, ...(under10 ? { under_10s: true } : {}),
+      // The band edges for this age group, so the app can say what the next band takes.
+      normal_from_s: pyRound(Math.max(0, mean - sd), 1), low_normal_from_s: pyRound(Math.max(0, mean - 2 * sd), 1),
+      typical_from_s: pyRound(Math.min(mean, cap), 1),
+    },
+  };
 }
 
 // ---------------------------------------------------------------- 3-minute step test (YMCA)

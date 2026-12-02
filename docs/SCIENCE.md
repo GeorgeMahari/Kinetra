@@ -176,7 +176,8 @@ Where a point sits on its spoke (0 = not rated, 0.2 = lowest band, 1 = best band
 | Norm | Bands → position |
 |---|---|
 | FRIEND 2015 VO₂max percentiles (Cooper estimate) | each band at its midpoint percentile (below p5 = 2.5 … above p95 = 97.5) |
-| Percentile norms (NHANES pulse, Tveter chair, Strand plank, CHMS sit-and-reach, Springer stance) | 0.2 + 0.8 × percentile / 100 |
+| Percentile norms (NHANES pulse, Tveter chair, Strand plank, CHMS sit-and-reach) | 0.2 + 0.8 × percentile / 100 |
+| Springer single-leg stance (engine-4, D52) | below normal 0.2 · low normal 0.6 · normal 0.8 · typical 1.0 |
 | CSEP push-ups | needs improvement 0.2 · fair 0.4 · good 0.6 · very good 0.8 · excellent 1.0 |
 | YMCA step test | very poor 0.2 … excellent 1.0, in 6 equal steps |
 | WHO adult BMI | obesity 0.2 · underweight or overweight 0.6 · healthy range 1.0 |
@@ -201,8 +202,10 @@ See D41 for the source of each test and why it is approximate. Details that chan
 - **Plank:** Strand 2014 Table 2 percentiles by sex; above the 90th percentile counts as 95.
 - **Push-ups:** CSEP-PATH health benefit rating, ages 15–69.
 - **Sit-and-reach:** CHMS 2016–17 percentiles by sex and 5-year age group (14–69), after adding 26 cm.
-- **Single-leg stance:** better leg capped at 45 s; reaching the cap is the top; below it, a normal percentile
-  around Springer's age-group mean and SD (eyes open, best of 3).
+- **Single-leg stance:** better leg capped at 45 s, placed in Springer's reference range (eyes open, best of 3;
+  normal = mean ± 2 SD): typical (≥ mean or the cap), normal (≤ 1 SD below), low normal (1–2 SD below), below
+  normal (> 2 SD below, or under 10 s at ages 51–75, Araújo 2022). Not a percentile: the young groups sit at the
+  45 s cap, so a normal curve made 41 s the 12th percentile (D52).
 - **3-minute step test:** the optional `beats_first_minute` (beats counted seated for a full minute from 5 s after
   stepping) is rated with the YMCA table by age group (18–25 … 66+) and sex. Walking recovery is not rated.
 

@@ -1,7 +1,8 @@
 /**
  * The assessment engine against 8000 golden cases exported from the Python engine
  * (tools/differential/export_engine_cases.py): same validation errors, or the same indicators
- * (values, interpretations, notes, references) and protocol key.
+ * (values, interpretations, notes, references) and protocol key. The Python engine is gone; since
+ * engine-4 the single-leg stance cases carry Springer's bands instead of a percentile (D52).
  */
 import { assertEquals } from "@std/assert";
 import type { Issue } from "../core/validation.ts";
@@ -39,4 +40,20 @@ Deno.test("engine matches Python on every golden case", () => {
   }
   if (bad.length) console.log(bad.slice(0, 12).join("\n"));
   assertEquals(bad.length, 0, `${bad.length} of ${cases.length} cases differ`);
+});
+
+Deno.test("single-leg stance: Springer's reference range, not a percentile squeezed under the 45 s cap", async () => {
+  const { stanceCategory } = await import("../modules/assessments/engine/norms.ts");
+  const label = (s: number, age: number) => stanceCategory(s, s, age)!.label;
+  // 18-39: mean 44.7, SD 3.1. 41 s used to be the 12th percentile and 45 s the 100th.
+  assertEquals([38, 39, 41, 42, 44, 45].map((s) => label(s, 21)), [
+    "springer_below_normal", "springer_low_normal", "springer_low_normal", "springer_normal", "springer_normal", "springer_typical",
+  ]);
+  // The better leg counts.
+  assertEquals(stanceCategory(20, 45, 21)!.label, "springer_typical");
+  // Ages 51-75: under 10 s is below normal whatever the spread (Araujo 2022).
+  assertEquals(label(9, 65), "springer_below_normal");
+  assertEquals(stanceCategory(9, 9, 65)!.detail.under_10s, true);
+  assertEquals(label(10, 65), "springer_low_normal");
+  assertEquals(stanceCategory(10, 10, null), null);
 });

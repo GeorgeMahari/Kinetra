@@ -21,6 +21,7 @@ const BANDS: Record<string, string[]> = {
     'ymca_good',
     'ymca_excellent',
   ],
+  springer_2007_upst: ['springer_below_normal', 'springer_low_normal', 'springer_normal', 'springer_typical'],
   who_bmi_adults: ['who_underweight', 'who_normal', 'who_overweight', 'who_obesity'],
   nice_ng246_whtr: ['nice_healthy', 'nice_increased', 'nice_high'],
 };

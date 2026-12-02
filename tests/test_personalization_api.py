@@ -253,7 +253,7 @@ class TestGeneralRulesStayAsBefore:
         resp = post(api, user, "broad_jump", {"attempt_1_cm": 205, "attempt_2_cm": 212})
         assert resp.status_code == 201, resp.text
         body = resp.json()
-        assert body["engine_version"] == "engine-3"
+        assert body["engine_version"] == "engine-4"
         headline = next(i for i in body["indicators"] if i["code"] == "broad_jump_cm")
         assert headline["value"] == 212 and headline["interpretation"] is None
 

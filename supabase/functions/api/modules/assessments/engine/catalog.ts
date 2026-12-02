@@ -9,7 +9,7 @@ import * as v from "../../../core/validation.ts";
 import * as norms from "./norms.ts";
 import { ALL, FRIEND_PERCENTILES, FRIEND_TREADMILL, type Interpretation, REF } from "./references.ts";
 
-export const ENGINE_VERSION = "engine-3";
+export const ENGINE_VERSION = "engine-4";
 
 export type Provenance = "measured" | "calculated" | "estimated";
 
@@ -226,7 +226,7 @@ const stance: Compute = (d, ctx, stopped) => {
     ind("stance_left_s", d.left_s, "s", "measured"),
     ind("stance_right_s", d.right_s, "s", "measured"),
     ind("stance_difference_s", Math.abs(d.left_s - d.right_s), "s", "calculated", { notes: ["no_validated_reference", ...capped] }),
-    rated("stance_best_s", best, "s", "calculated", norms.stancePercentile(d.left_s, d.right_s, ctx.age), [], stopped),
+    rated("stance_best_s", best, "s", "calculated", norms.stanceCategory(d.left_s, d.right_s, ctx.age), [], stopped),
   ];
 };
 

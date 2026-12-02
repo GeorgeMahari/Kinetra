@@ -493,3 +493,26 @@ today's self, a shield with a heart), so the first screen already looks like the
   cycling, intervals, sit-to-stand, balance, mobility, daily steps, wind-down) have badges too
   (`activity_icons()`, `mobile/assets/activities/`). The old line pictograms remain only in the dev gallery.
 - **App icon:** the new PNGs reach phones only with the next APK build (Expo Go shows its own icon).
+
+### D52 — Single-leg stance is rated with Springer's reference range, not a percentile (2026-12-02, engine-4)
+
+The stance norm turned Springer's mean and SD into a percentile on a normal curve, with the 45 s cap as
+the 100th. In the 18-39 group the mean is 44.7 s and the SD 3.1 s because almost everyone reaches the cap
+(women: 45.1 ± 0.1); the paper itself calls those cells skewed by a ceiling effect. So 41 s came out as the
+12th percentile and 45 s as the 100th, and normal day-to-day variation flipped a young adult between
+"weak" and "top". Springer defines normal as the mean ± 2 SD, and that is what the engine now uses:
+
+- **Bands** (better leg, capped at 45 s, SDs from the age group's mean): typical (at the mean or above, or
+  at the cap) · normal (up to 1 SD below) · low normal (1-2 SD below) · below normal (more than 2 SD below).
+  For 18-39 that is 45 / 42-44 / 39-41 / 38 s and less.
+- **Ages 51-75 under 10 s are below normal** whatever the spread (Araújo et al., BJSM 2022: HR 1.84 for death).
+  Without this the wide SDs of the older groups (60-69: 32.1 ± 16.2) would never flag it.
+- **Levels** (profile map and Physical Score): below normal 0.2 · low normal 0.6 · normal 0.8 · typical 1.0.
+- Results saved before engine-4 keep their stored percentile until they are re-rated (the level code still
+  reads a stored "percentile" label).
+
+The other percentile norms were swept over their whole range for the same problem and have no cliff:
+NHANES pulse, Tveter chair stand, Strand plank and CHMS sit-and-reach move smoothly; push-ups (CSEP, 5
+bands) and the step test (YMCA, 7 bands) are category tables by design. The stance test still cannot tell
+young adults apart above the normal range: the eyes-closed variant (Springer 18-39: 15.2 ± 13.3 s) would,
+and is the next step if balance needs more resolution.

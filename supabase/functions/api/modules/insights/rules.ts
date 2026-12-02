@@ -121,9 +121,11 @@ const LEVELS: Record<string, Record<string, number>> = {
   nice_ng246_whtr: { nice_high: THREE[0], nice_increased: THREE[1], nice_healthy: THREE[2] },
   csep_path_pushups: Object.fromEntries(CSEP.map((l, i) => [l, pyRound(LOWEST + (1 - LOWEST) * i / 4, 3)])),
   ymca_3min_step: Object.fromEntries(YMCA.map((l, i) => [l, pyRound(1 - (1 - LOWEST) * i / 6, 3)])),
+  // Below the reference range is a concern; inside it, the steps stay close (engine-4, D52).
+  springer_2007_upst: { springer_below_normal: LOWEST, springer_low_normal: 0.6, springer_normal: 0.8, springer_typical: 1.0 },
 };
 
-const PERCENTILE_REFERENCES = new Set(["nhanes_rhr_2011", "tveter_2014_sts", "strand_2014_plank", "chms_2019_sit_reach", "springer_2007_upst"]);
+const PERCENTILE_REFERENCES = new Set(["nhanes_rhr_2011", "tveter_2014_sts", "strand_2014_plank", "chms_2019_sit_reach"]);
 const SLEEP_MET = 1.0, SLEEP_BELOW = 0.5;
 
 export interface StandingBasis {
@@ -139,7 +141,10 @@ export interface Standing {
 }
 
 function level(b: StandingBasis): number | null {
-  if (PERCENTILE_REFERENCES.has(b.reference_id)) return b.percentile !== null ? fromPercentile(b.percentile) : null;
+  // A stored "percentile" label also covers results saved before a norm moved to bands (stance, engine-3).
+  if (PERCENTILE_REFERENCES.has(b.reference_id) || b.label === "percentile") {
+    return b.percentile !== null ? fromPercentile(b.percentile) : null;
+  }
   return LEVELS[b.reference_id]?.[b.label] ?? null;
 }
 
