@@ -28,24 +28,25 @@ It is general wellness information, not a medical device, and never diagnoses.
 
 ## Positioning
 
-An honest profile instead of a score. There is no overall score, no ranking against others, and no
-invented norms: a comparison appears only when its reference was read in the primary source (FRIEND,
-WHO, NICE). Every value is labelled measured, calculated, estimated or self-reported. The coverage
-map shows how well each dimension is *known*, not how good it is.
+One honest number, then the profile behind it. The Physical Score (0–100, D48) is built only from
+published norms, shows every part it is made of, and stays empty rather than guessed when too little
+is known. There is no ranking against other people and no invented norm: a comparison appears only
+when its reference was read in the primary source. Every value is labelled measured, calculated,
+estimated or self-reported.
 
 ## Operating Context
 
-- Onboarding questionnaire (goals, activity, sports, adaptive follow-ups, a safety screening) that
-  caps how intense suggested tests may be.
+- Tests first (D49): a short safety screening, then a battery of at most 7 home tests (about
+  15 minutes), then the Physical Score. Goals and sports are optional personalisation afterwards.
 - Test flow: instructions and safety note → enter the result (with timers where needed) → result →
   next suggested test or back to Today.
-- Today (coverage map, recommendations, recent results, the eight dimensions), Assess, Progress
+- Today (the score, today's plan step, what the score is made of, next steps, recent results), Assess, Progress
   (trends per protocol, table view), Profile and Account & data (language, export, deletion).
 - Optional read-only Health Connect import (development build only).
 
 ## Capabilities and Constraints
 
-- Stack: Expo SDK 58, React Native 0.88, TypeScript, Expo Router; FastAPI + PostgreSQL backend.
+- Stack: Expo SDK 58, React Native 0.88, TypeScript, Expo Router; an API on Deno (Supabase Edge Function) with PostgreSQL.
 - Languages: English, Romanian, Russian, all with full parity. Light and dark themes plus Automatic.
 - Safety is enforced on the server: tests above the user's intensity ceiling are hidden and refused;
   maximal-effort tests are adults-only; a "consult" screening suppresses effort recommendations.
@@ -57,7 +58,8 @@ map shows how well each dimension is *known*, not how good it is.
 - Name **Kinetra**; tagline "Know your body's full spectrum."; own logo and own 22-icon SVG set.
 - Voice: calm, neutral, never judging. Changes are shown as signed numbers without good/bad colouring;
   no confetti, no streak-loss shaming; recommendations propose the next small step.
-- Gamification rewards knowing and consistency (measuring, repeating, own records), never performance
+- No gamification (D50): no points, levels, achievements or streaks. Coming back is driven by the
+  score's change at the retest and by the next small step, never by fear of losing a run. Never performance
   against others.
 
 ## Evidence on Hand

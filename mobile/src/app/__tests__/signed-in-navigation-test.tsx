@@ -5,6 +5,7 @@ import { renderRouter } from 'expo-router/testing-library';
 
 import type { Me } from '@/api/auth';
 import { resetOnboardingAutoOpen } from '@/features/onboarding/OnboardingCard';
+import { resetStartAutoOpen } from '../(app)/(tabs)/today';
 import i18n from '@/i18n';
 import { ApiError } from '@/api/client';
 import { createFakeBackend, providers, TEST_USER } from '@/test-utils/fakeBackend';
@@ -12,21 +13,30 @@ import { createFakeBackend, providers, TEST_USER } from '@/test-utils/fakeBacken
 import EditProfile from '../(app)/edit-profile';
 import Onboarding from '../(app)/onboarding';
 import ProfileMapScreen from '../(app)/profile-map';
+import ScoreScreen from '../(app)/score';
+import Start from '../(app)/start';
 import TabsLayout from '../(app)/(tabs)/_layout';
 import ProfileTab from '../(app)/(tabs)/profile';
 import Today from '../(app)/(tabs)/today';
 
+// The Assess tab only needs to exist as a target here: the test checks where the map key leads.
+const AssessStub = () => null;
+
 const routes = {
   '(tabs)/_layout': TabsLayout,
   '(tabs)/today': Today,
+  '(tabs)/assess': AssessStub,
   '(tabs)/profile': ProfileTab,
   'edit-profile': EditProfile,
   onboarding: Onboarding,
   'profile-map': ProfileMapScreen,
+  score: ScoreScreen,
+  start: Start,
 };
 
 beforeEach(() => {
   resetOnboardingAutoOpen();
+  resetStartAutoOpen();
   return i18n.changeLanguage('en');
 });
 
@@ -36,68 +46,45 @@ async function open(user: Me = TEST_USER, backend = createFakeBackend({ status: 
 }
 
 describe('signed-in navigation', () => {
-  it('opens on Today with all eight dimensions shown as not assessed', async () => {
+  it('opens on Today with the Physical Score and what it is made of', async () => {
     await open();
     expect(screen.getByTestId('greeting')).toHaveTextContent('Hello, Ana');
-    // Loading shows placeholders, never a false "not assessed"; once loaded every row says so.
-    for (const d of ['cardio', 'recovery', 'strength', 'muscularEndurance', 'mobility', 'balance', 'body', 'lifestyle']) {
-      await waitFor(() => expect(screen.getByTestId(`dimension-${d}`)).toHaveTextContent(/Not assessed/));
+    expect(await screen.findByTestId('score-hero')).toBeTruthy();
+    expect(screen.getByTestId('score-value')).toHaveTextContent('61');
+    // The change is a signed number in a neutral chip, with the date it compares with.
+    expect(screen.getByTestId('score-change')).toHaveTextContent(/\+4 since/);
+    for (const a of ['cardio', 'strength', 'body', 'balance', 'mobility']) {
+      expect(screen.getByTestId(`area-${a}`)).toBeTruthy();
     }
-    expect(screen.queryByText(/\d+\s*\/\s*100/)).toBeNull();
+    await fireEvent.press(screen.getByTestId('open-score'));
+    await waitFor(() => expect(screen).toHavePathname('/score'));
   });
 
-  it('offers to continue an unfinished onboarding', async () => {
-    await open();
-    expect(await screen.findByText('Continue setting up')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('onboarding-open'));
-    expect(screen).toHavePathname('/onboarding');
-  });
-
-  it('opens the questionnaire automatically for a new user, once', async () => {
-    await open(TEST_USER, createFakeBackend());
-    // Redirects as soon as the onboarding status has loaded.
-    await waitFor(() => expect(screen).toHavePathname('/onboarding'));
-    expect(await screen.findByText('Let’s get to know you')).toBeTruthy();
-  });
-
-  it('shows the focus from a completed onboarding', async () => {
-    await open(TEST_USER, createFakeBackend({ status: 'completed', completed_at: '2026-11-12T12:00:00Z' }));
-    expect(await screen.findByTestId('onboarding-focus')).toBeTruthy();
-    expect(screen.getByTestId('priority-strength')).toHaveTextContent(/Your goal: Get stronger/);
-    // Only dimensions with a reason are listed, at most three.
-    expect(screen.queryByTestId('priority-cardio')).toBeNull();
-    expect(screen.getByText(/Maximal-effort tests can be suggested/)).toBeTruthy();
-  });
-
-  it('shows what was reported about sleep, marked as reported', async () => {
-    const backend = createFakeBackend({ status: 'in_progress', step: 1 });
-    backend.setReportedSleep({ sleep_hours: 7, sleep_quality: 'fair' });
+  it('takes a new user to the first tests, once, and keeps them on Today until done', async () => {
+    const backend = createFakeBackend();
+    backend.setNewcomer();
     await open(TEST_USER, backend);
-    const card = await screen.findByTestId('dimension-lifestyle');
-    await waitFor(() => expect(card).toHaveTextContent(/Reported by you · Sleep: Fair/));
-    expect(screen.getByTestId('dimension-lifestyle-value')).toHaveTextContent('7 h');
-    expect(screen.getByTestId('dimension-balance')).toHaveTextContent(/Not assessed/);
+    await waitFor(() => expect(screen).toHavePathname('/start'));
+    expect(await screen.findByText('Let’s see where you stand')).toBeTruthy();
   });
 
-  it('explains "not assessed" only while something is not assessed', async () => {
-    await open();
-    expect(await screen.findByText(/No measurements yet/)).toBeTruthy();
+  it('shows the first-run checklist instead of a score while tests are missing', async () => {
+    const backend = createFakeBackend();
+    backend.setNewcomer();
+    resetStartAutoOpen();
+    await open(TEST_USER, backend);
+    await waitFor(() => expect(screen).toHavePathname('/start'));
+    // Back on Today (the start opens once per session): the checklist, no score.
+    await renderRouter(routes, { initialUrl: '/today', wrapper: providers(backend.request, TEST_USER) });
+    expect(await screen.findByTestId('first-run')).toHaveTextContent(/Your first tests/);
+    expect(screen.queryByTestId('score-hero')).toBeNull();
   });
 
-  it('opens the profile map on its own page, with every spoke named', async () => {
+  it('offers personalisation after the score, never before', async () => {
     await open();
-    await fireEvent.press(await screen.findByTestId('open-profile-map'));
-    await waitFor(() => expect(screen).toHavePathname('/profile-map'));
-    expect(await screen.findByTestId('map-key-cardio')).toHaveTextContent(/Not assessed/);
-    // Lifestyle is rated by the AASM sleep norm, with a level meter.
-    expect(screen.getByTestId('map-key-lifestyle')).toHaveTextContent(/Close to ideal · by AASM \(sleep ≥ 7 h\)/);
-    expect(screen.getByTestId('map-level-lifestyle', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByTestId('map-badge-lifestyle')).toBeTruthy();
-  });
-
-  it('shows the profile-completion card only while details are missing', async () => {
-    await open();
-    expect(screen.getByText('Complete your profile')).toBeTruthy();
+    expect(await screen.findByTestId('today-personalise')).toHaveTextContent(/Personalise your plan/);
+    await fireEvent.press(screen.getByTestId('today-personalise'));
+    expect(screen).toHavePathname('/onboarding');
   });
 
   it('switches to the Profile tab and opens the editor', async () => {

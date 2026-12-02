@@ -1,7 +1,7 @@
 const insightsRo = {
   dashboard: {
     mapTitle: 'Unde te afli',
-    mapCaption: 'Centrul înseamnă încă fără notă. Lângă centru e cel mai slab nivel al unei norme, marginea e valoarea ideală. Doar testele cu o normă științifică primesc un punct; unele norme sunt aproximative.',
+    mapCaption: 'Marginea este valoarea ideală. Doar rezultatele cu o normă științifică primesc un punct; unele norme sunt aproximative.',
     mapCount: '{{known}} din {{total}} dimensiuni au informații',
     mapA11y: 'Harta profilului: {{known}} din {{total}} dimensiuni au informații.',
     mapScreenTitle: 'Harta profilului',
@@ -49,10 +49,10 @@ const insightsRo = {
     add_height: { title: 'Adaugă-ți înălțimea', body: 'Este necesară pentru a calcula IMC și raportul talie/înălțime.' },
     assess: { title: 'Evaluează: {{dimension}}', body: 'Încă neevaluată. Un prim test potrivit: {{test}}.' },
     retest: { title: 'E timpul să repeți: {{test}}', body: 'Ultimul rezultat are peste 8 săptămâni. Repetarea arată cum evoluezi.' },
-    strength_start: { title: 'Adaugă o sesiune de forță pe săptămână', body: 'OMS recomandă activități de întărire musculară în 2 sau mai multe zile pe săptămână. Începe cu o sesiune de exerciții simple cu greutatea corpului (genuflexiuni, flotări pe genunchi sau pe vârfuri, tracțiuni la orizontală) și adaugă a doua când te simți confortabil.' },
+    strength_start: { title: 'Adaugă o sesiune de forță pe săptămână', body: 'OMS recomandă exerciții de forță în 2 sau mai multe zile pe săptămână. Începe cu o sesiune de exerciții simple cu greutatea corpului și adaugă a doua când ți se pare ușor.' },
     strength_second: { title: 'Adaugă a doua sesiune de forță', body: 'Ai indicat o sesiune pe săptămână. OMS recomandă activități de întărire musculară în 2 sau mai multe zile pe săptămână.' },
     aerobic_150: { title: 'Construiește spre 150 de minute active pe săptămână', body: 'Ai indicat circa {{current}} de minute pe săptămână. Un pas următor: adaugă circa {{add}} de minute, de exemplu un mers alert. OMS recomandă 150–300 de minute de activitate moderată pe săptămână.' },
-    balance_three_days: { title: 'Include echilibru și forță 3 zile pe săptămână', body: 'Pentru adulții de 65 de ani și peste, OMS recomandă activitate variată care pune accent pe echilibru și forță, în 3 sau mai multe zile pe săptămână, de exemplu dans, tai chi sau exerciții pe un picior lângă un sprijin.' },
+    balance_three_days: { title: 'Include echilibru și forță 3 zile pe săptămână', body: 'De la 65 de ani, OMS recomandă activitate variată axată pe echilibru și forță în 3 sau mai multe zile pe săptămână, de exemplu dans, tai chi sau exerciții pe un picior lângă un sprijin.' },
     sleep_seven_hours: { title: 'Țintește spre 7 sau mai multe ore de somn', body: 'Ai indicat circa {{current}} ore pe noapte. Specialiștii în somn recomandă adulților 7 sau mai multe ore; o oră de culcare constantă ajută.' },
     reasons: {
       increase_gradually_after_screening: 'Crește treptat: verificarea de siguranță sugerează efort moderat.',
@@ -61,7 +61,7 @@ const insightsRo = {
   progress: {
     tab: 'Progres',
     title: 'Progres',
-    intro: 'Rezultatele tale în timp, comparate doar cu propriile rezultate anterioare înregistrate în același mod.',
+    intro: 'Rezultatele tale în timp, comparate doar cu propriile rezultate anterioare.',
     empty: 'Încă nu există rezultate. Progresul apare aici după prima evaluare.',
     emptyAction: 'Mergi la evaluări',
     vsPrevious: 'față de anterior',
@@ -77,6 +77,14 @@ const insightsRo = {
     allDetails: 'Toți indicatorii',
     usedArms: 'cu brațele',
     noArms: 'brațe încrucișate',
+    calendar: {
+      previous: 'Luna anterioară',
+      next: 'Luna următoare',
+      activeDays: 'Zile cu date: {{count}}',
+      results: 'rezultate salvate: {{count}}',
+      noData: 'fără date',
+      legend: 'Verde: o zi cu cel puțin un rezultat. Atinge-o ca să vezi ce ai făcut.',
+    },
   },
 };
 

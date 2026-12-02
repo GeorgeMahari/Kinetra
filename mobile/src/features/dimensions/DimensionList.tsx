@@ -3,15 +3,15 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
+import { DimensionIcon } from '@/components/brand/DimensionIcon';
 import { headlineIndicator, type Overview } from '@/api/assessments';
-import { AppText } from '@/components/AppText';
-import { Blaze, type BlazeSpec } from '@/components/Blaze';
-import { FadeInItem, PressableScale, usePressProgress } from '@/components/motion';
-import { Skeleton } from '@/components/States';
+import { AppText } from '@/design-system/AppText';
+import { FadeInItem, PressableScale, usePressProgress } from '@/design-system/motion';
+import { Skeleton } from '@/components/feedback/States';
 import { formatValue } from '@/features/assessments/ResultView';
-import { useTheme } from '@/theme/ThemeProvider';
+import { useTheme } from '@/design-system/ThemeProvider';
 
-import { DIMENSIONS } from './dimensions';
+import { DIMENSIONS, type DimensionKey } from './dimensions';
 
 /** Eight dimensions with their real status. Without an overview (loading/offline) all show as not assessed. */
 export function DimensionList({ overview, loading = false }: { overview?: Overview; loading?: boolean }) {
@@ -75,7 +75,7 @@ export function DimensionList({ overview, loading = false }: { overview?: Overvi
                 minHeight: 64,
               }}
             >
-              <PressableBlaze {...d.blaze} />
+              <PressableIcon dimension={d.key} />
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText variant="label">{t(`dimensions.${d.key}.name`)}</AppText>
                 {loading ? (
@@ -120,8 +120,8 @@ export function DimensionList({ overview, loading = false }: { overview?: Overvi
   );
 }
 
-/** The row's blaze tilts a few degrees while its row is pressed or hovered, like a touched waymark. */
-function PressableBlaze(spec: BlazeSpec) {
+/** The row's icon tilts a few degrees while its row is pressed or hovered. */
+function PressableIcon({ dimension }: { dimension: DimensionKey }) {
   const press = usePressProgress();
   const reduced = useReducedMotion();
   const style = useAnimatedStyle(() => {
@@ -130,7 +130,7 @@ function PressableBlaze(spec: BlazeSpec) {
   });
   return (
     <Animated.View style={style}>
-      <Blaze {...spec} />
+      <DimensionIcon dimension={dimension} size={36} />
     </Animated.View>
   );
 }

@@ -5,14 +5,14 @@ import { useTranslation } from 'react-i18next';
 
 import { authApi } from '@/api/auth';
 import { errorMessage } from '@/api/errorMessage';
-import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
-import { LogoMark } from '@/components/Logo';
-import { Notice } from '@/components/Notice';
-import { Screen } from '@/components/Screen';
-import { TextField } from '@/components/TextField';
+import { AuthHeader } from '@/features/auth/AuthHeader';
+import { Button } from '@/components/forms/Button';
+import { BrandIcon } from '@/components/brand/Logo';
+import { Notice } from '@/components/feedback/Notice';
+import { Screen } from '@/components/layout/Screen';
+import { TextField } from '@/components/forms/TextField';
 import { validateEmail, validateNewPassword } from '@/features/auth/validation';
-import { useTheme } from '@/theme/ThemeProvider';
+import { useTheme } from '@/design-system/ThemeProvider';
 
 /**
  * Two steps: ask for the email (the server always answers the same, so this screen never reveals
@@ -65,11 +65,11 @@ export default function ForgotPassword() {
   return (
     <Screen>
       <View style={{ gap: spacing.xl }}>
-        <LogoMark size={48} />
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="title">{t('auth.forgotTitle')}</AppText>
-          {step === 'email' ? <AppText color="textMuted">{t('auth.forgotSubtitle')}</AppText> : null}
-        </View>
+        <AuthHeader
+          title={t('auth.forgotTitle')}
+          subtitle={step === 'email' ? t('auth.forgotSubtitle') : undefined}
+          aside={<BrandIcon name="recover" size={52} />}
+        />
         {formError ? <Notice tone="error" message={formError} testID="forgot-error" /> : null}
 
         {step === 'email' ? (
@@ -84,7 +84,7 @@ export default function ForgotPassword() {
               keyboardType="email-address"
               error={errors.email}
             />
-            <Button testID="forgot-send" label={t('auth.sendCode')} loading={busy} onPress={sendCode} />
+            <Button testID="forgot-send" label={t('auth.sendCode')} loading={busy} disabled={!email.trim()} onPress={sendCode} />
           </View>
         ) : step === 'reset' ? (
           <View style={{ gap: spacing.lg }}>
@@ -99,6 +99,7 @@ export default function ForgotPassword() {
               autoComplete="one-time-code"
               textContentType="oneTimeCode"
               maxLength={6}
+              style={{ fontSize: 26, letterSpacing: 10, textAlign: 'center', fontVariant: ['tabular-nums'] }}
               error={errors.code}
             />
             <TextField
@@ -112,7 +113,13 @@ export default function ForgotPassword() {
               textContentType="newPassword"
               error={errors.password}
             />
-            <Button testID="forgot-reset" label={t('auth.resetSubmit')} loading={busy} onPress={reset} />
+            <Button
+              testID="forgot-reset"
+              label={t('auth.resetSubmit')}
+              loading={busy}
+              disabled={!code.trim() || !password}
+              onPress={reset}
+            />
             <Button variant="ghost" label={t('auth.resendCode')} disabled={busy} onPress={sendCode} />
           </View>
         ) : (

@@ -1,0 +1,10 @@
+line-length = 110
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+# Tests use assert, literal passwords and tokens, and SQL over fixed table names by design.
+ignore = ["S101", "S105", "S106", "S608", "E501"]
+
+[lint.isort]
+known-first-party = ["tests"]

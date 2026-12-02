@@ -1,0 +1,127 @@
+# Builds the Android APK on EAS Build and publishes it as a GitHub Release. Needed only when the
+# native code changes (a new runtime version); everything else goes out as an OTA update.
+# Runs only when started by hand (Actions > Mobile APK release > Run workflow).
+#
+#   - preview: a test APK on the "preview" channel, released as a pre-release.
+#   - production: the APK people install, on the "production" channel. The job waits for approval
+#     on the GitHub environment "production" before it starts a build.
+#
+# The APK is signed with the keystore EAS keeps for com.kinetra.app, the same for every build, so
+# it installs over the previous version and keeps the app's data. versionCode is incremented by
+# EAS (eas.json: appVersionSource remote, autoIncrement).
+#
+# Secret: EXPO_TOKEN. GitHub's own GITHUB_TOKEN creates the release. docs/OTA_UPDATE_AND_RELEASE_WORKFLOW.md
+name: Mobile APK release
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Build profile"
+        required: true
+        type: choice
+        options: [preview, production]
+        default: preview
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-apk
+  cancel-in-progress: false
+
+env:
+  EAS_VERSION: "27.11.0"
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    # The free plan's builds wait in a low-priority queue; the build itself may take up to 45 minutes.
+    timeout-minutes: 180
+    environment: ${{ inputs.profile }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the changelog lists the commits since the previous release
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      - name: Types
+        run: npx tsc --noEmit
+
+      - name: Tests
+        run: npx jest --ci
+
+      - name: Expo dependency check
+        run: npx expo-doctor
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: ${{ env.EAS_VERSION }}
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build on EAS
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          eas build --platform android --profile "$PROFILE" --non-interactive --wait --json > build.json
+          jq '.[0] | {id, status, appVersion, appBuildVersion, runtime: .runtime.version, channel: .updateChannel.name}' build.json
+          test "$(jq -r '.[0].status' build.json)" = FINISHED
+
+      - name: Download the APK
+        id: apk
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          version="$(jq -r '.[0].appVersion' build.json)"
+          code="$(jq -r '.[0].appBuildVersion' build.json)"
+          file="Kinetra-${version}-${code}-${PROFILE}.apk"
+          curl --fail --location --silent --show-error -o "$file" "$(jq -r '.[0].artifacts.buildUrl' build.json)"
+          size="$(stat -c %s "$file")"
+          test "$size" -gt 1000000
+          {
+            echo "file=$file"
+            echo "version=$version"
+            echo "code=$code"
+            echo "runtime=$(jq -r '.[0].runtime.version' build.json)"
+            echo "build_id=$(jq -r '.[0].id' build.json)"
+            echo "sha256=$(sha256sum "$file" | cut -d' ' -f1)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE: ${{ inputs.profile }}
+          FILE: ${{ steps.apk.outputs.file }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          CODE: ${{ steps.apk.outputs.code }}
+          RUNTIME: ${{ steps.apk.outputs.runtime }}
+          BUILD_ID: ${{ steps.apk.outputs.build_id }}
+          SHA256: ${{ steps.apk.outputs.sha256 }}
+        run: |
+          if [ "$PROFILE" = production ]; then tag="android-v${VERSION}-${CODE}"; pre=""; else tag="android-v${VERSION}-${CODE}-preview"; pre="--prerelease"; fi
+          previous="$(git tag --list 'android-v*' 'v*' --sort=-creatordate | head -n 1)"
+          {
+            echo "Kinetra ${VERSION} (build ${CODE}), channel \`${PROFILE}\`."
+            echo
+            echo "Install over the previous version: your data stays. Later changes that need no new APK arrive by themselves when the app starts."
+            echo
+            echo "## Changes"
+            if [ -n "$previous" ]; then git log --no-merges --pretty='- %s' "${previous}..HEAD" -- . ; else git log --no-merges --pretty='- %s' -n 30 -- . ; fi
+            echo
+            echo "## Build"
+            echo "- Runtime version: \`${RUNTIME}\`"
+            echo "- EAS build: https://expo.dev/accounts/georgemahari/projects/kinetra/builds/${BUILD_ID}"
+            echo "- SHA-256: \`${SHA256}\`"
+          } > notes.md
+          gh release create "$tag" "$FILE" --target "$GITHUB_SHA" --title "Kinetra ${VERSION} (build ${CODE})${pre:+ preview}" --notes-file notes.md $pre
+          echo "Release: $tag" >> "$GITHUB_STEP_SUMMARY"

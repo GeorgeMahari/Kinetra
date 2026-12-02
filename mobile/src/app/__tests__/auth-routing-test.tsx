@@ -7,11 +7,11 @@ import '@/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
-import { tokenStorage } from '@/auth/tokenStorage';
+import { tokenStorage } from '@/features/auth/tokenStorage';
 import i18n from '@/i18n';
 
 // jest-expo's SecureStore mock doesn't persist values; use an in-memory store with the same API.
-jest.mock('@/auth/tokenStorage', () => {
+jest.mock('@/features/auth/tokenStorage', () => {
   let value: string | null = null;
   return {
     tokenStorage: {
@@ -50,7 +50,7 @@ function api(url: string, init?: RequestInit): Promise<Response> {
   if (path === '/me') return json(ME);
   if (path === '/onboarding') return json({ status: 'completed', step: 0, draft: {}, completed_at: '2026-11-12T10:00:00Z' });
   if (path === '/onboarding/summary') return json({ completed_at: null, goals: [], readiness: null, priorities: [], rules_version: 'x' });
-  if (path === '/dashboard' || path === '/progression') return json({ error: { code: 'internal_error' } }, 500);
+  if (path === '/dashboard' || path === '/progression' || path === '/score') return json({ error: { code: 'internal_error' } }, 500);
   return json({ error: { code: 'not_found' } }, 404);
 }
 

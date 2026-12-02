@@ -2,8 +2,8 @@ const devicesRo = {
   devices: {
     title: 'Date conectate',
     rowHint: 'Health Connect: puls, greutate, pași',
-    intro: 'Pe Android, Kinetra poate citi trei tipuri de date din Health Connect: pulsul în repaus, greutatea și pașii zilnici, pentru ultimele 30 de zile. Doar citește. Nu scrie și nu modifică nimic în Health Connect.',
-    howUsed: 'Valorile importate sunt păstrate ca date de la dispozitiv, marcate cu sursa lor. Nu devin niciodată rezultate de test: evaluările tale vin în continuare din testele pe care le faci.',
+    intro: 'Kinetra citește din Health Connect pulsul în repaus, greutatea și pașii zilnici din ultimele 30 de zile. Nu scrie și nu schimbă nimic acolo.',
+    howUsed: 'Valorile importate sunt marcate cu sursa lor și nu devin niciodată rezultate de test.',
     statusTitle: 'Pe acest dispozitiv',
     status: {
       unsupported_platform: 'Health Connect este disponibil doar pe Android. Apple Health nu este încă suportat.',

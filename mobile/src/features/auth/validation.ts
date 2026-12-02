@@ -1,5 +1,5 @@
 /**
- * Client-side validation mirrors the backend rules (backend/app/modules/auth/passwords.py)
+ * Client-side validation mirrors the backend rules
  * so users get instant feedback. The server remains the authority: its field errors are
  * mapped back onto the same message keys with `fieldErrorsFromApi`.
  */
@@ -27,6 +27,7 @@ export interface FieldError {
     | 'consentRequired'
     | 'parentEmailSame'
     | 'heightRange'
+    | 'heightImpossible'
     | 'nameTooLong';
   values?: Record<string, string | number>;
 }

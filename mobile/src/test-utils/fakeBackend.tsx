@@ -4,13 +4,14 @@
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { Me } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import type { OnboardingStatus, OnboardingSummary } from '@/api/onboarding';
-import { AuthContext, type AuthContextValue } from '@/auth/AuthProvider';
-import { ThemeProvider } from '@/theme/ThemeProvider';
+import { AuthContext, type AuthContextValue } from '@/features/auth/AuthProvider';
+import { ThemeProvider } from '@/design-system/ThemeProvider';
 
 export const TEST_USER: Me = {
   id: 'u1',
@@ -73,50 +74,113 @@ export interface Call {
   method: string;
   path: string;
   body?: unknown;
+  headers?: Record<string, string>;
 }
 
 export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
   const calls: Call[] = [];
   const results: ReturnType<typeof pushupResult>[] = [];
-  let checkin: { week_start: string; sessions: number; strength_sessions: number | null; active_minutes: number | null } | null = null;
-  const progression = () => ({
-    version: 'progression-1',
-    points: 10 + (results.length ? 10 : 0) + (checkin && checkin.sessions > 0 ? 3 : 0),
-    level: 1,
-    level_floor: 0,
-    next_level_at: 30,
-    streak_weeks: checkin && checkin.sessions > 0 ? 1 : 0,
-    week_start: '2026-11-09',
-    checkin,
-    objectives: [
-      { code: 'active_sessions', target: 3, current: checkin?.sessions ?? 0, met: (checkin?.sessions ?? 0) >= 3 },
-      { code: 'strength_sessions', target: 1, current: checkin?.strength_sessions ?? 0, met: (checkin?.strength_sessions ?? 0) >= 1 },
-    ],
-    achievements: [
-      { code: 'profile_set_up', earned_at: '2026-11-12T10:00:00Z' },
-      { code: 'first_assessment', earned_at: results.length ? '2026-11-12T11:00:00Z' : null },
-      { code: 'full_spectrum', earned_at: null },
-    ],
-    newly_earned: [],
-    personal_bests: results.length > 1
-      ? [{ test_code: 'pushups', protocol_key: 'pushups|1|variant=toes', indicator: 'pushup_reps',
-           value: Math.max(...results.map((r) => r.inputs.reps)), unit: 'reps', result_id: results[0]!.id,
-           performed_at: '2026-11-12T12:00:00Z' }]
-      : [],
-  });
   let status: OnboardingStatus = { status: 'not_started', step: 0, draft: {}, completed_at: null, ...initial };
   let recommendations: unknown[] | null = null;
   let reportedSleep: { sleep_hours: number | null; sleep_quality: string | null } | null = null;
+  // A minimal improvement plan: a cardio focus with two tasks today and a target on the Cooper test.
+  let planStarted = false;
+  const planDone = new Set<string>();
+  const planView = (today: string) => {
+    const tasks = [
+      { code: 'steady_cardio', dimension: 'cardio', dose: 20, unit: 'min', sets: 1 },
+      { code: 'mobility_flow', dimension: 'mobility', dose: 8, unit: 'min', sets: 1 },
+    ].map((t) => ({ ...t, done: planDone.has(t.code) }));
+    const complete = tasks.every((t) => t.done);
+    const monday = new Date(`${today}T12:00:00`);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const isToday = day === today;
+      return {
+        day,
+        total: 2,
+        done: isToday ? tasks.filter((t) => t.done).length : 0,
+        status: isToday ? (complete ? 'done' : 'today') : day < today ? 'outside' : 'upcoming',
+      };
+    });
+    return {
+      today,
+      zones: [
+        { dimension: 'muscularEndurance', zone: 'attention', level: 0.4 },
+        { dimension: 'cardio', zone: 'fine', level: 0.6 },
+        { dimension: 'balance', zone: 'unknown', level: null },
+      ],
+      suggestion: { primary: 'cardio', secondary: 'strength' },
+      plan: planStarted
+        ? {
+            id: 'p1', version: 'plan-1', primary: 'cardio', secondary: 'strength', started_on: today,
+            ends_on: '2027-01-08', day_index: 0, week_index: 0, weeks: 8, today: tasks, week,
+            target: { dimension: 'cardio', test_code: 'cooper_12min', indicator: 'distance_12min', baseline: 2400,
+              target: 2660, unit: 'm', direction: 'up', reference_id: 'friend_2015_treadmill', latest: 2400, reached: false },
+          }
+        : null,
+      tasks_done: planDone.size,
+    };
+  };
 
-  const request = jest.fn(async (path: string, options: { method?: string; body?: unknown } = {}) => {
+  let battery: unknown = null;
+  let extraTests: unknown[] = [];
+  // The Physical Score (D48): an established user by default; setNewcomer() starts from nothing.
+  let ceiling: string | null = 'submaximal';
+  const scoreDone = new Set<string>(['body_measurements', 'resting_hr', 'hrr_step', 'pushups', 'chair_stand_30s', 'single_leg_stance', 'sit_reach']);
+  const scoreView = () => {
+    const codes = ceiling && ceiling !== 'non_exertional'
+      ? ['body_measurements', 'resting_hr', 'hrr_step', 'pushups', 'chair_stand_30s', 'single_leg_stance', 'sit_reach']
+      : ['body_measurements', 'resting_hr', 'single_leg_stance', 'sit_reach'];
+    const areaOf: Record<string, string> = {
+      body_measurements: 'body', resting_hr: 'cardio', hrr_step: 'cardio', pushups: 'strength', chair_stand_30s: 'strength',
+      single_leg_stance: 'balance', sit_reach: 'mobility',
+    };
+    const items = codes.map((c) => ({ test_code: c, area: areaOf[c], done: scoreDone.has(c) }));
+    const complete = items.every((b) => b.done);
+    const areaScores: Record<string, number> = { cardio: 58, strength: 64, body: 75, balance: 50, mobility: 40 };
+    const weights: Record<string, number> = { cardio: 30, strength: 25, body: 20, balance: 15, mobility: 10 };
+    const areas = Object.keys(weights).map((a) => {
+      const measured = items.some((b) => b.area === a && b.done);
+      return { area: a, weight: weights[a], status: measured ? 'rated' : 'not_measured', score: measured ? areaScores[a] : null, dimensions: [] };
+    });
+    return {
+      version: 'score-1', score: complete ? 61 : null, complete, rated_weight: complete ? 100 : 0, min_rated_weight: 50,
+      intensity_ceiling: ceiling, areas, battery: items,
+      previous: complete ? { score: 57, as_of: '2026-10-14T23:59:59.999999Z' } : null, change: complete ? 4 : null,
+      last_tested_at: complete ? '2026-11-12T12:00:00Z' : null, retest_due_at: complete ? '2099-12-10T12:00:00Z' : null,
+      computed_at: '2026-11-12T12:00:00Z',
+    };
+  };
+  let sportProfile: unknown = null;
+  // Like the server (D46): a save with a known Idempotency-Key returns the result it saved.
+  const savedByKey = new Map<string, ReturnType<typeof pushupResult>>();
+  // Simulates the case the key exists for: the server saves, but the answer never reaches the app.
+  let timeoutsAfterSave = 0;
+  const timeoutNextSaves = (n = 1) => {
+    timeoutsAfterSave = n;
+  };
+
+  const request = jest.fn(async (path: string, options: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) => {
     const method = options.method ?? 'GET';
-    calls.push({ method, path, body: options.body });
+    calls.push({ method, path, body: options.body, headers: options.headers });
     const key = `${method} ${path}`;
     switch (key) {
       case 'GET /catalog/sports':
         return SPORTS;
       case 'GET /onboarding':
         return status;
+      case 'GET /score':
+        return scoreView();
+      case 'POST /onboarding/screening': {
+        const b = options.body as { readiness: Record<string, boolean> };
+        const consult = ['heart_condition', 'chest_pain', 'dizziness_or_fainting'].some((q) => b.readiness[q]);
+        ceiling = consult ? 'non_exertional' : 'submaximal';
+        return { result: consult ? 'consult' : 'clear', intensity_ceiling: ceiling, reasons: [], answered_at: '2026-11-12T12:00:00Z', version: 'kinetra-readiness-2' };
+      }
       case 'PUT /onboarding/draft': {
         const b = options.body as { step: number; answers: OnboardingStatus['draft'] };
         status = { status: 'in_progress', step: b.step, draft: b.answers, completed_at: null };
@@ -130,9 +194,11 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
         ];
       case 'POST /onboarding/complete':
         status = { status: 'completed', step: 0, draft: {}, completed_at: SUMMARY.completed_at };
+        // Its safety check sets the ceiling, as on the server.
+        ceiling = 'submaximal';
         return SUMMARY;
       case 'GET /assessments/tests':
-        return TESTS;
+        return [...TESTS, ...extraTests];
       case 'GET /assessments/overview':
         return {
           intensity_ceiling: 'submaximal',
@@ -148,9 +214,19 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
       case 'GET /assessments/results?test_code=pushups':
         return results;
       case 'POST /assessments/results': {
-        const b = options.body as { inputs: { reps: number } };
-        const r = pushupResult(b.inputs.reps, `r${results.length + 1}`);
-        results.unshift(r);
+        const b = options.body as { test_code?: string; inputs: { reps: number } };
+        if (b.test_code) scoreDone.add(b.test_code);
+        const idem = options.headers?.['Idempotency-Key'];
+        let r = idem ? savedByKey.get(idem) : undefined;
+        if (!r) {
+          r = pushupResult(b.inputs.reps, `r${results.length + 1}`);
+          results.unshift(r);
+          if (idem) savedByKey.set(idem, r);
+        }
+        if (timeoutsAfterSave > 0) {
+          timeoutsAfterSave -= 1;
+          throw new ApiError('timeout', 'AbortError', null);
+        }
         return r;
       }
       case 'GET /dashboard': {
@@ -210,13 +286,30 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
               }]
             : [],
         };
-      case 'GET /progression':
-        return progression();
-      case 'PUT /progression/checkin': {
-        const b = options.body as { sessions: number; strength_sessions?: number | null; active_minutes?: number | null };
-        checkin = { week_start: '2026-11-09', sessions: b.sessions, strength_sessions: b.strength_sessions ?? null,
-          active_minutes: b.active_minutes ?? null };
-        return progression();
+      case 'POST /plan': {
+        planStarted = true;
+        return planView((options.body as { today: string }).today);
+      }
+      case 'PUT /plan/tasks': {
+        const b = options.body as { today: string; task_code: string; done: boolean };
+        if (b.done) planDone.add(b.task_code);
+        else planDone.delete(b.task_code);
+        const view = planView(b.today);
+        const dayComplete = view.plan!.today.every((t) => t.done);
+        return { view, day_complete: dayComplete };
+      }
+      // Personalisation is opt-in per test (setBattery / setSportProfile); otherwise it fails like an
+      // older server, and screens fall back to the plain catalogue.
+      case 'GET /personalization/battery':
+        if (!battery) throw new ApiError('not_found', 'x', 404);
+        return battery;
+      case 'GET /personalization/profile':
+        if (!sportProfile) throw new ApiError('not_found', 'x', 404);
+        return sportProfile;
+      case 'PUT /personalization/profile': {
+        const b = options.body as { sports: { code: string; sessions_per_week: number; level: string | null }[]; goals: string[]; priorities: unknown[] };
+        sportProfile = { sports: b.sports.map((x) => ({ ...x, category: 'mixed' })), goals: b.goals, goals_ranked: true, priorities: b.priorities };
+        return sportProfile;
       }
       case 'GET /onboarding/summary':
         if (status.status !== 'completed') throw new ApiError('onboarding_incomplete', 'x', 404);
@@ -228,6 +321,15 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
           throw new ApiError('not_found', 'x', 404);
         }
         if (method === 'GET' && path.startsWith('/assessments/results?')) return [];
+        if (method === 'GET' && path.startsWith('/plan?today=')) return planView(path.slice('/plan?today='.length));
+        if (method === 'GET' && path.startsWith('/assessments/activity?')) {
+          const q = new URLSearchParams(path.split('?')[1]);
+          const since = Date.parse(q.get('since') ?? '');
+          const until = Date.parse(q.get('until') ?? '');
+          return results
+            .filter((r) => Date.parse(r.performed_at) >= since && Date.parse(r.performed_at) <= until)
+            .map((r) => ({ performed_at: r.performed_at, test_code: r.test_code }));
+        }
         throw new Error(`fake backend: unexpected ${key}`);
     }
   });
@@ -240,7 +342,21 @@ export function createFakeBackend(initial: Partial<OnboardingStatus> = {}) {
   const setRecommendations = (recs: unknown[]) => {
     recommendations = recs;
   };
-  return { calls, seedResult, setRecommendations, setReportedSleep, request: request as unknown as AuthContextValue['request'], getStatus: () => status };
+  /** Turns personalisation on; `tests` adds engine-3 modules to the catalogue for this test. */
+  const setBattery = (b: unknown, tests: unknown[] = []) => {
+    battery = b;
+    extraTests = tests;
+  };
+  const setSportProfile = (p: unknown) => {
+    sportProfile = p;
+  };
+  /** A new account: no safety check, no tests, no score (the questionnaire as created). */
+  const setNewcomer = (onboarding: Partial<OnboardingStatus> = {}) => {
+    ceiling = null;
+    scoreDone.clear();
+    status = { ...status, ...onboarding };
+  };
+  return { setNewcomer, calls, timeoutNextSaves, resultCount: () => results.length, seedResult, setRecommendations, setReportedSleep, setBattery, setSportProfile, request: request as unknown as AuthContextValue['request'], getStatus: () => status };
 }
 
 const METRICS = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
@@ -268,13 +384,15 @@ export function providers(
   };
   return function Providers({ children }: { children: ReactNode }) {
     return (
-      <SafeAreaProvider initialMetrics={METRICS}>
-        <QueryClientProvider client={queryClient}>
-          <ThemeProvider scheme="dark">
-            <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>
-          </ThemeProvider>
-        </QueryClientProvider>
-      </SafeAreaProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaProvider initialMetrics={METRICS}>
+          <QueryClientProvider client={queryClient}>
+            <ThemeProvider scheme="dark">
+              <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>
+            </ThemeProvider>
+          </QueryClientProvider>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     );
   };
 }

@@ -1,0 +1,32 @@
+# What EAS Build uploads: only the app in mobile/. When this file exists EAS uses it instead of every
+# .gitignore, so mobile/.gitignore is repeated below. Leaving the rest of the repository out also
+# skips the .claude/.agents symlink that Windows cannot copy.
+/*
+!/mobile
+
+/mobile/node_modules/
+/mobile/.expo/
+/mobile/dist/
+/mobile/web-build/
+/mobile/expo-env.d.ts
+/mobile/.kotlin/
+/mobile/eas-build-log.txt
+/mobile/coverage/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.pem
+.env*.local
+*.tsbuildinfo
+/mobile/ios/
+/mobile/android/
+.review-*/
+/mobile/.env

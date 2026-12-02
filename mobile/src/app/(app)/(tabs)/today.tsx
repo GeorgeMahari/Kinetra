@@ -1,182 +1,222 @@
+/**
+ * Today, built around the Physical Score (D48, D49).
+ *
+ * - Before the first-run tests are done: only those tests, with the way to continue. A brand-new
+ *   person is taken to the start once per app session (profile, sport profile, then tests: D54).
+ * - Afterwards: the score (opens its details), today's plan step, what the score is made of, the next
+ *   steps and recent results. Personalising (goals, sports) is offered, never required.
+ */
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { useAuth } from '@/auth/AuthProvider';
-import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { Icon } from '@/components/Icon';
-import { SectionHeader } from '@/components/ListRow';
-import { PressableScale } from '@/components/motion';
-import { Screen } from '@/components/Screen';
-import { ProfileMap } from '@/components/charts/ProfileMap';
-import { headlineIndicator } from '@/api/assessments';
-import { formatValue } from '@/features/assessments/ResultView';
+import type { PhysicalScore } from '@/api/score';
+import { Card } from '@/components/layout/Card';
+import { ErrorState, Skeleton } from '@/components/feedback/States';
+import { UpdateNotice } from '@/components/feedback/UpdateNotice';
+import { Button } from '@/components/forms/Button';
+import { SectionHeader } from '@/components/layout/ListRow';
+import { Screen } from '@/components/layout/Screen';
+import { AppText } from '@/design-system/AppText';
+import { Icon } from '@/design-system/Icon';
+import { FadeInItem, PressableScale } from '@/design-system/motion';
+import { useTheme } from '@/design-system/ThemeProvider';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { RecommendationCard } from '@/features/insights/RecommendationCard';
 import { useDashboard } from '@/features/insights/useInsights';
-import { ObjectivesList } from '@/features/progression/ProgressionCards';
-import { useProgression } from '@/features/progression/useProgression';
-import { DimensionList } from '@/features/dimensions/DimensionList';
-import { OnboardingCard } from '@/features/onboarding/OnboardingCard';
+import { useOnboardingStatus } from '@/features/onboarding/useOnboarding';
+import { AreaRows } from '@/features/score/AreaRows';
+import { BatteryList } from '@/features/score/BatteryList';
+import { markFirstRun } from '@/features/score/session';
+import { retestDue } from '@/features/score/format';
+import { ScoreHero } from '@/features/score/ScoreHero';
+import { useScore } from '@/features/score/useScore';
 import { CompactBar } from '@/features/today/CompactBar';
-import { TrailHead } from '@/features/today/TrailHead';
-import { COMPLETION_TOTAL, missingProfileItems } from '@/features/profile/completion';
-import { useTheme } from '@/theme/ThemeProvider';
+import { RecentStrip } from '@/features/today/RecentStrip';
+import { TodayPlanCard } from '@/features/today/TodayPlanCard';
+
+// Open the first-run start automatically once per app session, for someone who has done nothing yet.
+let startOpened = false;
+export function resetStartAutoOpen() {
+  startOpened = false;
+}
+
+function FirstRun({ score }: { score: PhysicalScore }) {
+  const { t } = useTranslation();
+  const { colors, spacing, radius } = useTheme();
+  markFirstRun(true);
+  const done = score.battery.filter((b) => b.done).length;
+  const started = done > 0 || score.intensity_ceiling !== null;
+  return (
+    <View style={{ gap: spacing.xl }}>
+      <View
+        testID="first-run"
+        style={{ backgroundColor: colors.shell, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md }}
+      >
+        <AppText variant="title" color="onShell">
+          {t('start.hubTitle')}
+        </AppText>
+        <AppText variant="body" color="onShellMuted">
+          {t('start.hubBody')}
+        </AppText>
+        {score.intensity_ceiling ? (
+          <AppText variant="label" color="onShell">
+            {t('start.progress', { done, total: score.battery.length })}
+          </AppText>
+        ) : null}
+        <Button
+          testID="first-run-go"
+          variant="secondary"
+          label={t(started ? 'start.hubContinue' : 'start.hubStart')}
+          onPress={() => router.push('/start')}
+        />
+      </View>
+      {score.intensity_ceiling ? <BatteryList items={score.battery} /> : null}
+    </View>
+  );
+}
+
+function Personalise() {
+  const { t } = useTranslation();
+  const { colors, spacing, radius } = useTheme();
+  const status = useOnboardingStatus();
+  if (!status.data || status.data.status === 'completed') return null;
+  return (
+    <PressableScale
+      testID="today-personalise"
+      accessibilityRole="button"
+      onPress={() => router.push('/onboarding')}
+      highlight={{ base: colors.surface, active: colors.brandSoft }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        padding: spacing.lg,
+        borderRadius: radius.lg,
+        borderWidth: 1,
+        borderColor: colors.border,
+      }}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <AppText variant="label">{t('onboarding.cardTitleStart')}</AppText>
+        <AppText variant="caption" color="textMuted">
+          {t('onboarding.cardBodyStart')}
+        </AppText>
+      </View>
+      <Icon name="chevronRight" size={18} color={colors.brandText} />
+    </PressableScale>
+  );
+}
 
 export default function Today() {
-  const { t, i18n } = useTranslation();
-  const { colors, spacing, radius } = useTheme();
+  const { t } = useTranslation();
+  const { spacing } = useTheme();
   const { user } = useAuth();
+  const score = useScore();
   const dashboard = useDashboard();
-  const prog = useProgression();
+  const [allRecs, setAllRecs] = useState(false);
+
+  const untouched = !!score.data && !score.data.intensity_ceiling && score.data.battery.every((b) => !b.done);
+  useEffect(() => {
+    if (untouched && !startOpened) {
+      startOpened = true;
+      router.push('/start');
+    }
+  }, [untouched]);
+
   if (!user) return null;
-
   const p = user.profile;
-  const missing = missingProfileItems(p);
-  const done = COMPLETION_TOTAL - missing.length;
-
   const greeting = p.display_name ? t('home.greeting', { name: p.display_name }) : t('home.greetingNoName');
-  const known = dashboard.data?.overview.dimensions.filter((d) => d.status !== 'not_assessed').length ?? 0;
-  const next = dashboard.data?.recommendations.find((r) => r.dimension)?.dimension ?? null;
+  const s = score.data;
+  const recs = dashboard.data?.recommendations ?? [];
+  const shownRecs = allRecs ? recs : recs.slice(0, 2);
 
   return (
     <Screen
-      onRefresh={() => Promise.all([dashboard.refetch(), prog.refetch()])}
-      topBar={<CompactBar title={greeting} count={`${known}/${dashboard.data?.overview.dimensions.length ?? 8}`} />}
+      onRefresh={() => Promise.all([score.refetch(), dashboard.refetch()])}
+      topBar={<CompactBar title={greeting} count={s?.score != null ? String(s.score) : ''} />}
     >
       <View style={{ gap: spacing.xl }}>
-        <TrailHead title={greeting} subtitle={t('home.subtitle')} overview={dashboard.data?.overview} next={next} />
+        <UpdateNotice />
+        <AppText testID="greeting" variant="display">
+          {greeting}
+        </AppText>
 
-        <View style={{ gap: spacing.md }}>
-          <SectionHeader title={t('today.dimensionsTitle')} caption={t('today.dimensionsCaption')} />
-          <DimensionList overview={dashboard.data?.overview} loading={dashboard.isPending} />
-          {dashboard.data?.overview.dimensions.every((d) => d.status !== 'not_assessed') ? null : (
-            <AppText variant="caption" color="textMuted">
-              {t('today.notAssessedHint')}
-            </AppText>
-          )}
-        </View>
-
-        <OnboardingCard />
-
-        {dashboard.data ? (
-          <PressableScale
-            testID="open-profile-map"
-            accessibilityRole="button"
-            accessibilityLabel={`${t('dashboard.mapTitle')}. ${t('dashboard.mapOpen')}`}
-            onPress={() => router.push('/profile-map')}
-          >
-            <Card>
-              <SectionHeader title={t('dashboard.mapTitle')} caption={t('dashboard.mapCaption')} />
-              <ProfileMap
-                size={200}
-                items={dashboard.data.profile_map.map((m) => ({
-                  key: m.dimension,
-                  label: t(`dimensions.${m.dimension}.name`),
-                  coverage: m.coverage,
-                  level: m.standing?.level ?? null,
-                }))}
-              />
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs }}>
-                <AppText variant="label" color="brandText">
-                  {t('dashboard.mapOpen')}
-                </AppText>
-                <Icon name="chevronRight" size={16} color={colors.brandText} />
-              </View>
-            </Card>
-          </PressableScale>
-        ) : null}
-
-        {prog.data && prog.data.objectives.length > 0 ? (
-          <Pressable accessibilityRole="button" onPress={() => router.push('/progress')} testID="today-week">
-            <Card>
-              <SectionHeader title={t('progression.weekTitle')} caption={t('progression.objectivesHint')} />
-              <ObjectivesList p={prog.data} />
-            </Card>
-          </Pressable>
-        ) : null}
-
-        {dashboard.data ? (
-          <View style={{ gap: spacing.sm }}>
-            <SectionHeader title={t('dashboard.nextTitle')} caption={t('dashboard.generalGuidance')} />
-            {dashboard.data.recommendations.length === 0 ? (
-              <AppText variant="caption" color="textMuted">
-                {t('dashboard.noRecommendations')}
-              </AppText>
-            ) : (
-              dashboard.data.recommendations.map((r) => <RecommendationCard key={r.code} rec={r} />)
-            )}
-          </View>
-        ) : null}
-
-        {dashboard.data && dashboard.data.recent_results.length > 0 ? (
-          <View style={{ gap: spacing.sm }}>
-            <SectionHeader title={t('dashboard.recentTitle')} />
-            {dashboard.data.recent_results.map((r) => {
-              const h = headlineIndicator(r);
-              return (
-                <Pressable
-                  key={r.id}
-                  accessibilityRole="button"
-                  onPress={() => router.push({ pathname: '/result/[id]', params: { id: r.id } })}
-                  style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-                    paddingVertical: spacing.xs }}
-                >
-                  <View style={{ flex: 1 }}>
-                    <AppText variant="label">{t(`assess.tests.${r.test_code}.name`)}</AppText>
-                    <AppText variant="caption" color="textMuted">
-                      {new Date(r.performed_at).toLocaleDateString(i18n.resolvedLanguage)}
-                    </AppText>
-                  </View>
-                  <AppText variant="label" color={h?.value != null ? 'text' : 'unknown'}>
-                    {(h && formatValue(h, i18n.resolvedLanguage)) ?? '—'}
-                  </AppText>
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
-
-        {missing.length > 0 ? (
+        {score.isPending ? (
           <Card>
-            <View style={{ gap: spacing.xs }}>
-              <AppText variant="heading">{t('home.completeTitle')}</AppText>
-              <AppText variant="caption" color="textMuted">
-                {t('home.completeBody', { done, total: COMPLETION_TOTAL })}
-              </AppText>
-            </View>
-            <View
-              accessibilityRole="progressbar"
-              accessibilityValue={{ min: 0, max: COMPLETION_TOTAL, now: done }}
-              style={{ height: 6, borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' }}
-            >
-              <View
-                style={{
-                  width: `${(done / COMPLETION_TOTAL) * 100}%`,
-                  height: '100%',
-                  backgroundColor: colors.progress,
-                }}
-              />
-            </View>
-            {missing.map((item) => (
-              <View key={item} style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
-                <Icon name="unknown" size={16} color={colors.unknown} />
-                <AppText variant="caption">
-                  {t(
-                    item === 'name'
-                      ? 'home.completeName'
-                      : item === 'height'
-                        ? 'home.completeHeight'
-                        : 'home.completeSex',
-                  )}
-                </AppText>
-              </View>
-            ))}
-            <Button testID="edit-profile" label={t('home.editProfile')} onPress={() => router.push('/edit-profile')} />
+            <Skeleton width="40%" height={24} />
+            <Skeleton />
           </Card>
         ) : null}
+        {score.isError ? <ErrorState error={score.error} onRetry={() => void score.refetch()} /> : null}
 
+        {s && !s.complete ? <FirstRun score={s} /> : null}
+
+        {s && s.complete ? (
+          <>
+            <PressableScale
+              testID="open-score"
+              motionless
+              accessibilityRole="button"
+              accessibilityHint={t('score.areasTitle')}
+              onPress={() => router.push('/score')}
+            >
+              <ScoreHero data={s} />
+            </PressableScale>
+
+            {retestDue(s.retest_due_at) ? (
+              <Card>
+                <AppText variant="body">{t('score.retestDue')}</AppText>
+                <Button
+                  testID="today-retest"
+                  variant="secondary"
+                  label={t('score.retestNow')}
+                  onPress={() => router.push('/start')}
+                />
+              </Card>
+            ) : null}
+
+            <FadeInItem index={1}>
+              <TodayPlanCard />
+            </FadeInItem>
+
+            <FadeInItem index={2}>
+              <View style={{ gap: spacing.sm }}>
+                <SectionHeader title={t('score.areasTitle')} caption={t('score.areasBody')} />
+                <Card>
+                  <AreaRows areas={s.areas} />
+                </Card>
+              </View>
+            </FadeInItem>
+
+            {dashboard.data && recs.length > 0 ? (
+              <View style={{ gap: spacing.sm }}>
+                <SectionHeader title={t('dashboard.nextTitle')} caption={t('dashboard.generalGuidance')} />
+                {shownRecs.map((r) => (
+                  <RecommendationCard key={r.code} rec={r} />
+                ))}
+                {recs.length > 2 ? (
+                  <Button
+                    variant="ghost"
+                    testID="recs-toggle"
+                    label={allRecs ? t('todayView.fewerRecs') : t('todayView.moreRecs', { count: recs.length - 2 })}
+                    onPress={() => setAllRecs((v) => !v)}
+                  />
+                ) : null}
+              </View>
+            ) : null}
+
+            {dashboard.data && dashboard.data.recent_results.length > 0 ? (
+              <View style={{ gap: spacing.sm }}>
+                <SectionHeader title={t('dashboard.recentTitle')} />
+                <RecentStrip results={dashboard.data.recent_results} />
+              </View>
+            ) : null}
+
+            <Personalise />
+          </>
+        ) : null}
       </View>
     </Screen>
   );

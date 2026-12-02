@@ -3,10 +3,10 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { errorMessage } from '@/api/errorMessage';
-import { Button } from '@/components/Button';
-import { Notice } from '@/components/Notice';
-import { TextField, type TextInputHandle } from '@/components/TextField';
-import { useTheme } from '@/theme/ThemeProvider';
+import { Button } from '@/components/forms/Button';
+import { Notice } from '@/components/feedback/Notice';
+import { TextField, type TextInputHandle } from '@/components/forms/TextField';
+import { useTheme } from '@/design-system/ThemeProvider';
 
 import { validateEmail, type FieldErrors } from './validation';
 
@@ -71,7 +71,13 @@ export function SignInForm({ onSubmit }: { onSubmit: (email: string, password: s
         onSubmitEditing={() => void submit()}
         error={msg('password')}
       />
-      <Button testID="submit" label={t('auth.signIn')} loading={submitting} onPress={() => void submit()} />
+      <Button
+        testID="submit"
+        label={t('auth.signIn')}
+        loading={submitting}
+        disabled={!email.trim() || !password}
+        onPress={() => void submit()}
+      />
     </View>
   );
 }

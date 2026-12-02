@@ -4,17 +4,18 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { errorMessage } from '@/api/errorMessage';
-import { useAuth } from '@/auth/AuthProvider';
-import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
-import { Notice } from '@/components/Notice';
-import { Screen } from '@/components/Screen';
-import { TextField } from '@/components/TextField';
-import { useTheme } from '@/theme/ThemeProvider';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { AppText } from '@/design-system/AppText';
+import { Button } from '@/components/forms/Button';
+import { Notice } from '@/components/feedback/Notice';
+import { BrandIcon } from '@/components/brand/Logo';
+import { Screen } from '@/components/layout/Screen';
+import { TextField } from '@/components/forms/TextField';
+import { useTheme } from '@/design-system/ThemeProvider';
 
 export default function VerifyEmail() {
   const { t } = useTranslation();
-  const { spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
   const { user, request, refreshUser } = useAuth();
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState<{ tone: 'error' | 'success' | 'info'; message: string } | null>(null);
@@ -37,7 +38,21 @@ export default function VerifyEmail() {
   return (
     <Screen header>
       <View style={{ gap: spacing.xl }}>
-        <AppText color="textMuted">{t('auth.verifyBody', { email: user.email })}</AppText>
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: spacing.md,
+            alignItems: 'center',
+            padding: spacing.lg,
+            borderRadius: radius.lg,
+            backgroundColor: colors.shell,
+          }}
+        >
+          <BrandIcon name="email" size={48} />
+          <AppText color="onShell" style={{ flex: 1 }}>
+            {t('auth.verifyBody', { email: user.email })}
+          </AppText>
+        </View>
         {msg ? <Notice tone={msg.tone} message={msg.message} testID="verify-msg" /> : null}
         <TextField
           testID="verify-code"
@@ -49,6 +64,7 @@ export default function VerifyEmail() {
           autoComplete="one-time-code"
           textContentType="oneTimeCode"
           maxLength={6}
+          style={{ fontSize: 26, letterSpacing: 10, textAlign: 'center', fontVariant: ['tabular-nums'] }}
         />
         <Button
           testID="verify-submit"

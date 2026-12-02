@@ -2,8 +2,8 @@ const devicesEn = {
   devices: {
     title: 'Connected data',
     rowHint: 'Health Connect: heart rate, weight, steps',
-    intro: 'On Android, Kinetra can read three kinds of data from Health Connect: resting heart rate, weight and daily steps, for the last 30 days. It only reads. It never writes or changes anything in Health Connect.',
-    howUsed: 'Imported values are stored as device data, labelled with their source. They never become test results: your assessments still come from the tests you do.',
+    intro: 'Kinetra reads resting heart rate, weight and daily steps from Health Connect for the last 30 days. It never writes or changes anything there.',
+    howUsed: 'Imported values are labelled with their source and never become test results.',
     statusTitle: 'On this device',
     status: {
       unsupported_platform: 'Health Connect is only available on Android. Apple Health is not supported yet.',

@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { useTranslation } from 'react-i18next';
 
-import { TabIcon } from '@/components/TabIcon';
-import { useTheme } from '@/theme/ThemeProvider';
+import { TabIcon } from '@/navigation/TabIcon';
+import { useTheme } from '@/design-system/ThemeProvider';
+import { useFontFamily } from '@/design-system/useFontFamily';
 
 export const unstable_settings = { anchor: 'today' };
 
@@ -10,6 +11,7 @@ export const unstable_settings = { anchor: 'today' };
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const faces = useFontFamily();
   return (
     <Tabs
       screenOptions={{
@@ -18,7 +20,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brandText,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontSize: 12, fontFamily: 'Geologica_600SemiBold' },
+        tabBarLabelStyle: { fontSize: 12, fontFamily: faces[600] },
       }}
     >
       <Tabs.Screen
@@ -27,6 +29,14 @@ export default function TabsLayout() {
           title: t('tabs.today'),
           tabBarButtonTestID: 'tab-today',
           tabBarIcon: ({ color, size, focused }) => <TabIcon name="today" color={color} size={size} focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
+        name="plan"
+        options={{
+          title: t('plan.tab'),
+          tabBarButtonTestID: 'tab-plan',
+          tabBarIcon: ({ color, size, focused }) => <TabIcon name="trail" color={color} size={size} focused={focused} />,
         }}
       />
       <Tabs.Screen

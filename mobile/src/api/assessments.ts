@@ -10,7 +10,18 @@ export type TestCode =
   | 'plank'
   | 'sit_reach'
   | 'single_leg_stance'
-  | 'body_measurements';
+  | 'body_measurements'
+  // engine-3 sport and goal modules (offered through the personalisation battery)
+  | 'broad_jump'
+  | 'vertical_jump'
+  | 'agility_505'
+  | 'sprint_20m'
+  | 'ruler_drop'
+  | 'back_scratch'
+  | 'anterior_reach'
+  | 'single_leg_hop'
+  | 'circumferences'
+  | 'swim_12min';
 
 export type Intensity = 'non_exertional' | 'submaximal' | 'maximal';
 export type Provenance = 'measured' | 'calculated' | 'estimated';
@@ -78,6 +89,12 @@ export interface Overview {
   dimensions: DimensionOverview[];
 }
 
+/** When a result was recorded (no values), for the Progress calendar. */
+export interface ActivityItem {
+  performed_at: string;
+  test_code: TestCode;
+}
+
 type Request = <T>(path: string, options?: { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown }) => Promise<T>;
 
 export function assessmentsApi(request: Request) {
@@ -87,11 +104,20 @@ export function assessmentsApi(request: Request) {
     results: (testCode?: TestCode) =>
       request<TestResult[]>(`/assessments/results${testCode ? `?test_code=${testCode}` : ''}`),
     result: (id: string) => request<TestResult>(`/assessments/results/${id}`),
-    record: (testCode: TestCode, inputs: Record<string, unknown>, stoppedEarly: boolean) =>
+    /**
+     * `idempotencyKey`: one per measurement. Sending the same key again (a retry after a timeout)
+     * returns the result already saved instead of saving it twice (server D46).
+     */
+    record: (testCode: TestCode, inputs: Record<string, unknown>, stoppedEarly: boolean, idempotencyKey?: string) =>
       request<TestResult>('/assessments/results', {
         method: 'POST',
         body: { test_code: testCode, inputs, stopped_early: stoppedEarly },
+        ...(idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {}),
       }),
+    activity: (since: string, until: string) =>
+      request<ActivityItem[]>(
+        `/assessments/activity?since=${encodeURIComponent(since)}&until=${encodeURIComponent(until)}`,
+      ),
     remove: (id: string) => request<null>(`/assessments/results/${id}`, { method: 'DELETE' }),
   };
 }

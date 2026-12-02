@@ -3,8 +3,8 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useServerStatus } from '@/api/health';
-import { OfflineBanner } from '@/components/OfflineBanner';
-import { useTheme } from '@/theme/ThemeProvider';
+import { OfflineBanner } from '@/components/feedback/OfflineBanner';
+import { useTheme } from '@/design-system/ThemeProvider';
 
 export const unstable_settings = { anchor: '(tabs)' };
 
@@ -32,16 +32,18 @@ export default function SignedInLayout() {
         <Stack.Screen name="edit-profile" options={{ title: t('profile.title') }} />
         <Stack.Screen name="settings" options={{ title: t('profileTab.accountAndData') }} />
         <Stack.Screen name="connected-data" options={{ title: t('devices.title') }} />
+        <Stack.Screen name="start" options={{ title: '' }} />
+        <Stack.Screen name="score" options={{ title: '', animation: 'fade_from_bottom' }} />
         <Stack.Screen name="onboarding" options={{ title: '' }} />
         <Stack.Screen name="test/[code]" options={{ title: '' }} />
         <Stack.Screen name="record/[code]" options={{ title: '' }} />
         <Stack.Screen name="result/[id]" options={{ title: '' }} />
         <Stack.Screen name="progress/[code]" options={{ title: '' }} />
         <Stack.Screen name="verify-email" options={{ title: t('auth.verifyTitle') }} />
-        <Stack.Screen name="achievements" options={{ title: t('progression.achievementsTitle') }} />
+        <Stack.Screen name="sport-profile" options={{ title: '' }} />
         <Stack.Screen
           name="profile-map"
-          options={{ title: t('dashboard.mapScreenTitle'), animation: 'fade_from_bottom' }}
+          options={{ title: t('dashboard.mapScreenTitle'), animation: 'fade' }}
         />
       </Stack>
     </View>

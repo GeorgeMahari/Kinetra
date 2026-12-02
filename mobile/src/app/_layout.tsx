@@ -1,49 +1,59 @@
 import '@/i18n';
 
 import {
-  Geologica_400Regular,
-  Geologica_500Medium,
-  Geologica_600SemiBold,
-  Geologica_700Bold,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
   useFonts,
-} from '@expo-google-fonts/geologica';
+} from '@expo-google-fonts/plus-jakarta-sans';
+import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from '@expo-google-fonts/manrope';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AuthProvider, useAuth } from '@/auth/AuthProvider';
-import { LogoMark } from '@/components/Logo';
-import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+import { clearPersistedQueries, persistQueryCache, restoreQueryCache } from '@/api/queryPersistence';
+import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { LogoMark } from '@/components/brand/Logo';
+import { ThemeProvider, useTheme } from '@/design-system/ThemeProvider';
+
+/** Same mark, size and place as the native splash (app.json: imageWidth 160), so the hand-over is invisible. */
+const SPLASH_MARK = 160;
 
 function Splash() {
   const { colors, spacing } = useTheme();
   return (
-    <View
-      testID="splash"
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl, backgroundColor: colors.background }}
-    >
-      <LogoMark size={72} />
-      <ActivityIndicator color={colors.textMuted} />
+    <View testID="splash" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
+      <LogoMark size={SPLASH_MARK} />
+      <ActivityIndicator
+        color={colors.textMuted}
+        style={{ position: 'absolute', top: '50%', marginTop: SPLASH_MARK / 2 + spacing.xl }}
+      />
     </View>
   );
 }
 
-function RootNavigator() {
+function RootNavigator({ cacheRestored }: { cacheRestored: boolean }) {
   const { colors, scheme } = useTheme();
   const { status, user } = useAuth();
   // The brand face; if it fails to load the app still runs on the system font.
   const [fontsLoaded, fontError] = useFonts({
-    Geologica_400Regular,
-    Geologica_500Medium,
-    Geologica_600SemiBold,
-    Geologica_700Bold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    // Russian (Cyrillic) text uses Manrope.
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
   });
 
-  if (status === 'loading' || (!fontsLoaded && !fontError)) return <Splash />;
+  if (status === 'loading' || !cacheRestored || (!fontsLoaded && !fontError)) return <Splash />;
 
   const signedIn = status === 'signedIn';
   // Ages 14-15 before a parent agrees: only the waiting screen exists (the API refuses the rest too).
@@ -79,13 +89,29 @@ export default function RootLayout() {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }),
   );
+  // The last server data, restored before the first screen so Today opens on it at once.
+  const [cacheRestored, setCacheRestored] = useState(false);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let alive = true;
+    void restoreQueryCache(queryClient).finally(() => {
+      if (!alive) return;
+      stop = persistQueryCache(queryClient);
+      setCacheRestored(true);
+    });
+    return () => {
+      alive = false;
+      stop?.();
+    };
+  }, [queryClient]);
+  const forgetData = useCallback(() => void clearPersistedQueries(queryClient), [queryClient]);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
-            <AuthProvider>
-              <RootNavigator />
+            <AuthProvider onSessionCleared={forgetData}>
+              <RootNavigator cacheRestored={cacheRestored} />
             </AuthProvider>
           </ThemeProvider>
         </QueryClientProvider>
