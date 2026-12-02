@@ -2,8 +2,8 @@
 const assessRo = {
   tab: 'Evaluare',
   title: 'Evaluări',
-  intro: 'Fiecare test măsoară o dimensiune. Fă-le în orice zi în care te simți bine; nu trebuie să le faci pe toate odată.',
-  ceilingNone: 'Completează verificarea de siguranță din configurarea profilului pentru a debloca testele de efort. Până atunci sunt oferite doar măsurători fără efort.',
+  intro: 'Fiecare test măsoară o dimensiune. Fă-le în orice zi în care te simți bine.',
+  ceilingNone: 'Completează verificarea de siguranță ca să deblochezi testele cu efort.',
   ceilingInfo: 'Testele oferite țin cont de verificarea de siguranță: {{level}}.',
   locked_intensity_ceiling: 'Nu este sugerat după verificarea de siguranță',
   locked_screening_needed: 'Necesită întâi verificarea de siguranță',
@@ -37,14 +37,14 @@ const assessRo = {
   viewTest: 'Înapoi la test',
   incomplete: 'Incomplet (oprit mai devreme)',
   referenceTitle: 'Comparație',
-  noComparison: 'Afișat ca rezultat brut. Nu există o referință validată pentru acest test sau pentru profilul tău.',
+  noComparison: 'Rezultatul tău brut: nu există o referință validată pentru acest test sau profilul tău.',
   sourceLink: 'Deschide sursa',
   provenance: {
     measured: 'Măsurat',
     calculated: 'Calculat',
     estimated: 'Estimat',
   },
-  provenanceHelp: 'Măsurat: ce ai introdus. Calculat: aritmetică exactă pe valori măsurate. Estimat: predicția unui model, cu eroare.',
+  provenanceHelp: 'Măsurat: ce ai introdus. Calculat: din măsurătorile tale. Estimat: predicția unui model.',
   equipment: {
     wall: 'Un perete cu spațiu liber în jur',
     chalk_or_tape: 'Cretă sau bucăți mici de bandă adezivă',
@@ -275,7 +275,7 @@ const assessRo = {
         'Odihnește-te și sari a doua oară. Introdu ambele sărituri: contează cea mai bună.',
       ],
       safety: 'Sari doar pe o suprafață uscată, care nu alunecă, și aterizează moale, cu genunchii îndoiți. Renunță dacă ai acum o problemă la genunchi, gleznă sau spate.',
-      limitations: 'Primele sesiuni cresc și prin exercițiu (cam 12 cm între primele două sesiuni, într-un studiu pe adulți), așa că primul rezultat e un punct de pornire. Nu există norme validate pentru adulți, așa că Kinetra arată distanța și evoluția ei, fără calificativ.',
+      limitations: 'Primele sesiuni se îmbunătățesc parțial prin exercițiu, așa că ia primul rezultat ca punct de plecare. Nu există norme validate pentru adulți.',
     },
     vertical_jump: {
       name: 'Săritura verticală (cu atingere la perete)',
@@ -287,7 +287,7 @@ const assessRo = {
         'Fă trei sărituri cu pauze scurte. Măsoară de la podea marcajul din stand și cea mai înaltă atingere.',
       ],
       safety: 'Folosește un perete cu spațiu liber în jur și o podea care nu alunecă. Aterizează moale pe ambele picioare. Renunță dacă ai acum o problemă la picioare sau la spate.',
-      limitations: 'Înălțimile măsurate la perete diferă de cele măsurate cu aplicații sau covorașe, așa că folosește mereu aceeași metodă. Există norme pentru adulți la acest tip de test, dar nu au putut fi verificate, așa că Kinetra arată înălțimea și evoluția ei, fără calificativ.',
+      limitations: 'Înălțimile măsurate la perete diferă de cele din aplicații sau covorașe, așa că folosește mereu aceeași metodă. Kinetra arată înălțimea și evoluția ei.',
     },
     agility_505: {
       name: 'Testul 505 (schimbare de direcție)',
@@ -300,7 +300,7 @@ const assessRo = {
         'Nu lua în calcul alergările în care aluneci sau te întorci înainte de linie.',
       ],
       safety: 'Încălzește-te bine și folosește o suprafață care nu alunecă, cu loc de frânare. E un sprint maximal cu întoarcere bruscă: renunță dacă ai acum o problemă la gleznă, genunchi sau la mușchii din spatele coapsei.',
-      limitations: 'Timpii se îmbunătățesc prin exercițiu, așa că păstrează același start și aceeași metodă de cronometrare. Timpii luați cu cronometrul sunt marcați ca mai puțin preciși. Nu există norme validate pentru adulți: Kinetra arată timpii, diferența dintre picioarele de întoarcere și evoluția lor.',
+      limitations: 'Timpii se îmbunătățesc cu exercițiul, așa că păstrează același start și același mod de cronometrare. Nu există norme validate pentru adulți.',
     },
     sprint_20m: {
       name: 'Sprint 20 m',
@@ -313,7 +313,7 @@ const assessRo = {
         'Fă două-trei alergări cu pauză completă și introdu cel mai bun timp.',
       ],
       safety: 'Sprintul maximal solicită mușchii din spatele coapsei: încălzește-te temeinic și renunță dacă ai acum o accidentare musculară.',
-      limitations: 'Cronometrarea de mână greșește cu circa 0,15 s pe sprinturi scurte, așa că se acceptă doar timpi video sau din porți. Nu există norme validate pentru adulți: Kinetra arată timpul și evoluția lui.',
+      limitations: 'Cronometrul de mână e prea imprecis pe sprinturi scurte, așa că se acceptă doar timpi din video sau cu porți. Nu există norme validate pentru adulți.',
     },
     ruler_drop: {
       name: 'Timp de reacție (prinderea riglei)',
@@ -325,7 +325,7 @@ const assessRo = {
         'Fă 3 prinderi de probă, apoi 5 înregistrate. Introdu fiecare distanță în cm, sau 61 dacă ai ratat.',
       ],
       safety: 'Nu presupune efort.',
-      limitations: 'Kinetra transformă distanța medie în timp, cu fizica căderii libere. Rezultatele repetate variază moderat, mai ales cu o riglă obișnuită, așa că urmărește evoluția pe mai multe sesiuni. Nu există norme validate pentru adulți.',
+      limitations: 'Distanța e transformată în timp după fizica căderii libere. Rezultatele variază, așa că urmărește tendința pe mai multe sesiuni. Nu există norme validate pentru adulți.',
     },
     back_scratch: {
       name: 'Mobilitatea umerilor (mâinile la spate)',
@@ -337,7 +337,7 @@ const assessRo = {
         'Fă-o cu mâna dreaptă sus, apoi cu mâna stângă sus. Introdu ambele valori.',
       ],
       safety: 'Mișcă-te încet și oprește-te la senzația de întindere, niciodată la durere. Renunță dacă ai acum o problemă la umăr.',
-      limitations: 'Normele publicate acoperă doar persoane de 60 de ani și peste, așa că Kinetra arată distanțele, diferența dintre părți și evoluția lor, fără calificativ.',
+      limitations: 'Normele publicate acoperă doar vârstele de 60 de ani și peste, așa că Kinetra arată distanțele și evoluția lor.',
     },
     anterior_reach: {
       name: 'Întinderea înainte pe un picior',
@@ -350,7 +350,7 @@ const assessRo = {
         'Opțional: măsoară lungimea piciorului, de la proeminența osoasă din fața șoldului până la gleznă, pe interior.',
       ],
       safety: 'Fă testul lângă un perete sau un scaun, în caz că îți pierzi echilibrul. Renunță dacă ai acum o problemă la gleznă, genunchi sau șold.',
-      limitations: 'Un studiu a legat o diferență de peste 4 cm între picioare de mai multe accidentări la sportivi tineri, dar majoritatea studiilor ulterioare nu au confirmat-o. Kinetra arată diferența ca ceva de urmărit, niciodată ca risc sau diagnostic. Versiunea de acasă folosește o linie de bandă, nu trusa din studii.',
+      limitations: 'O diferență de peste 4 cm între picioare e arătată ca ceva de urmărit, nu ca risc sau diagnostic; studiile ulterioare nu o confirmă.',
     },
     single_leg_hop: {
       name: 'Săritura pe un picior în lungime',
@@ -362,7 +362,7 @@ const assessRo = {
         'Exersează, apoi fă 3 sărituri pe fiecare picior. Introdu cea mai bună pentru fiecare.',
       ],
       safety: 'Aterizează moale, cu genunchiul îndoit, pe o suprafață care nu alunecă. Nu face testul dacă ai acum o problemă la genunchi sau gleznă, ori după o leziune de ligament la genunchi, fără acordul unui specialist.',
-      limitations: 'Kinetra arată simetria dintre picioare: săritura mai scurtă ca procent din cea mai lungă. Adulții sănătoși ajung de obicei la 90% sau mai mult, o valoare din studii mici și clinice, așa că o valoare mai mică e ceva de urmărit, nu un diagnostic. Nu există norme pentru adulți pentru distanțe.',
+      limitations: 'Kinetra arată săritura mai scurtă ca procent din cea mai lungă. Adulții sănătoși ajung de obicei la 90% sau mai mult; o valoare mai mică e ceva de urmărit, nu un diagnostic.',
     },
     circumferences: {
       name: 'Circumferințe musculare',
@@ -375,7 +375,7 @@ const assessRo = {
         'Brațele sunt obligatorii; celelalte locuri sunt opționale.',
       ],
       safety: 'Nu presupune efort.',
-      limitations: 'O circumferință include și grăsime, nu doar mușchi, așa că crește cu oricare dintre ele. E utilă pentru a-ți urmări propriile schimbări, măsurate la fel de fiecare dată. Tabelele pe populație descriu grăsime plus mușchi, nu mărimea mușchilor, așa că nu se dă un calificativ.',
+      limitations: 'O circumferință crește și cu grăsimea, nu doar cu mușchiul. Măsoară la fel de fiecare dată și urmărește-ți propriile schimbări.',
     },
     swim_12min: {
       name: 'Înot 12 minute',
@@ -387,11 +387,11 @@ const assessRo = {
         'Numără lungimile și introdu distanța totală în metri.',
       ],
       safety: 'Nu face niciodată testul singur. Oprește-te imediat dacă simți durere în piept, amețeală sau o lipsă de aer care nu trece.',
-      limitations: 'Distanța înotată e legată doar slab de capacitatea aerobă, așa că nu e folosită pentru a estima VO₂max. E un mod bun de a-ți urmări progresul la înot. Nu există norme validate pentru adulți.',
+      limitations: 'Distanța înotată spune puțin despre capacitatea aerobă, așa că nu e folosită pentru a estima VO₂max. Îți urmărește progresul la înot.',
     },
     resting_hr: {
       name: 'Puls în repaus',
-      purpose: 'Frecvența cardiacă în repaus. În timp, o valoare mai mică sau stabilă însoțește adesea o condiție aerobă mai bună, dar se schimbă și cu somnul, stresul, cafeina și boala.',
+      purpose: 'Pulsul tău în repaus. Se schimbă și cu somnul, stresul, cafeina și boala.',
       steps: [
         'Măsoară dimineața, după trezire, înainte de cafea, după 5 minute de stat liniștit așezat(ă) sau întins(ă).',
         'Găsește pulsul pe partea degetului mare a încheieturii sau folosește un dispozitiv.',
@@ -399,7 +399,7 @@ const assessRo = {
         'Introdu valoarea. Măsoară de fiecare dată în același mod.',
       ],
       safety: 'Dacă pulsul în repaus este foarte rapid, foarte lent sau neregulat ori este însoțit de amețeală sau disconfort în piept, contactează un profesionist din domeniul sănătății.',
-      limitations: 'O singură măsurătoare variază mult; mai multe dimineți spun mai mult. Kinetra afișează valoarea și evoluția ei fără să o clasifice.',
+      limitations: 'O singură măsurare variază mult; mai multe dimineți spun mai mult.',
     },
     hrr_step: {
       name: 'Recuperarea pulsului (test pe treaptă)',
@@ -424,7 +424,7 @@ const assessRo = {
         'Notează distanța totală în metri, apoi relaxează-te mergând câteva minute.',
       ],
       safety: 'Este un test de efort maxim. Oprește-te imediat dacă simți durere în piept, senzație de leșin, lipsă severă de aer sau amețeală. Nu face testul când nu te simți bine, pe căldură mare sau imediat după o masă copioasă.',
-      limitations: 'VO₂max este estimat, nu măsurat. Precizia depinde de ritm, motivație și teren, iar ecuația a fost dezvoltată pe bărbați tineri. Comparația folosește valori de referință măsurate în laborator (FRIEND, 2015), deci este aproximativă.',
+      limitations: 'VO₂max e estimat, nu măsurat: depinde de ritm și teren, iar comparația cu valorile de laborator e aproximativă.',
     },
     pushups: {
       name: 'Flotări',
@@ -436,7 +436,7 @@ const assessRo = {
         'Numără doar repetările corecte, fără pauză. Oprește-te când nu mai poți păstra forma corectă.',
       ],
       safety: 'Respiră constant și nu îți ține respirația. Oprește-te dacă simți durere articulară, durere în piept sau amețeală.',
-      limitations: 'Kinetra afișează numărul și evoluția lui. Există tabele de norme publicate, dar nu au putut fi verificate în sursele originale, așa că nu se dă o evaluare.',
+      limitations: 'Evaluat cu normele CSEP doar în varianta lor: bărbații pe vârfuri, femeile pe genunchi. Celelalte variante arată numărul și evoluția lui.',
     },
     pulls: {
       name: 'Forța de tracțiune (tracțiuni sau ramat inversat)',
@@ -448,7 +448,7 @@ const assessRo = {
         'Numără doar repetările complete și controlate, fără balans sau impuls din picioare. Oprește-te când nu mai poți păstra forma corectă.',
       ],
       safety: 'Folosește doar o bară fixată ferm, care îți poate susține greutatea, niciodată marginea unei mese sau o bară de ușă neverificată. Coboară controlat și oprește-te dacă simți durere în umeri, coate sau piept ori amețeală.',
-      limitations: 'Mulți oameni nu pot face încă nicio tracțiune: 0 este un punct de plecare valid, iar ramatul inversat este varianta mai ușoară. Înălțimea barei schimbă dificultatea ramatului, așa că păstreaz-o aceeași. Nu există norme validate pentru populația generală, așa că Kinetra afișează numărul și evoluția lui, fără evaluare.',
+      limitations: '0 e un început valid, iar tracțiunile inversate sunt varianta mai ușoară. Păstrează aceeași înălțime a barei. Nu există norme validate.',
     },
     chair_stand_30s: {
       name: 'Ridicări de pe scaun în 30 de secunde',
@@ -460,7 +460,7 @@ const assessRo = {
         'Numără ridicările complete. Dacă ești mai mult de jumătate ridicat(ă) la final, numără-o și pe aceea.',
       ],
       safety: 'Asigură-te că scaunul nu poate aluneca. Oprește-te dacă simți durere, amețeală sau îți pierzi echilibrul.',
-      limitations: 'Folosirea brațelor este înregistrată ca abatere de la protocolul standard. Normele publicate acoperă adulții de peste 60 de ani și nu au putut fi verificate în sursa originală, așa că nu se dă o evaluare.',
+      limitations: 'Evaluat cu normele Tveter (18–90 de ani) doar fără ajutorul brațelor; cu brațe vezi numărul și evoluția lui.',
     },
     plank: {
       name: 'Plank',
@@ -472,7 +472,7 @@ const assessRo = {
         'Oprește-te când nu mai poți menține poziția dreaptă și notează secundele.',
       ],
       safety: 'Respiră normal. Oprește-te dacă simți durere de spate, de umăr sau în piept.',
-      limitations: 'Nu există valori de referință validate pentru populația generală. Kinetra îți urmărește propriul progres.',
+      limitations: 'Normele Strand acoperă doar vârstele 17–25; la alte vârste Kinetra arată timpul și evoluția lui.',
     },
     sit_reach: {
       name: 'Flexie din așezat (sit and reach)',
@@ -484,7 +484,7 @@ const assessRo = {
         'Fă două încercări și introdu-o pe cea mai bună: pozitiv dincolo de vârfuri, negativ dacă nu ajungi la ele.',
       ],
       safety: 'Mișcă-te încet și oprește-te la o întindere ușoară, niciodată până la durere.',
-      limitations: 'Rezultatul depinde de lungimea brațelor și picioarelor și de încălzire. Kinetra îți urmărește propriile schimbări și nu dă o evaluare.',
+      limitations: 'Rezultatul depinde de lungimea brațelor și a picioarelor și de încălzire, așa că încălzește-te la fel de fiecare dată.',
     },
     single_leg_stance: {
       name: 'Sprijin pe un picior',
@@ -496,7 +496,7 @@ const assessRo = {
         'Repetă pe celălalt picior.',
       ],
       safety: 'Rămâi aproape de un sprijin ca să te poți prinde. Sari peste acest test dacă ai căzut recent sau te simți nesigur(ă).',
-      limitations: 'Limitat la 60 de secunde pe picior. Kinetra arată ambele părți și diferența, fără evaluare.',
+      limitations: 'Până la 60 s pe picior. Piciorul mai bun e evaluat cu normele Springer, care se opresc la 45 s.',
     },
     body_measurements: {
       name: 'Măsurători corporale',
@@ -508,7 +508,7 @@ const assessRo = {
         'Introdu valorile. Înălțimea se ia din profil.',
       ],
       safety: 'Sunt indicatori de stare de bine, nu un diagnostic. Dacă un rezultat te îngrijorează, discută cu un profesionist din domeniul sănătății.',
-      limitations: 'IMC nu deosebește mușchii de grăsime, nu arată unde este depozitată grăsimea, poate clasifica greșit persoanele foarte musculoase și se potrivește mai puțin unor populații. Kinetra nu estimează procentul de grăsime sau masa musculară.',
+      limitations: 'IMC nu deosebește mușchii de grăsime și nu arată unde e depozitată grăsimea, așa că oamenii foarte musculoși pot fi încadrați greșit.',
     },
   },
 };

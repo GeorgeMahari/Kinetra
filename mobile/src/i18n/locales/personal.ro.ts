@@ -61,7 +61,7 @@ const personalRo = {
       entry: 'Profil sportiv',
       entryCaption: 'Sporturile, obiectivele și ce contează cel mai mult',
       title: 'Profil sportiv',
-      intro: 'Kinetra folosește aceste informații ca să aleagă ce teste îți arată primele și ce recomandări ți se potrivesc. Nimic de aici nu îți schimbă rezultatele sau verificarea de siguranță.',
+      intro: 'Folosit pentru a alege ce teste vezi primele și ce sfaturi ți se potrivesc. Nu îți schimbă niciodată rezultatele.',
       sportsTitle: 'Sporturile pe care le practici',
       sportsHint: 'Atinge un sport ca să-l adaugi, apoi alege cât de des și la ce nivel.',
       perWeek: 'De câte ori pe săptămână',

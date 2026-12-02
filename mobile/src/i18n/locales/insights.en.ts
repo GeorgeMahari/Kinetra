@@ -49,10 +49,10 @@ const insightsEn = {
     add_height: { title: 'Add your height', body: 'Needed to calculate BMI and waist-to-height ratio.' },
     assess: { title: 'Assess: {{dimension}}', body: 'Not assessed yet. A good first test: {{test}}.' },
     retest: { title: 'Time to repeat: {{test}}', body: 'Your last result is more than 8 weeks old. Repeating it shows how you are changing.' },
-    strength_start: { title: 'Add one strength session a week', body: 'WHO recommends muscle-strengthening activities on 2 or more days a week. Start with one session of simple bodyweight exercises (squats, push-ups on knees or toes, rows) and add a second when it feels comfortable.' },
+    strength_start: { title: 'Add one strength session a week', body: 'WHO recommends muscle-strengthening on 2 or more days a week. Start with one session of simple bodyweight exercises and add a second when it feels comfortable.' },
     strength_second: { title: 'Add a second strength session', body: 'You report one session a week. WHO recommends muscle-strengthening activities on 2 or more days a week.' },
     aerobic_150: { title: 'Build towards 150 active minutes a week', body: 'You report about {{current}} minutes a week. A next step: add about {{add}} minutes, for example a brisk walk. WHO recommends 150–300 minutes of moderate activity a week.' },
-    balance_three_days: { title: 'Include balance and strength 3 days a week', body: 'For adults 65 and over, WHO recommends varied activity that emphasises balance and strength on 3 or more days a week, for example dancing, tai chi or single-leg exercises next to support.' },
+    balance_three_days: { title: 'Include balance and strength 3 days a week', body: 'From 65, WHO recommends varied activity focused on balance and strength on 3 or more days a week, such as dancing, tai chi or single-leg exercises next to support.' },
     sleep_seven_hours: { title: 'Aim for 7 or more hours of sleep', body: 'You report about {{current}} hours a night. Sleep experts recommend 7 or more hours for adults; a consistent bedtime helps.' },
     reasons: {
       increase_gradually_after_screening: 'Increase gradually: your safety check suggests moderate effort.',
@@ -61,7 +61,7 @@ const insightsEn = {
   progress: {
     tab: 'Progress',
     title: 'Progress',
-    intro: 'Your results over time, compared only with your own earlier results recorded the same way.',
+    intro: 'Your results over time, compared only with your own earlier results.',
     empty: 'No results yet. Your progress appears here after your first assessment.',
     emptyAction: 'Go to assessments',
     vsPrevious: 'vs previous',
@@ -83,7 +83,7 @@ const insightsEn = {
       activeDays: 'Days with data: {{count}}',
       results: 'results saved: {{count}}',
       noData: 'no data',
-      legend: 'Green: a day on which you saved at least one result. Tap a green day to see what you did.',
+      legend: 'Green: a day with at least one result. Tap it to see what you did.',
     },
   },
 };

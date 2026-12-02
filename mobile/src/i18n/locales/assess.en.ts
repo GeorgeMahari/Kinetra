@@ -2,8 +2,8 @@
 const assessEn = {
   tab: 'Assess',
   title: 'Assessments',
-  intro: 'Each test measures one dimension. Do them on any day you feel well; you don’t need to do them all at once.',
-  ceilingNone: 'Complete the safety check in your profile setup to unlock effort tests. Until then, only measurements without exertion are offered.',
+  intro: 'Each test measures one dimension. Do them on any day you feel well.',
+  ceilingNone: 'Complete the safety check to unlock effort tests.',
   ceilingInfo: 'Offered tests follow your safety check: {{level}}.',
   locked_intensity_ceiling: 'Not suggested after your safety check',
   locked_screening_needed: 'Needs the safety check first',
@@ -37,14 +37,14 @@ const assessEn = {
   viewTest: 'Back to the test',
   incomplete: 'Incomplete (stopped early)',
   referenceTitle: 'Comparison',
-  noComparison: 'Shown as your raw result. There is no validated reference for this test or for your profile.',
+  noComparison: 'Your raw result: no validated reference exists for this test or your profile.',
   sourceLink: 'Open source',
   provenance: {
     measured: 'Measured',
     calculated: 'Calculated',
     estimated: 'Estimated',
   },
-  provenanceHelp: 'Measured: what you entered. Calculated: exact arithmetic on measured values. Estimated: a model’s prediction with error.',
+  provenanceHelp: 'Measured: what you entered. Calculated: from your measurements. Estimated: a model’s prediction.',
   equipment: {
     wall: 'A wall with clear space around it',
     chalk_or_tape: 'Chalk or small pieces of tape',
@@ -275,7 +275,7 @@ const assessEn = {
         'Rest, then jump a second time. Enter both jumps: the better one counts.',
       ],
       safety: 'Jump only on a dry, non-slip surface and land softly with bent knees. Skip it with a current knee, ankle or back injury.',
-      limitations: 'Your first sessions improve partly through practice (about 12 cm between the first two sessions in a study of adults), so treat the first result as a baseline. There are no validated adult norms, so Kinetra shows your distance and its trend without a rating.',
+      limitations: 'Your first sessions improve partly through practice, so treat the first result as a baseline. There are no validated adult norms.',
     },
     vertical_jump: {
       name: 'Vertical jump (jump and reach)',
@@ -287,7 +287,7 @@ const assessEn = {
         'Do three jumps with a short rest. Measure the standing mark and your highest touch from the floor.',
       ],
       safety: 'Use a wall with clear space around it and a non-slip floor. Land softly on both feet. Skip it with a current leg or back injury.',
-      limitations: 'Heights measured at a wall differ from those measured by jump apps or mats, so always use the same method. Adult norms exist for this kind of test but could not be checked, so Kinetra shows your height and its trend without a rating.',
+      limitations: 'Wall heights differ from jump apps or mats, so always use the same method. Kinetra shows your height and its trend.',
     },
     agility_505: {
       name: '505 change of direction',
@@ -300,7 +300,7 @@ const assessEn = {
         'Don’t count runs where you slip or turn before the line.',
       ],
       safety: 'Warm up well and use a non-slip surface with room to slow down. It is a maximal sprint with a sharp turn: skip it with a current ankle, knee or hamstring problem.',
-      limitations: 'Times improve with practice, so keep the same start and timing method. Stopwatch times are marked as less precise. There are no validated adult norms: Kinetra shows your times, the difference between turning feet and their trend.',
+      limitations: 'Times improve with practice, so keep the same start and timing. There are no validated adult norms.',
     },
     sprint_20m: {
       name: '20 m sprint',
@@ -313,7 +313,7 @@ const assessEn = {
         'Do two or three runs with full rest and enter the best time.',
       ],
       safety: 'A full sprint strains the back of the thighs: warm up thoroughly and skip it with a current muscle injury.',
-      limitations: 'Hand timing is off by about 0.15 s over short sprints, so only video or gate times are accepted. There are no validated adult norms: Kinetra shows your time and its trend.',
+      limitations: 'A stopwatch is too imprecise over short sprints, so only video or gate times are accepted. There are no validated adult norms.',
     },
     ruler_drop: {
       name: 'Reaction time (ruler drop)',
@@ -325,7 +325,7 @@ const assessEn = {
         'Do 3 practice catches, then 5 recorded ones. Enter each distance in cm, or 61 if you missed it.',
       ],
       safety: 'No effort involved.',
-      limitations: 'Kinetra turns the average distance into time with the physics of free fall. Repeat results vary moderately, especially with a plain ruler, so follow the trend over several sessions. There are no validated adult norms.',
+      limitations: 'The distance is turned into time with the physics of free fall. Results vary, so follow the trend over several sessions. There are no validated adult norms.',
     },
     back_scratch: {
       name: 'Shoulder mobility (back scratch)',
@@ -337,7 +337,7 @@ const assessEn = {
         'Do it with the right hand on top, then with the left hand on top. Enter both.',
       ],
       safety: 'Move slowly and stop at a stretch, never at pain. Skip it with a current shoulder injury.',
-      limitations: 'Published norms cover only people aged 60 and over, so Kinetra shows your distances, the difference between sides and their trend without a rating.',
+      limitations: 'Published norms cover only ages 60 and over, so Kinetra shows your distances and their trend.',
     },
     anterior_reach: {
       name: 'Single-leg forward reach',
@@ -350,7 +350,7 @@ const assessEn = {
         'Optional: measure your leg length, from the bony point at the front of the hip to the inner ankle bone.',
       ],
       safety: 'Do it near a wall or a chair in case you lose balance. Skip it with a current ankle, knee or hip injury.',
-      limitations: 'One study linked a difference of more than 4 cm between legs with more injuries in young athletes, but most later studies did not confirm it. Kinetra shows the difference as something to look at, never as a risk or a diagnosis. This home version uses a tape line, not the kit used in studies.',
+      limitations: 'A difference over 4 cm between legs is shown as something to look at, not a risk or a diagnosis; later studies disagree on it.',
     },
     single_leg_hop: {
       name: 'Single-leg hop for distance',
@@ -362,7 +362,7 @@ const assessEn = {
         'Practise, then do 3 hops on each leg. Enter the best for each.',
       ],
       safety: 'Land softly with a bent knee on a non-slip surface. Don’t do it with a current knee or ankle injury, or after a knee ligament injury unless a clinician has cleared you.',
-      limitations: 'Kinetra shows the symmetry between legs: the shorter hop as a percentage of the longer. Healthy adults usually reach 90% or more, a value from small and clinical studies, so a lower value is something to look at, not a diagnosis. There are no adult norms for the distances.',
+      limitations: 'Kinetra shows the shorter hop as a percentage of the longer. Healthy adults usually reach 90% or more; a lower value is something to look at, not a diagnosis.',
     },
     circumferences: {
       name: 'Muscle circumferences',
@@ -375,7 +375,7 @@ const assessEn = {
         'Arms are required; the other sites are optional.',
       ],
       safety: 'No effort involved.',
-      limitations: 'A circumference includes fat as well as muscle, so it grows with either. It is useful to follow your own changes, measured the same way each time. Population tables describe fat plus muscle, not muscle size, so no rating is given.',
+      limitations: 'A circumference grows with fat as well as muscle. Measure the same way each time and follow your own changes.',
     },
     swim_12min: {
       name: '12-minute swim',
@@ -387,11 +387,11 @@ const assessEn = {
         'Count the lengths and enter the total distance in metres.',
       ],
       safety: 'Never do this test alone. Stop at once if you feel chest pain, dizziness or breathlessness that doesn’t settle.',
-      limitations: 'Swimming distance relates only loosely to aerobic fitness, so it is not used to estimate VO₂max. It is a good way to follow your swimming progress. There are no validated adult norms.',
+      limitations: 'Swimming distance says little about aerobic fitness, so it is not used to estimate VO₂max. It tracks your swimming progress.',
     },
     resting_hr: {
       name: 'Resting heart rate',
-      purpose: 'Your heart rate at rest. Over weeks, a lower or stable value often accompanies better aerobic fitness, but it also changes with sleep, stress, caffeine and illness.',
+      purpose: 'Your heart rate at rest. It also changes with sleep, stress, caffeine and illness.',
       steps: [
         'Measure in the morning after waking, before caffeine, after sitting or lying quietly for 5 minutes.',
         'Find your pulse on the thumb side of the wrist, or use a heart-rate device.',
@@ -399,7 +399,7 @@ const assessEn = {
         'Enter the value. Measure the same way each time.',
       ],
       safety: 'If your resting pulse is very fast, very slow or irregular, or comes with dizziness or chest discomfort, contact a healthcare professional.',
-      limitations: 'A single reading varies a lot; several mornings tell more. Kinetra shows the value and its trend without classifying it.',
+      limitations: 'A single reading varies a lot; several mornings tell more.',
     },
     hrr_step: {
       name: 'Heart rate recovery (step test)',
@@ -424,7 +424,7 @@ const assessEn = {
         'Note the total distance in metres, then cool down by walking for a few minutes.',
       ],
       safety: 'This is a maximal-effort test. Stop at once if you feel chest pain, faintness, severe breathlessness or dizziness. Don’t test when unwell, in strong heat, or soon after a large meal.',
-      limitations: 'VO₂max is estimated, not measured. Accuracy depends on pacing, motivation and terrain, and the equation was developed in young men. The comparison uses laboratory-measured reference values (FRIEND, 2015), so it is approximate.',
+      limitations: 'VO₂max is estimated, not measured: it depends on pacing and terrain, and the comparison with laboratory values is approximate.',
     },
     pushups: {
       name: 'Push-ups',
@@ -436,7 +436,7 @@ const assessEn = {
         'Count only correct repetitions, without resting. Stop when you can’t keep good form.',
       ],
       safety: 'Breathe steadily and don’t hold your breath. Stop if you feel joint pain, chest pain or dizziness.',
-      limitations: 'Kinetra shows your count and its trend. Published norm tables exist, but they could not be checked against their original sources, so no rating is given.',
+      limitations: 'Rated with the CSEP norms only in their own version: men on toes, women on knees. Other versions show your count and its trend.',
     },
     pulls: {
       name: 'Pulling strength (pull-ups or inverted rows)',
@@ -448,7 +448,7 @@ const assessEn = {
         'Count only full, controlled repetitions, without swinging or kicking. Stop when you can’t keep good form.',
       ],
       safety: 'Use only a firmly fixed bar that can carry your weight, never a table edge or an unchecked doorway bar. Lower yourself under control, and stop if you feel shoulder, elbow or chest pain, or dizziness.',
-      limitations: 'Many people can’t do a pull-up yet: 0 is a valid starting point, and inverted rows are the easier version. Bar height changes how hard rows are, so keep it the same. There are no validated general-population norms, so Kinetra shows your count and its trend without a rating.',
+      limitations: '0 is a valid start, and inverted rows are the easier version. Keep the bar height the same. There are no validated norms.',
     },
     chair_stand_30s: {
       name: '30-second chair stand',
@@ -460,7 +460,7 @@ const assessEn = {
         'Count full stands. If you are more than halfway up when time ends, count that one.',
       ],
       safety: 'Make sure the chair can’t slide. Stop if you feel pain, dizziness or lose your balance.',
-      limitations: 'Using your arms is recorded as a deviation from the standard protocol. Published norms cover adults aged 60+ and could not be checked against the original source, so no rating is given.',
+      limitations: 'Rated with the Tveter norms (ages 18–90) only without using your arms; with arms you see the count and its trend.',
     },
     plank: {
       name: 'Plank hold',
@@ -472,7 +472,7 @@ const assessEn = {
         'Stop when you can no longer hold the straight position and note the seconds.',
       ],
       safety: 'Breathe normally. Stop if you feel back, shoulder or chest pain.',
-      limitations: 'There are no validated reference values for the general population. Kinetra tracks your own progress.',
+      limitations: 'The Strand norms cover ages 17–25 only; at other ages Kinetra shows your time and its trend.',
     },
     sit_reach: {
       name: 'Sit and reach',
@@ -484,7 +484,7 @@ const assessEn = {
         'Make two attempts and enter the better one: positive beyond your toes, negative if short of them.',
       ],
       safety: 'Move slowly and stop at a mild stretch, never into pain.',
-      limitations: 'The result depends on arm and leg length and on warming up. Kinetra tracks your own changes and gives no rating.',
+      limitations: 'The result depends on arm and leg length and on warming up, so warm up the same way each time.',
     },
     single_leg_stance: {
       name: 'Single-leg stance',
@@ -496,7 +496,7 @@ const assessEn = {
         'Repeat on the other leg.',
       ],
       safety: 'Stay close to support so you can catch yourself. Skip this test if you have fallen recently or feel unsteady.',
-      limitations: 'Limited to 60 seconds per leg. Kinetra shows both sides and the difference, without a rating.',
+      limitations: 'Up to 60 s per leg. The better leg is rated with Springer’s norms, which stop at 45 s.',
     },
     body_measurements: {
       name: 'Body measurements',
@@ -508,7 +508,7 @@ const assessEn = {
         'Enter the values. Your height comes from your profile.',
       ],
       safety: 'These are wellness indicators, not a diagnosis. If a result worries you, talk to a healthcare professional.',
-      limitations: 'BMI doesn’t distinguish muscle from fat or show where fat is stored, can misclassify very muscular people, and fits some populations less well. Kinetra does not estimate body-fat percentage or muscle mass.',
+      limitations: 'BMI doesn’t tell muscle from fat or show where fat is stored, so very muscular people can be misclassified.',
     },
   },
 };

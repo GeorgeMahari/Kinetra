@@ -72,7 +72,7 @@ const planEn = {
     startTitle: 'A {{weeks}}-week trail, step by step',
     suggestedFocus: 'We suggest starting with',
     chosenFocus: 'You chose',
-    reasonAttention: 'This is where you have the most to gain for your health: it is in the "Attention" zone for your age and sex.',
+    reasonAttention: 'This is where you have the most to gain: it is in the “Attention” zone for your age and sex.',
     reasonLowest: 'It is the dimension with the most room to grow in your profile.',
     reasonUnknown: "We don't know where you stand yet, so we start with what matters most for health.",
     reasonChosen: 'The plan is built around your choice, with a second dimension for balance.',

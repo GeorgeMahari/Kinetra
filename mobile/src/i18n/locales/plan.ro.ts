@@ -72,7 +72,7 @@ const planRo = {
     startTitle: 'Un traseu de {{weeks}} săptămâni, pas cu pas',
     suggestedFocus: 'Îți propunem să începi cu',
     chosenFocus: 'Ai ales',
-    reasonAttention: 'Aici ai cel mai mult de câștigat pentru sănătate: e în zona „Atenție” pentru vârsta și sexul tău.',
+    reasonAttention: 'Aici ai cel mai mult de câștigat: e în zona „Atenție” pentru vârsta și sexul tău.',
     reasonLowest: 'E dimensiunea cu cel mai mult loc de creștere din profilul tău.',
     reasonUnknown: 'Încă nu știm unde te afli, așa că începem cu ce contează cel mai mult pentru sănătate.',
     reasonChosen: 'Planul se construiește în jurul alegerii tale, cu o a doua dimensiune ca echilibru.',

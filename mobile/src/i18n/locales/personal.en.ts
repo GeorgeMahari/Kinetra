@@ -61,7 +61,7 @@ const personalEn = {
       entry: 'Sport profile',
       entryCaption: 'Your sports, goals and what matters most',
       title: 'Sport profile',
-      intro: 'Kinetra uses this to choose which tests to show first and which recommendations fit you. Nothing here changes your results or your safety check.',
+      intro: 'Used to choose which tests to show first and which advice fits you. It never changes your results.',
       sportsTitle: 'Sports you practise',
       sportsHint: 'Tap a sport to add it, then set how often and at what level.',
       perWeek: 'Times a week',
