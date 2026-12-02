@@ -50,7 +50,7 @@ const en = {
     signInTitle: 'Welcome back',
     signInSubtitle: 'Sign in to continue building your profile.',
     signUpTitle: 'Create your account',
-    signUpSubtitle: 'It takes a minute. You can complete your profile later.',
+    signUpSubtitle: 'It takes a minute. Then you complete your profile and do the tests.',
     email: 'Email',
     password: 'Password',
     passwordHint: 'At least 10 characters. A short phrase is easier to remember than a complex word.',

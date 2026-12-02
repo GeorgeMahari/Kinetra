@@ -51,7 +51,7 @@ const ro: TranslationResources = {
     signInTitle: 'Bine ai revenit',
     signInSubtitle: 'Autentifică-te pentru a-ți continua profilul.',
     signUpTitle: 'Creează-ți contul',
-    signUpSubtitle: 'Durează un minut. Profilul îl poți completa mai târziu.',
+    signUpSubtitle: 'Durează un minut. Apoi îți completezi profilul și faci testele.',
     email: 'Email',
     password: 'Parolă',
     passwordHint: 'Cel puțin 10 caractere. O frază scurtă se reține mai ușor decât un cuvânt complicat.',
