@@ -104,6 +104,7 @@ export default function RecordResult() {
               mode={spec.timer.mode}
               seconds={spec.timer.mode === 'countdown' ? spec.timer.seconds : 0}
               capSeconds={spec.timer.mode === 'stopwatch' ? spec.timer.capSeconds : undefined}
+              bpm={spec.timer.mode === 'countdown' ? spec.timer.bpm : undefined}
               onStop={onTimerStop}
             />
           ) : null}

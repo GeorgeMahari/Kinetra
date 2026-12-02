@@ -12,7 +12,8 @@ export type FieldSpec =
 
 export interface FormSpec {
   fields: FieldSpec[];
-  timer?: { mode: 'countdown'; seconds: number } | { mode: 'stopwatch'; capSeconds?: number };
+  /** `bpm`: the timer also beats as a metronome (stepping tests). */
+  timer?: { mode: 'countdown'; seconds: number; bpm?: number } | { mode: 'stopwatch'; capSeconds?: number };
   /** Reshapes valid inputs for the API (e.g. five catches into one list). */
   toApi?: (inputs: Record<string, unknown>) => Record<string, unknown>;
 }
@@ -35,7 +36,7 @@ export const FORMS: Record<TestCode, FormSpec> = {
       { name: 'hr_120', kind: 'int', min: 35, max: 230, optional: true },
       { name: 'beats_first_minute', kind: 'int', min: 35, max: 230, optional: true },
     ],
-    timer: { mode: 'countdown', seconds: 180 },
+    timer: { mode: 'countdown', seconds: 180, bpm: 96 },
   },
   cooper_12min: {
     fields: [

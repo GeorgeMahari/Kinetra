@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -78,8 +78,17 @@ export default function Onboarding() {
   }
 
   const name = stepName(step);
-  // Back goes to the previous question, not out of the questionnaire (the summary closes it).
-  const { leave } = useStepBack(step > 0 && name !== 'summary', () => setStep((s) => Math.max(0, s - 1)));
+  // Back goes to the previous question, not out of the questionnaire (the summary closes it). On the
+  // first run, Back from the first question returns to the start's About step, with its answers.
+  const leaveRef = useRef<(fn: () => void) => void>((fn) => fn());
+  const back = () => {
+    if (firstRun && step <= 1) leaveRef.current(() => router.replace({ pathname: '/start', params: { step: 'about' } }));
+    else setStep((s) => Math.max(0, s - 1));
+  };
+  const { leave } = useStepBack(step > 0 && name !== 'summary', back);
+  useEffect(() => {
+    leaveRef.current = leave;
+  }, [leave]);
 
   // Entering the follow-ups step drops questions fetched for earlier answers.
   const [prevName, setPrevName] = useState(name);
@@ -205,7 +214,7 @@ export default function Onboarding() {
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           {step > 0 ? (
             <View style={{ flex: 1 }}>
-              <Button variant="ghost" label={t('onboarding.back')} onPress={() => setStep(step - 1)} disabled={busy} />
+              <Button variant="ghost" label={t('onboarding.back')} onPress={back} disabled={busy} />
             </View>
           ) : null}
           {step > 0 ? (

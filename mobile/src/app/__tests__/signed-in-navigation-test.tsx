@@ -76,7 +76,7 @@ describe('signed-in navigation', () => {
     await waitFor(() => expect(screen).toHavePathname('/start'));
     // Back on Today (the start opens once per session): the checklist, no score.
     await renderRouter(routes, { initialUrl: '/today', wrapper: providers(backend.request, TEST_USER) });
-    expect(await screen.findByTestId('first-run')).toHaveTextContent(/Your first tests/);
+    expect(await screen.findByTestId('first-run')).toHaveTextContent(/Your physical profile/);
     expect(screen.queryByTestId('score-hero')).toBeNull();
   });
 

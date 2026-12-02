@@ -1,10 +1,5 @@
 const hybridRu = {
   viz: {
-    percentile: '{{p}}-й процентиль',
-    rulerA11y: '{{p}}-й процентиль из 100. {{caption}}',
-    low: 'ниже',
-    median: 'медиана',
-    high: 'выше',
     bandA11y: '{{band}}: ступень {{n}} из {{total}}. {{caption}}',
     groupMale: 'мужчины {{age}}',
     groupFemale: 'женщины {{age}}',
@@ -22,6 +17,11 @@ const hybridRu = {
       ymca_3min_step: 'YMCA',
     },
     band: {
+      plain_1: 'Намного ниже среднего',
+      plain_2: 'Ниже среднего',
+      plain_3: 'Средний уровень',
+      plain_4: 'Выше среднего',
+      plain_5: 'Намного выше среднего',
       below_p5: '< p5',
       p5_10: 'p5–10',
       p10_25: 'p10–25',

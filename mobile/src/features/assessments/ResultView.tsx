@@ -14,12 +14,11 @@ import type { Indicator, Provenance, TestResult } from '@/api/assessments';
 import { AppText } from '@/design-system/AppText';
 import { AnimatedNumber } from '@/components/data/AnimatedNumber';
 import { BandBar } from '@/components/data/BandBar';
-import { PercentileRuler } from '@/components/data/PercentileRuler';
 import { Icon } from '@/design-system/Icon';
 import i18n from '@/i18n';
 import { useTheme } from '@/design-system/ThemeProvider';
 
-import { interpretationVisual } from './interpretationVisual';
+import { interpretationVisual, PLAIN_LEVELS, plainStep } from './interpretationVisual';
 
 export function formatNumber(value: number, locale: string | undefined, unit: string): string {
   const digits = unit === 'ratio' ? 2 : Number.isInteger(value) ? 0 : 1;
@@ -68,22 +67,19 @@ export function interpretationText(t: ReturnType<typeof useTranslation>['t'], i:
   if (!it) return null;
   // Keys built at runtime: typing them against the full resource tree is too deep for the i18next types.
   const tr = t as unknown as (key: string, options?: Record<string, unknown>) => string;
-  const group = (age: unknown, sex: unknown) =>
-    age && sex
-      ? tr(sex === 'female' ? 'assess.interpretations.groupFemale' : 'assess.interpretations.groupMale', { age })
-      : age
-        ? tr('assess.interpretations.groupAge', { age })
-        : tr('assess.interpretations.groupProfile');
-  if (it.scheme === 'percentile_band') {
-    return tr('assess.interpretations.friendSentence', {
-      group: group(it.detail.age_group ?? '', it.detail.sex ?? 'male'),
-      band: tr(`assess.interpretations.${it.label}`),
-    });
-  }
-  if (it.scheme === 'percentile') {
-    if (it.detail.capped === true) return tr('assess.interpretations.stanceCap');
-    const p = Math.round(Number(it.detail.percentile));
-    return tr('assess.interpretations.percentileSentence', { p, group: group(it.detail.age_group, it.detail.sex) });
+  // Percentile norms in plain words: "Compared with men aged 20-39: above average."
+  const plain = plainStep(it);
+  if (plain !== null) {
+    if (it.scheme === 'percentile' && it.detail.capped === true) return tr('assess.interpretations.stanceCap');
+    const age = it.detail.age_group;
+    const sex = it.detail.sex;
+    const who =
+      age && sex
+        ? tr(sex === 'female' ? 'assess.interpretations.groupFemale' : 'assess.interpretations.groupMale', { age })
+        : age
+          ? tr('assess.interpretations.groupAgeWith', { age })
+          : tr('assess.interpretations.groupProfileWith');
+    return tr('assess.interpretations.plainSentence', { group: who, level: tr(`assess.interpretations.${PLAIN_LEVELS[plain]}`) });
   }
   return tr(`assess.interpretations.${it.label}`);
 }
@@ -120,7 +116,8 @@ function InterpretedIndicator({ indicator, inHero = false }: { indicator: Indica
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: spacing.md }}>
         <View style={{ flex: 1, gap: 4 }}>
           <AppText variant="label">{t(`assess.indicators.${indicator.code}` as 'assess.indicators.bmi')}</AppText>
-          <ProvenanceBadge provenance={indicator.provenance} />
+          {/* Only an estimate is flagged: measured and calculated values need no warning. */}
+          {indicator.provenance === 'estimated' ? <ProvenanceBadge provenance="estimated" /> : null}
         </View>
         {/* A missing value is shown as unknown, never as zero. The headline's number is in the hero. */}
         <AppText
@@ -131,9 +128,7 @@ function InterpretedIndicator({ indicator, inHero = false }: { indicator: Indica
           {value ?? '—'}
         </AppText>
       </View>
-      {visual?.kind === 'percentile' ? (
-        <PercentileRuler percentile={visual.percentile} caption={visual.caption} testID={`ruler-${indicator.code}`} />
-      ) : visual?.kind === 'band' ? (
+      {visual ? (
         <BandBar bands={visual.bands} active={visual.active} caption={visual.caption} testID={`bands-${indicator.code}`} />
       ) : null}
       {interp ? (
@@ -167,7 +162,7 @@ function PlainIndicator({ indicator }: { indicator: Indicator }) {
       <AppText variant="metricSm" color={value ? 'text' : 'unknown'} testID={`value-${indicator.code}`}>
         {value ?? '—'}
       </AppText>
-      <ProvenanceBadge provenance={indicator.provenance} />
+      {indicator.provenance === 'estimated' ? <ProvenanceBadge provenance="estimated" /> : null}
       <Notes indicator={indicator} />
     </View>
   );
@@ -241,6 +236,7 @@ export function ResultView({ result }: { result: TestResult }) {
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const interpreted = result.indicators.filter((i) => i.interpretation);
   const plain = result.indicators.filter((i) => !i.interpretation);
+  const estimated = result.indicators.some((i) => i.provenance === 'estimated');
   return (
     <View style={{ gap: spacing.lg }}>
       <ResultHero result={result} />
@@ -268,9 +264,11 @@ export function ResultView({ result }: { result: TestResult }) {
           </View>
         </View>
       ) : null}
-      <AppText variant="caption" color="textMuted">
-        {t('assess.provenanceHelp')}
-      </AppText>
+      {estimated ? (
+        <AppText variant="caption" color="textMuted">
+          {t('assess.estimatedHelp')}
+        </AppText>
+      ) : null}
       {result.references.length ? (
         <View style={{ gap: spacing.sm }}>
           <Pressable

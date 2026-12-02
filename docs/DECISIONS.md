@@ -540,3 +540,26 @@ read the rating of the newest result only. Now, per test, the newest result a no
 profile levels (plan zones, recommendations) and for the Physical Score; "last done" and "due" still come
 from the newest result. A dimension with results that no norm covers is shown in the plan as "Measured, no
 norm": the API keeps the zone `unknown` and adds `measured: true`, so apps that predate it still work.
+
+### D56 — Tester feedback: plain ratings, a built-in metronome, the keyboard and the bottom edge (2026-12-03)
+
+From a tester's walkthrough of the first run:
+- **Keyboard.** Android draws edge to edge, so the window no longer shrinks for the keyboard and a field
+  near the bottom was covered. `Screen` now pads for the keyboard on both platforms (offset by the header).
+- **Bottom edge.** Without a footer, a screen's last content now clears the system navigation bar.
+- **Activity questions.** "How active are you" and "workouts per week" asked the same thing. The level now
+  asks how much someone moves on a normal day outside workouts, with step-count ranges (about 5,000 /
+  7,500 / 10,000 / 12,500 steps, after Tudor-Locke); workouts per week stays the planned-exercise count.
+  The server reads the same five levels, so nothing changes there.
+- **Back keeps answers.** The start's About step keeps what was typed when going back to the intro, and
+  Back from the questionnaire's first question returns to About instead of the questionnaire's intro.
+- **Names.** The test checklist is "Your physical profile"; "Waist" is "Waist circumference".
+- **Ratings in plain words.** Percentiles are for experts: percentile norms (resting pulse, chair stands,
+  plank, sit and reach) and FRIEND's percentile bands are shown on one five-step scale: well below average
+  (under the 10th percentile), below average (10-25), average (25-75), above average (75-90), well above
+  average (90+). The engine still stores the percentile; only the display changed.
+- **Less on a result.** Only an estimate carries a provenance badge and an explanation; measured and
+  calculated values need no label.
+- **Metronome.** The step test's timer beats 96 a minute itself (a vibration and four dots for up, up,
+  down, down), so no separate metronome is needed. A ticking sound needs an audio module in the app
+  binary, so it comes with the next APK.

@@ -1,10 +1,5 @@
 const hybridRo = {
   viz: {
-    percentile: 'Percentila {{p}}',
-    rulerA11y: 'Percentila {{p}} din 100. {{caption}}',
-    low: 'mai slab',
-    median: 'mediana',
-    high: 'mai bun',
     bandA11y: '{{band}}: treapta {{n}} din {{total}}. {{caption}}',
     groupMale: 'bărbați {{age}}',
     groupFemale: 'femei {{age}}',
@@ -22,6 +17,11 @@ const hybridRo = {
       ymca_3min_step: 'YMCA',
     },
     band: {
+      plain_1: 'Mult sub medie',
+      plain_2: 'Sub medie',
+      plain_3: 'În medie',
+      plain_4: 'Peste medie',
+      plain_5: 'Mult peste medie',
       below_p5: '< p5',
       p5_10: 'p5–10',
       p10_25: 'p10–25',

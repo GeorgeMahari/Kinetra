@@ -74,7 +74,7 @@ it('records a result and shows it with provenance and no invented rating', async
 
   await waitFor(() => expect(screen).toHavePathname('/result/r1'));
   expect(await screen.findByTestId('value-pushup_reps')).toHaveTextContent('27 reps');
-  expect(screen.getByTestId('provenance-measured')).toBeTruthy();
+  expect(screen.queryByTestId('provenance-measured')).toBeNull();
   expect(screen.getByTestId('no-comparison')).toBeTruthy();
 
   const post = backend.calls.find((c) => c.method === 'POST' && c.path === '/assessments/results');

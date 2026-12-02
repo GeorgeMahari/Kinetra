@@ -1,10 +1,5 @@
 const hybridEn = {
   viz: {
-    percentile: 'Percentile {{p}}',
-    rulerA11y: 'Percentile {{p}} of 100. {{caption}}',
-    low: 'lower',
-    median: 'median',
-    high: 'higher',
     bandA11y: '{{band}}: step {{n}} of {{total}}. {{caption}}',
     groupMale: 'men {{age}}',
     groupFemale: 'women {{age}}',
@@ -22,6 +17,11 @@ const hybridEn = {
       ymca_3min_step: 'YMCA',
     },
     band: {
+      plain_1: 'Well below average',
+      plain_2: 'Below average',
+      plain_3: 'Average',
+      plain_4: 'Above average',
+      plain_5: 'Well above average',
       below_p5: '< p5',
       p5_10: 'p5–10',
       p10_25: 'p10–25',

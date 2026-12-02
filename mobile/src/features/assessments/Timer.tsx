@@ -1,5 +1,6 @@
+import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -24,17 +25,22 @@ export function formatClock(totalSeconds: number): string {
  * Drawn as a ring: it fills towards the limit (the countdown's length or the stopwatch's cap);
  * an uncapped stopwatch sweeps once a minute. The ring follows the same 200 ms ticks as the
  * digits, so nothing animates while the timer is idle. A success haptic marks the limit.
+ *
+ * `bpm`: a built-in metronome for stepping tests. While the timer runs, every beat vibrates and lights
+ * the next of four dots (one step cycle: up, up, down, down). Beats follow the wall clock too.
  */
 export function Timer({
   mode,
   seconds = 0,
   capSeconds,
   onStop,
+  bpm,
 }: {
   mode: 'countdown' | 'stopwatch';
   seconds?: number;
   capSeconds?: number;
   onStop?: (elapsedSeconds: number) => void;
+  bpm?: number;
 }) {
   const { t } = useTranslation();
   const { colors, spacing, radius } = useTheme();
@@ -60,6 +66,23 @@ export function Timer({
       if (tick.current) clearInterval(tick.current);
     };
   }, [startedAt, limit, onStop]);
+
+  // The metronome: beat n falls at startedAt + n periods, scheduled one at a time against the clock.
+  const [beat, setBeat] = useState<number | null>(null);
+  useEffect(() => {
+    if (startedAt == null || !bpm) return;
+    const period = 60_000 / bpm;
+    let n = 0;
+    let id: ReturnType<typeof setTimeout>;
+    const strike = () => {
+      setBeat(n);
+      if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
+      n += 1;
+      id = setTimeout(strike, Math.max(0, startedAt + n * period - Date.now()));
+    };
+    id = setTimeout(strike, 0);
+    return () => clearTimeout(id);
+  }, [startedAt, bpm]);
 
   const running = startedAt != null;
   const finished = !running && limit != null && elapsed >= limit;
@@ -109,6 +132,30 @@ export function Timer({
           {finished && mode === 'countdown' ? t('assess.timer.done') : formatClock(display)}
         </AppText>
       </View>
+      {bpm ? (
+        <View testID="metronome" style={{ alignItems: 'center', gap: spacing.xs }}>
+          <View style={{ flexDirection: 'row', gap: spacing.md }}>
+            {[0, 1, 2, 3].map((i) => {
+              const on = running && beat !== null && beat % 4 === i;
+              return (
+                <View
+                  key={i}
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 9,
+                    backgroundColor: on ? colors.dataInk : colors.surfaceSunken,
+                    transform: [{ scale: on ? 1.25 : 1 }],
+                  }}
+                />
+              );
+            })}
+          </View>
+          <AppText variant="caption" color="textMuted">
+            {t('assess.timer.metronome', { bpm })}
+          </AppText>
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         {running ? (
           <Button

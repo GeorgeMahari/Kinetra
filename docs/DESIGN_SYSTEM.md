@@ -69,8 +69,7 @@ loading), `TextField` (label, error, password visibility toggle), `Checkbox`, `C
 | `LineChart` | one indicator over time, for one protocol | `/insights/progress/{code}` series points | Tap any point (each has a 32-px target and a label), or drag horizontally to scrub to the nearest point with a `select` haptic. The tooltip shows date and value. The vertical page scroll still works because the pan only activates after 8 px of horizontal movement and fails after 14 px of vertical movement. |
 | — draw-on | the line draws itself on first layout (700 ms) | — | skipped under Reduce Motion |
 | — end label | latest value, placed above the higher of the last two points | — | hidden while a point is selected |
-| `PercentileRuler` | where a result sits on a norm's percentile scale | the result's interpretation (scheme `percentile`) | static, with an animated marker |
-| `BandBar` | the norm's categories, with the person's band highlighted | the result's interpretation (category schemes) | static |
+| `BandBar` | the norm's categories, with the person's band highlighted; percentile norms on a plain five-step scale (well below average … well above average) | the result's interpretation | static |
 | `ZoneBadge` | a D42 health zone | `/plans` zones | — |
 | `IntensityMeter` | a test's effort level (3 bars) | the test catalogue `intensity` | — |
 | `AnimatedNumber` | a metric that counts up | any value | jumps straight to the value under Reduce Motion |

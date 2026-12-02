@@ -113,7 +113,7 @@ mobile/src/
     feedback/      Notice, States (loading/error/empty/skeleton), OfflineBanner, ServerStatusBanner
     brand/         Logo, Blaze (dimension waymarks), Pictogram (trail-sign figures)
     charts/        LineChart, ProfileMap
-    data/          AnimatedNumber, BandBar, IntensityMeter, PercentileRuler, ZoneBadge
+    data/          AnimatedNumber, BandBar, IntensityMeter, ZoneBadge
   features/<domain>/   building blocks, hooks (TanStack Query) and pure logic per domain:
                    assessments, auth (AuthProvider, tokenStorage, forms), body, devices, dimensions,
                    insights, onboarding, personalization, plan, profile, progress, score,
