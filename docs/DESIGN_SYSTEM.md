@@ -51,6 +51,7 @@ right.
 | `Pictogram` | `components/brand/Pictogram.tsx` | 18 trail-sign figures (tests and plan tasks); `sign` variant on a forest plate, `bare` variant on the shell; `isPictogram()` guards unknown codes |
 | `Logo` | `components/brand/Logo.tsx` | the Kinetra mark |
 | `Icon`, `TabIcon` | `design-system/Icon.tsx`, `navigation/TabIcon.tsx` | 24-px line icons in the same stroke family |
+| `SportIcon` | `components/brand/SportIcon.tsx` | one glyph per sport (`@mdi/js` paths) on a brand disc, filled when chosen |
 
 ## 4. Layout, form and feedback primitives (`components/layout`, `components/forms`, `components/feedback`)
 

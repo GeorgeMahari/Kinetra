@@ -20,6 +20,7 @@ import { Card } from '@/components/layout/Card';
 import { OptionCard, Stepper, YesNo } from '@/components/forms/Choice';
 import { Icon } from '@/design-system/Icon';
 import { BadgeIcon } from '@/components/brand/TestIcon';
+import { SportIcon } from '@/components/brand/SportIcon';
 import { SegmentedControl } from '@/components/forms/SegmentedControl';
 import { LoadingState } from '@/components/feedback/States';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -258,7 +259,12 @@ export function SportsStep({
       <StepHeader title={t('onboarding.sportsTitle')} why={t('onboarding.sportsWhy')} picto="steady_cardio" />
       {chosen.map((s) => (
         <Card key={s.code}>
-          <AppText variant="heading">{t(`sports.${s.code}` as 'sports.other')}</AppText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <SportIcon code={s.code} selected />
+            <AppText variant="heading" style={{ flex: 1 }}>
+              {t(`sports.${s.code}` as 'sports.other')}
+            </AppText>
+          </View>
           <Stepper
             testID={`sport-${s.code}-sessions`}
             label={t('onboarding.sportSessions')}
@@ -280,6 +286,7 @@ export function SportsStep({
                 testID={`sport-${s.code}`}
                 multi
                 title={t(`sports.${s.code}` as 'sports.other')}
+                leading={<SportIcon code={s.code} selected={selected} />}
                 selected={selected}
                 onPress={() =>
                   setSports(

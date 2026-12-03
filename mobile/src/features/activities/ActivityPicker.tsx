@@ -6,12 +6,13 @@ import { TextField } from '@/components/forms/TextField';
 import { AppText } from '@/design-system/AppText';
 import { useTheme } from '@/design-system/ThemeProvider';
 
-import { groupByCategory, searchCatalogue, type CatalogueItem } from './activitySearch';
+import { groupByLetter, searchCatalogue, type CatalogueItem } from './activitySearch';
 
 /**
  * Search and browse the activity catalogue (the usual activities a person practises; not a log of
  * sessions). Each screen keeps its own item look through `renderItem`, so identifiers, selection and
- * limits stay exactly as they were; this adds the search field, category groups and the empty state.
+ * limits stay exactly as they were; this adds the search field, the A to Z letter groups and the
+ * empty state.
  */
 export function ActivityPicker<T extends CatalogueItem>({
   items,
@@ -23,16 +24,17 @@ export function ActivityPicker<T extends CatalogueItem>({
   testID?: string;
 }) {
   // `t` changes when the language does, so the names below follow it.
-  const { t } = useTranslation();
-  const { spacing } = useTheme();
+  const { t, i18n } = useTranslation();
+  const { colors, spacing } = useTheme();
   const [query, setQuery] = useState('');
   const groups = useMemo(() => {
     const names = (code: string) => [
       t(`sports.${code}` as 'sports.other'),
       t(`sports.${code}` as 'sports.other', { lng: 'en' }),
     ];
-    return groupByCategory(searchCatalogue(items, query, names));
-  }, [items, query, t]);
+    const name = (code: string) => t(`sports.${code}` as 'sports.other');
+    return groupByLetter(searchCatalogue(items, query, names), name, i18n.language);
+  }, [items, query, t, i18n.language]);
 
   return (
     <View style={{ gap: spacing.md }} testID={testID}>
@@ -55,10 +57,16 @@ export function ActivityPicker<T extends CatalogueItem>({
         </AppText>
       ) : (
         groups.map((g) => (
-          <View key={g.category} style={{ gap: spacing.sm }} testID={`${testID}-group-${g.category}`}>
-            <AppText variant="label" color="textMuted" accessibilityRole="header">
-              {t(`activities.categories.${g.category}`)}
-            </AppText>
+          <View key={g.letter ?? 'other'} style={{ gap: spacing.sm }} testID={`${testID}-letter-${g.letter ?? 'other'}`}>
+            {/* A ——————: the letter, then a rule to the edge. "Other" closes the list under a bare rule. */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+              {g.letter ? (
+                <AppText variant="heading" color="brandText" accessibilityRole="header">
+                  {g.letter}
+                </AppText>
+              ) : null}
+              <View style={{ flex: 1, height: 1, backgroundColor: colors.hairline }} />
+            </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
               {g.items.map((it) => (
                 <Fragment key={it.code}>{renderItem(it)}</Fragment>

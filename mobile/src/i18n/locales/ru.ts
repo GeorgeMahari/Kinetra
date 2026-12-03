@@ -259,15 +259,6 @@ const ru: TranslationResources = {
     searchPlaceholder: 'Например, бег или теннис',
     noMatch: 'Ничего не найдено по запросу «{{query}}».',
     noMatchOther: 'Ничего не найдено по запросу «{{query}}». Можно выбрать «Другое».',
-    categories: {
-      endurance: 'Выносливость',
-      strength: 'Сила',
-      team: 'Командные виды',
-      racket: 'Виды с ракеткой',
-      combat: 'Единоборства',
-      mind_body: 'Тело и разум',
-      mixed: 'Смешанные',
-    },
   },
   followUps: {
     strength_sessions_per_week: 'Сколько раз в неделю вы делаете силовые тренировки (веса, резинки или вес тела)?',

@@ -258,15 +258,6 @@ const en = {
     searchPlaceholder: 'For example running or tennis',
     noMatch: 'No activity matches “{{query}}”.',
     noMatchOther: 'No activity matches “{{query}}”. You can choose Other.',
-    categories: {
-      endurance: 'Endurance',
-      strength: 'Strength',
-      team: 'Team sports',
-      racket: 'Racket sports',
-      combat: 'Combat sports',
-      mind_body: 'Mind and body',
-      mixed: 'Mixed',
-    },
   },
   followUps: {
     strength_sessions_per_week: 'How many times a week do you do strength training (weights, bands or bodyweight)?',

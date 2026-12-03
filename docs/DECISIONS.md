@@ -564,3 +564,12 @@ From a tester's walkthrough of the first run:
   up, down, down), so no separate metronome is needed. The tick needs `expo-audio` in the app binary: the
   OTA for build 8 has vibration and dots only; the tick ships with build 9, together with the Expo patch
   updates that `expo-doctor` asked for.
+
+### D57 — Sports: an icon each, listed A to Z (2026-12-03)
+
+- **Icons.** Every catalogue sport has its own glyph (`components/brand/SportIcon.tsx`): Material Design
+  Icons paths from `@mdi/js` (Apache 2.0), drawn with `react-native-svg` on a soft brand disc, filled when
+  chosen. Paths, not an icon font: no native module, so the change ships by OTA on build 9's runtime.
+- **A to Z.** The sport picker (first-run questionnaire and sport profile) lists sports alphabetically in
+  the app's language, under letter headings ("A ———"), instead of by category. Romanian Î and Ș keep their
+  own letters; "Other" is not a sport name, so it closes the list without a letter. Search still filters.

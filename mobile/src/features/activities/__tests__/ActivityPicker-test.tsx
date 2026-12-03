@@ -32,18 +32,20 @@ async function renderPicker(onPick = jest.fn()) {
 
 beforeEach(() => i18n.changeLanguage('ro'));
 
-it('lists the catalogue by category, with translated headings', async () => {
+it('lists the catalogue A to Z under letter headings, with Other last', async () => {
   await renderPicker();
-  expect(screen.getByTestId('activity-picker-group-endurance')).toHaveTextContent(/Anduranță/);
-  expect(screen.getByTestId('activity-picker-group-mind_body')).toHaveTextContent(/Minte și corp/);
-  expect(screen.getAllByTestId(/^item-/)).toHaveLength(4);
+  // Romanian: Alergare (A), Înot (Î), Yoga (Y), then Altele on its own.
+  expect(screen.getByTestId('activity-picker-letter-A')).toHaveTextContent(/Alergare/);
+  expect(screen.getByTestId('activity-picker-letter-Î')).toHaveTextContent(/Înot/);
+  expect(screen.getByTestId('activity-picker-letter-other')).toHaveTextContent(/Altele/);
+  expect(screen.getAllByTestId(/^item-/).map((n) => n.props.testID)).toEqual(['item-running', 'item-swimming', 'item-yoga', 'item-other']);
 });
 
 it('filters as you type, without diacritics, and the item still works', async () => {
   const onPick = await renderPicker();
   await fireEvent.changeText(screen.getByTestId('activity-picker-search'), 'inot');
   expect(screen.getAllByTestId(/^item-/).map((n) => n.props.testID)).toEqual(['item-swimming']);
-  expect(screen.queryByTestId('activity-picker-group-mind_body')).toBeNull();
+  expect(screen.queryByTestId('activity-picker-letter-Y')).toBeNull();
   await fireEvent.press(screen.getByTestId('item-swimming'));
   expect(onPick).toHaveBeenCalledWith('swimming');
 });

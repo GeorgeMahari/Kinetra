@@ -21,6 +21,7 @@ import { Screen } from '@/components/layout/Screen';
 import { SegmentedControl } from '@/components/forms/SegmentedControl';
 import { ErrorState, LoadingState } from '@/components/feedback/States';
 import { ActivityPicker } from '@/features/activities/ActivityPicker';
+import { SportIcon } from '@/components/brand/SportIcon';
 import { useSports } from '@/features/onboarding/useOnboarding';
 import { useBattery, useSaveSportProfile, useSportProfile } from '@/features/personalization/usePersonalization';
 import { useTheme } from '@/design-system/ThemeProvider';
@@ -195,13 +196,18 @@ function Editor({ initial, catalogue }: { initial: SportProfile; catalogue: Spor
                 hapticKind="select"
                 onPress={() => toggleSport(code)}
                 style={{
-                  paddingVertical: spacing.sm,
-                  paddingHorizontal: spacing.md,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: spacing.sm,
+                  paddingVertical: spacing.xs,
+                  paddingLeft: spacing.xs,
+                  paddingRight: spacing.md,
                   borderRadius: radius.pill,
                   borderWidth: 1,
                   borderColor: colors.border,
                 }}
               >
+                <SportIcon code={code} size={32} />
                 <AppText variant="label">+ {t(`sports.${code}` as 'sports.other')}</AppText>
               </PressableScale>
             )}
