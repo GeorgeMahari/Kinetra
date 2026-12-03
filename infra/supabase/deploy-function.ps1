@@ -8,7 +8,8 @@
 #   SUPABASE_ACCESS_TOKEN    a scoped personal access token for this project
 #                            (supabase.com > Account > Access Tokens; permissions: Edge Functions write,
 #                            Secrets write, on project vrdwcgzcgukzmyzyuedm only)
-#   SMTP_USER, SMTP_PASSWORD optional. A Gmail address and a Google app password (Google Account >
+#   SMTP_USER, SMTP_PASSWORD optional (or KINETRA_SMTP_PASSWORD with KINETRA_SMTP_USER in
+#                            infra\public\.env.public). A Gmail address and a Google app password (Google Account >
 #                            Security > 2-Step Verification > App passwords). Email then goes out
 #                            through Gmail, and accounts must confirm their email with a code (D58).
 #   RESEND_API_KEY           optional, instead of SMTP. Resend > API Keys, "Sending access", with a
@@ -49,6 +50,17 @@ function Get-Optional([string]$Name) {
 $resendKey = Get-Optional 'RESEND_API_KEY'
 $smtpUser = Get-Optional 'SMTP_USER'
 $smtpPassword = Get-Optional 'SMTP_PASSWORD'
+# The names the Python backend used: the app password in KINETRA_SMTP_PASSWORD (user environment) and
+# the address in infra\public\.env.public (KINETRA_SMTP_USER).
+if (-not $smtpPassword) { $smtpPassword = Get-Optional 'KINETRA_SMTP_PASSWORD' }
+if ($smtpPassword -and -not $smtpUser) {
+    $smtpUser = Get-Optional 'KINETRA_SMTP_USER'
+    $publicEnv = Join-Path $Root 'infra\public\.env.public'
+    if (-not $smtpUser -and (Test-Path $publicEnv)) {
+        $line = Select-String -Path $publicEnv -Pattern '^KINETRA_SMTP_USER=(.+)$' | Select-Object -First 1
+        if ($line) { $smtpUser = $line.Matches[0].Groups[1].Value.Trim() }
+    }
+}
 if ($smtpUser -and $smtpPassword) {
     # Gmail sends only as the signed-in account, so the sender is that address.
     if ($smtpUser -notmatch '^[^@\s<>]+@[^@\s<>]+$') { throw "SMTP_USER '$smtpUser' is not an email address." }
