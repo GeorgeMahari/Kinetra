@@ -10,5 +10,6 @@ import { useAuth } from '@/features/auth/AuthProvider';
 export default function Index() {
   const { status, user } = useAuth();
   if (status !== 'signedIn') return <Redirect href="/welcome" />;
-  return <Redirect href={user?.parental_consent === 'pending' ? '/parental-consent' : '/today'} />;
+  if (user?.parental_consent === 'pending') return <Redirect href="/parental-consent" />;
+  return <Redirect href={user?.email_verification_required ? '/confirm-email' : '/today'} />;
 }

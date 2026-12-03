@@ -5,7 +5,7 @@
  * but who has no safety check yet answers the short one here (POST /onboarding/screening).
  */
 import { useQueryClient } from '@tanstack/react-query';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -81,14 +81,22 @@ function Intro({ onBegin }: { onBegin: () => void }) {
   );
 }
 
-function About({ onDone }: { onDone: () => void }) {
+/** What the About step holds; kept by the start screen, so Back to the intro and on again loses nothing. */
+interface AboutDraft {
+  name: string;
+  sex: SexForNorms;
+  height: string;
+}
+
+function About({ onDone, draft, setDraft }: { onDone: () => void; draft: AboutDraft; setDraft: (d: AboutDraft) => void }) {
   const { t } = useTranslation();
   const { spacing } = useTheme();
-  const { user, updateProfile } = useAuth();
-  const [name, setName] = useState(user?.profile.display_name ?? '');
+  const { updateProfile } = useAuth();
+  const { name, sex, height } = draft;
+  const setName = (v: string) => setDraft({ ...draft, name: v });
+  const setSex = (v: SexForNorms) => setDraft({ ...draft, sex: v });
+  const setHeight = (v: string) => setDraft({ ...draft, height: v });
   const [nameError, setNameError] = useState<string | null>(null);
-  const [sex, setSex] = useState<SexForNorms>(user?.profile.sex_for_norms ?? 'not_specified');
-  const [height, setHeight] = useState(user?.profile.height_cm ? String(user.profile.height_cm) : '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const save = async () => {
@@ -305,8 +313,15 @@ export default function Start() {
   const { user } = useAuth();
   const score = useScore();
   const onboarding = useOnboardingStatus();
+  // Back from the questionnaire's first question returns here, to the About step.
+  const resumeAbout = useLocalSearchParams<{ step?: string }>().step === 'about';
   // The steps walked so far, so Back returns one step at a time.
   const [history, setHistory] = useState<Step[]>([]);
+  const [about, setAbout] = useState<AboutDraft>(() => ({
+    name: user?.profile.display_name ?? '',
+    sex: user?.profile.sex_for_norms ?? 'not_specified',
+    height: user?.profile.height_cm ? String(user.profile.height_cm) : '',
+  }));
   const go = (next: Step) => setHistory((h) => [...h, next]);
   useStepBack(history.length > 1, () => setHistory((h) => h.slice(0, -1)));
   if (!user) return null;
@@ -316,7 +331,7 @@ export default function Start() {
   // score still predates its safety check.
   const settling = score.isPending || onboarding.isPending || (score.isFetching && !score.data?.intensity_ceiling);
   if (history.length === 0 && !settling) {
-    setHistory([initial]);
+    setHistory(resumeAbout && initial === 'intro' ? ['intro', 'about'] : [initial]);
     return null;
   }
   const current = history[history.length - 1] ?? null;
@@ -333,7 +348,7 @@ export default function Start() {
       <Stack.Screen options={{ title: '' }} />
       {current === null ? <LoadingState /> : null}
       {current === 'intro' ? <Intro onBegin={() => (profileReady ? afterAbout() : go('about'))} /> : null}
-      {current === 'about' ? <About onDone={afterAbout} /> : null}
+      {current === 'about' ? <About onDone={afterAbout} draft={about} setDraft={setAbout} /> : null}
       {current === 'safety' ? <Safety onDone={() => go('tests')} /> : null}
       {current === 'tests' ? <Tests /> : null}
     </Screen>

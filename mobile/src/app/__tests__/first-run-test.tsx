@@ -47,7 +47,7 @@ it('asks who you are, then your sport profile, and only then shows the tests', a
   await fireEvent.changeText(screen.getByTestId('start-height'), '178');
   expect(screen.getByTestId('start-about-next')).toBeDisabled();
   await fireEvent.changeText(screen.getByTestId('start-name'), ' George ');
-  await fireEvent.press(await screen.findByText('Men'));
+  await fireEvent.press(await screen.findByText('Male'));
   await fireEvent.press(screen.getByTestId('start-about-next'));
   await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'George', sex_for_norms: 'male', height_cm: 178 }));
 
@@ -72,7 +72,7 @@ it('asks who you are, then your sport profile, and only then shows the tests', a
 
   // Then the tests.
   await fireEvent.press(await screen.findByTestId('onboarding-to-tests'));
-  expect(await screen.findByText('Your tests')).toBeTruthy();
+  expect(await screen.findByText('Your physical profile')).toBeTruthy();
   expect(screen).toHavePathname('/start');
   expect(screen.getByText('0 of 7 done')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('start-next-test'));
@@ -126,4 +126,29 @@ it('leaving the start mid-way to another screen works, without a navigation loop
   // Like "See your Physical Score" or going home: not a Back, so it must go through.
   await act(() => router.dismissTo('/home' as never));
   await waitFor(() => expect(screen).toHavePathname('/home'));
+});
+
+it('keeps what was typed when going back, and Back from the first question returns to About', async () => {
+  const backend = createFakeBackend();
+  backend.setNewcomer();
+  const updateProfile = jest.fn().mockResolvedValue(TEST_USER);
+  await renderRouter(routes, { initialUrl: '/home', wrapper: providers(backend.request, TEST_USER, { updateProfile }) });
+  await act(() => router.push('/start'));
+
+  await fireEvent.press(await screen.findByTestId('start-begin'));
+  await fireEvent.changeText(await screen.findByTestId('start-name'), 'Ana');
+  await fireEvent.changeText(screen.getByTestId('start-height'), '165');
+  // Back to the intro and on again: the answers are still there.
+  await act(() => router.back());
+  await fireEvent.press(await screen.findByTestId('start-begin'));
+  expect(await screen.findByTestId('start-name')).toHaveProp('value', 'Ana');
+  expect(screen.getByTestId('start-height')).toHaveProp('value', '165');
+
+  await fireEvent.press(await screen.findByText('Female'));
+  await fireEvent.press(screen.getByTestId('start-about-next'));
+  expect(await screen.findByText('What would you like to focus on?')).toBeTruthy();
+  // Back from the first question: About again, not the questionnaire's intro.
+  await fireEvent.press(screen.getByText('Back'));
+  expect(await screen.findByText('About you')).toBeTruthy();
+  expect(screen).toHavePathname('/start');
 });

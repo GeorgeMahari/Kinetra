@@ -38,12 +38,27 @@ export function searchCatalogue<T extends CatalogueItem>(
   });
 }
 
-/** Items grouped by category, groups in order of first appearance (the catalogue's own order). */
-export function groupByCategory<T extends CatalogueItem>(items: readonly T[]): { category: SportCategory; items: T[] }[] {
-  const groups = new Map<SportCategory, T[]>();
-  for (const it of items) {
-    if (!groups.has(it.category)) groups.set(it.category, []);
-    groups.get(it.category)!.push(it);
+/**
+ * Items in alphabetical order of their name in the app's language, grouped under each name's first
+ * letter (A, B, C…; Romanian Î and Ș and Russian letters keep their own place in that alphabet).
+ * "Other" is not a sport name, so it always comes last, on its own, with no letter.
+ */
+export function groupByLetter<T extends CatalogueItem>(
+  items: readonly T[],
+  name: (code: string) => string,
+  locale: string,
+): { letter: string | null; items: T[] }[] {
+  const collator = new Intl.Collator(locale, { sensitivity: 'base' });
+  const sorted = items.filter((it) => it.code !== 'other').sort((a, b) => collator.compare(name(a.code), name(b.code)));
+  // A Map, not "same as the previous letter": a collator that sorts Î with I must not split I in two.
+  const byLetter = new Map<string, T[]>();
+  for (const it of sorted) {
+    const letter = name(it.code).charAt(0).toLocaleUpperCase(locale);
+    if (!byLetter.has(letter)) byLetter.set(letter, []);
+    byLetter.get(letter)!.push(it);
   }
-  return [...groups].map(([category, list]) => ({ category, items: list }));
+  const groups: { letter: string | null; items: T[] }[] = [...byLetter].map(([letter, list]) => ({ letter, items: list }));
+  const other = items.filter((it) => it.code === 'other');
+  if (other.length) groups.push({ letter: null, items: other });
+  return groups;
 }

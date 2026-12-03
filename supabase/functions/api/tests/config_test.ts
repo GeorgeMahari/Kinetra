@@ -14,7 +14,15 @@ const CLOUD: Record<string, string> = {
   KINETRA_DB_SSLMODE: "require",
   KINETRA_DB_PASSWORD: "not-a-real-password",
 };
-const NAMES = [...Object.keys(CLOUD), "KINETRA_DB_ALLOW_LOCAL", "POSTGRES_PASSWORD", "KINETRA_CORS_ORIGINS"];
+const NAMES = [
+  ...Object.keys(CLOUD),
+  "KINETRA_DB_ALLOW_LOCAL",
+  "POSTGRES_PASSWORD",
+  "KINETRA_CORS_ORIGINS",
+  "KINETRA_EMAIL_FROM",
+  "SMTP_USER",
+  "SMTP_PASSWORD",
+];
 
 function withEnv(overrides: Record<string, string | undefined>, fn: () => void): void {
   const saved = Object.fromEntries(NAMES.map((n) => [n, Deno.env.get(n)]));
@@ -86,6 +94,22 @@ Deno.test("CORS origins are read as a JSON list or a plain comma-separated list"
 Deno.test("production can run with email explicitly disabled, without a key", () => {
   withEnv({ KINETRA_EMAIL_BACKEND: "disabled", RESEND_API_KEY: undefined }, () => {
     assertEquals(getSettings().emailBackend, "disabled");
+  });
+});
+
+Deno.test("production can send through Gmail SMTP, from the signed-in mailbox by default", () => {
+  withEnv({ KINETRA_EMAIL_BACKEND: "smtp", RESEND_API_KEY: undefined, SMTP_USER: "k@gmail.com", SMTP_PASSWORD: "app pass" }, () => {
+    const s = getSettings();
+    assertEquals(s.emailBackend, "smtp");
+    assertEquals(s.smtp, { host: "smtp.gmail.com", port: 465, user: "k@gmail.com", password: "app pass" });
+    assertEquals(s.emailFrom, "Kinetra <k@gmail.com>");
+  });
+});
+
+Deno.test("production refuses SMTP without its password, never naming the password", () => {
+  withEnv({ KINETRA_EMAIL_BACKEND: "smtp", RESEND_API_KEY: undefined, SMTP_USER: "k@gmail.com", SMTP_PASSWORD: undefined }, () => {
+    const err = assertThrows(() => getSettings());
+    assertEquals(String(err).includes("SMTP_PASSWORD"), true);
   });
 });
 

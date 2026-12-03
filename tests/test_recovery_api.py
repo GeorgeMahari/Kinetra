@@ -65,6 +65,26 @@ class TestVerification:
                 == 400
             )
 
+    def test_if_none_keeps_a_valid_code_and_sends_only_when_there_is_none(
+        self, api: Client, outbox: HttpOutbox
+    ) -> None:
+        # D58: the app's code screen asks with if_none=1, so reopening the app never voids the code
+        # already in the inbox; once that code is used up, it sends a new one.
+        h = auth(register_ok(api)["access_token"])
+        sent = len(outbox.outbox)
+        code = last_code(outbox, "ana@example.com")
+        assert api.post("/api/v1/auth/email/verify/request?if_none=1", headers=h).status_code == 204
+        assert len(outbox.outbox) == sent
+        wrong = "000000" if code != "000000" else "111111"
+        for _ in range(5):
+            api.post("/api/v1/auth/email/verify/confirm", headers=h, json={"code": wrong})
+        # Locked by wrong guesses, it no longer counts: if_none sends a new one...
+        assert api.post("/api/v1/auth/email/verify/request?if_none=1", headers=h).status_code == 204
+        assert len(outbox.outbox) == sent + 1
+        # ...and the button always sends another.
+        assert api.post("/api/v1/auth/email/verify/request", headers=h).status_code == 204
+        assert len(outbox.outbox) == sent + 2
+
     def test_code_format_is_validated(self, api: Client) -> None:
         h = auth(register_ok(api)["access_token"])
         assert (

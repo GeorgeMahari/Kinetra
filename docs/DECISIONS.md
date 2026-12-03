@@ -540,3 +540,54 @@ read the rating of the newest result only. Now, per test, the newest result a no
 profile levels (plan zones, recommendations) and for the Physical Score; "last done" and "due" still come
 from the newest result. A dimension with results that no norm covers is shown in the plan as "Measured, no
 norm": the API keeps the zone `unknown` and adds `measured: true`, so apps that predate it still work.
+
+### D56 — Tester feedback: plain ratings, a built-in metronome, the keyboard and the bottom edge (2026-12-03)
+
+From a tester's walkthrough of the first run:
+- **Keyboard.** Android draws edge to edge, so the window no longer shrinks for the keyboard and a field
+  near the bottom was covered. `Screen` now pads for the keyboard on both platforms (offset by the header).
+- **Bottom edge.** Without a footer, a screen's last content now clears the system navigation bar.
+- **Activity questions.** "How active are you" and "workouts per week" asked the same thing. The level now
+  asks how much someone moves on a normal day outside workouts, with step-count ranges (about 5,000 /
+  7,500 / 10,000 / 12,500 steps, after Tudor-Locke); workouts per week stays the planned-exercise count.
+  The server reads the same five levels, so nothing changes there.
+- **Back keeps answers.** The start's About step keeps what was typed when going back to the intro, and
+  Back from the questionnaire's first question returns to About instead of the questionnaire's intro.
+- **Names.** The test checklist is "Your physical profile"; "Waist" is "Waist circumference".
+- **Ratings in plain words.** Percentiles are for experts: percentile norms (resting pulse, chair stands,
+  plank, sit and reach) and FRIEND's percentile bands are shown on one five-step scale: well below average
+  (under the 10th percentile), below average (10-25), average (25-75), above average (75-90), well above
+  average (90+). The engine still stores the percentile; only the display changed.
+- **Less on a result.** Only an estimate carries a provenance badge and an explanation; measured and
+  calculated values need no label.
+- **Metronome.** The step test's timer beats 96 a minute itself (a tick, a vibration and four dots for up,
+  up, down, down), so no separate metronome is needed. The tick needs `expo-audio` in the app binary: the
+  OTA for build 8 has vibration and dots only; the tick ships with build 9, together with the Expo patch
+  updates that `expo-doctor` asked for.
+
+### D57 — Sports: an icon each, listed A to Z (2026-12-03)
+
+- **Icons.** Every catalogue sport has its own glyph (`components/brand/SportIcon.tsx`): Material Design
+  Icons paths from `@mdi/js` (Apache 2.0), drawn with `react-native-svg` on a soft brand disc, filled when
+  chosen. Paths, not an icon font: no native module, so the change ships by OTA on build 9's runtime.
+  Where the set has no fitting glyph, Kinetra draws its own on the same grid: a cross-country skier in
+  diagonal stride (not the hiker), a high jumper over the bar, and swim + bike + run for triathlon.
+- **A to Z.** The sport picker (first-run questionnaire and sport profile) lists sports alphabetically in
+  the app's language, under letter headings ("A ———"), instead of by category. Romanian Î and Ș keep their
+  own letters; "Other" is not a sport name, so it closes the list without a letter. Search still filters.
+
+### D58 — Email through Gmail; an account must confirm its email with a code (2026-12-03)
+
+- **Sending.** George chose zero cost and no domain, so email goes out through his Gmail account over
+  SMTP with a Google app password (`KINETRA_EMAIL_BACKEND=smtp`, secrets `SMTP_USER` and `SMTP_PASSWORD`,
+  only in Supabase and in his user environment). Edge Functions block ports 25 and 587, so the client
+  (`core/smtp.ts`, no dependency) uses implicit TLS on 465. Gmail allows about 500 messages a day and
+  sends only as the signed-in address, so the sender is "Kinetra <that address>".
+- **Confirmation is required.** With `KINETRA_REQUIRE_EMAIL_VERIFICATION=true` (set by the deploy script
+  whenever email works), every route that touches personal data answers 403 `email_unverified` until the
+  6-digit code is confirmed; account routes (`/me`, the code, sign-out, delete, export) stay open. The app
+  shows only the code screen (`confirm-email`) until then. Sign-up sends the first code. On opening, the
+  screen asks with `if_none=1`: the server sends a code only if no usable one exists, so reopening the
+  app (Android may close it while the person reads the email) never voids the code in the inbox.
+- **No lock-out by outage.** The rule applies only while email can be sent: with email disabled, nobody
+  is asked for a code.

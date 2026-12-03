@@ -5,8 +5,11 @@
  */
 
 export type Environment = "development" | "test" | "production";
-/** disabled: no provider; flows that need an email answer 503 email_unavailable. */
-export type EmailBackend = "console" | "resend" | "disabled";
+/**
+ * disabled: no provider; flows that need an email answer 503 email_unavailable.
+ * smtp: a mailbox over SMTP with implicit TLS (Gmail with an app password), from SMTP_USER.
+ */
+export type EmailBackend = "console" | "resend" | "smtp" | "disabled";
 
 export interface Settings {
   environment: Environment;
@@ -26,6 +29,9 @@ export interface Settings {
   emailBackend: EmailBackend;
   emailFrom: string;
   resendApiKey: string;
+  smtp: { host: string; port: number; user: string; password: string };
+  /** Accounts must confirm their email with a code before using the app (needs a working email). */
+  requireEmailVerification: boolean;
   codeMinutes: number;
   codeMaxAttempts: number;
   db: {
@@ -67,13 +73,15 @@ export function getSettings(): Settings {
     secret = btoa(String.fromCharCode(...bytes));
   }
   const emailBackend = env("KINETRA_EMAIL_BACKEND", "console") as EmailBackend;
-  if (!["console", "resend", "disabled"].includes(emailBackend)) {
-    throw new Error("KINETRA_EMAIL_BACKEND must be console, resend or disabled");
+  if (!["console", "resend", "smtp", "disabled"].includes(emailBackend)) {
+    throw new Error("KINETRA_EMAIL_BACKEND must be console, resend, smtp or disabled");
   }
-  const emailReady = (emailBackend === "resend" && env("RESEND_API_KEY")) || emailBackend === "disabled";
+  const emailReady = (emailBackend === "resend" && env("RESEND_API_KEY")) ||
+    (emailBackend === "smtp" && env("SMTP_USER") && env("SMTP_PASSWORD")) || emailBackend === "disabled";
   if (environment === "production" && !emailReady) {
     throw new Error(
-      "Production needs KINETRA_EMAIL_BACKEND=resend with the RESEND_API_KEY secret, or KINETRA_EMAIL_BACKEND=disabled",
+      "Production needs KINETRA_EMAIL_BACKEND=resend with RESEND_API_KEY, smtp with SMTP_USER and SMTP_PASSWORD, " +
+        "or disabled",
     );
   }
   if (environment === "production" && env("KINETRA_DB_ALLOW_LOCAL") !== "true") checkProductionDatabase();
@@ -94,8 +102,17 @@ export function getSettings(): Settings {
     loginRateLimitAttempts: int("KINETRA_LOGIN_RATE_LIMIT_ATTEMPTS", 10),
     loginRateLimitWindowSeconds: int("KINETRA_LOGIN_RATE_LIMIT_WINDOW_SECONDS", 300),
     emailBackend,
-    emailFrom: env("KINETRA_EMAIL_FROM", "Kinetra <no-reply@kinetra.app>"),
+    // Gmail sends only as the signed-in account, so the smtp sender defaults to it.
+    emailFrom: env("KINETRA_EMAIL_FROM") ||
+      (emailBackend === "smtp" && env("SMTP_USER") ? `Kinetra <${env("SMTP_USER")}>` : "Kinetra <no-reply@kinetra.app>"),
     resendApiKey: env("RESEND_API_KEY"),
+    smtp: {
+      host: env("SMTP_HOST", "smtp.gmail.com"),
+      port: int("SMTP_PORT", 465),
+      user: env("SMTP_USER"),
+      password: env("SMTP_PASSWORD"),
+    },
+    requireEmailVerification: env("KINETRA_REQUIRE_EMAIL_VERIFICATION") === "true",
     codeMinutes: int("KINETRA_CODE_MINUTES", 15),
     codeMaxAttempts: int("KINETRA_CODE_MAX_ATTEMPTS", 5),
     db: {

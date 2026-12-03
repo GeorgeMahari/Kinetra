@@ -12,7 +12,7 @@ const redesignProfileRo = {
       done: 'Profil complet',
       hint: 'Fiecare detaliu face comparațiile mai precise.',
       a11y: 'Profil completat: {{done}} din {{total}} detalii.',
-      items: { name: 'Nume', height: 'Înălțime', sex: 'Standarde' },
+      items: { name: 'Nume', height: 'Înălțime', sex: 'Sex' },
     },
     groups: {
       explore: 'Explorează',

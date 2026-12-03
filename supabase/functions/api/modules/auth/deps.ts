@@ -1,5 +1,7 @@
 /** Authentication dependencies. */
+import { getSettings } from "../../core/config.ts";
 import type { Db } from "../../core/db.ts";
+import { emailAvailable } from "../../core/email.ts";
 import { AppError } from "../../core/errors.ts";
 import type { Ctx } from "../../core/http.ts";
 import { hit } from "../../core/rateLimit.ts";
@@ -30,11 +32,27 @@ export async function userAllowPending(ctx: Ctx): Promise<void> {
   ctx.state.user = user;
 }
 
-/** Every route that touches personal data: pending-consent accounts are locked out (D39). */
+/**
+ * True while this account still has to confirm its email with a code (D58): only when that rule is on
+ * and email can actually be sent, so an email outage never locks anyone out.
+ */
+export function mustVerifyEmail(user: Pick<User, "email_verified_at">): boolean {
+  return getSettings().requireEmailVerification && emailAvailable() && user.email_verified_at === null;
+}
+
+/**
+ * Every route that touches personal data: pending-consent accounts (D39) and accounts whose email is
+ * not confirmed yet (D58) are locked out. Account routes (/me, the code, sign-out, delete) use
+ * `userAllowPending` instead.
+ */
 export async function currentUser(ctx: Ctx): Promise<void> {
   await userAllowPending(ctx);
-  if ((ctx.state.user as User).parental_consent_status === "pending") {
+  const user = ctx.state.user as User;
+  if (user.parental_consent_status === "pending") {
     throw new AppError("parental_consent_pending", "This account is waiting for a parent's consent.", 403);
+  }
+  if (mustVerifyEmail(user)) {
+    throw new AppError("email_unverified", "Confirm your email with the code we sent before continuing.", 403);
   }
 }
 

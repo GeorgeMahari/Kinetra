@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, View } from 'react-native';
+import { KeyboardAvoidingView, RefreshControl, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
 
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -38,6 +40,10 @@ export function Screen({
 }) {
   const { colors, spacing } = useTheme();
   const insets = useSafeAreaInsets();
+  // Inside a tab, the tab bar already sits above the system navigation bar.
+  const inTabs = useContext(BottomTabBarHeightContext) !== undefined;
+  // The keyboard's position is on the screen, this view's frame below the header: the offset squares them.
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.set(e.contentOffset.y);
@@ -54,10 +60,11 @@ export function Screen({
   }, [onRefresh]);
 
   return (
-    // iOS needs padding to keep focused fields and the footer above the keyboard; Android resizes
-    // the window itself (adjustResize), so no extra behaviour there.
+    // Padding keeps focused fields and the footer above the keyboard. Android draws edge to edge, so
+    // the window no longer shrinks for the keyboard (adjustResize): this view does it on both platforms.
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
+      keyboardVerticalOffset={header ? headerHeight : 0}
       // Without a header the status-bar inset sits outside the scroll view, so scrolled content stops
       // below the status bar instead of running under the clock.
       style={{ flex: 1, backgroundColor: colors.background, paddingTop: header ? 0 : insets.top }}
@@ -86,7 +93,8 @@ export function Screen({
             alignItems: 'center',
             paddingTop: spacing.xl,
             paddingHorizontal: spacing.xl,
-            paddingBottom: spacing.xl,
+            // Without a footer, the last content clears the system navigation bar.
+            paddingBottom: spacing.xl + (footer || inTabs ? 0 : insets.bottom),
           }}
         >
           <View style={{ width: '100%', maxWidth: MAX_CONTENT_WIDTH, flexGrow: 1 }}>{children}</View>

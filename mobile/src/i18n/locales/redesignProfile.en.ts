@@ -12,7 +12,7 @@ const redesignProfileEn = {
       done: 'Profile complete',
       hint: 'Each detail makes the comparisons more precise.',
       a11y: 'Profile completed: {{done}} of {{total}} details.',
-      items: { name: 'Name', height: 'Height', sex: 'Standards' },
+      items: { name: 'Name', height: 'Height', sex: 'Sex' },
     },
     groups: {
       explore: 'Explore',

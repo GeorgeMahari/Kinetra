@@ -4,9 +4,12 @@
  * - console: kept in memory and logged (development and tests; refused in production).
  * - resend: Resend's HTTPS API (Edge Functions cannot open SMTP ports 25/587). The key comes only
  *   from the RESEND_API_KEY secret. The sender's domain must be verified in Resend.
+ * - smtp: a mailbox over SMTP with implicit TLS on port 465 (Gmail with an app password, from the
+ *   SMTP_USER and SMTP_PASSWORD secrets). Free, no domain needed; Gmail allows about 500 a day.
  */
 import { getSettings } from "./config.ts";
 import { AppError } from "./errors.ts";
+import { sendSmtp } from "./smtp.ts";
 
 export interface OutgoingEmail {
   to: string;
@@ -51,6 +54,11 @@ async function deliverResend(message: OutgoingEmail): Promise<void> {
   await resp.body?.cancel();
 }
 
+async function deliverSmtp(message: OutgoingEmail): Promise<void> {
+  const s = getSettings();
+  await sendSmtp({ ...s.smtp, from: s.emailFrom, to: message.to, subject: message.subject, body: message.body });
+}
+
 export function emailAvailable(): boolean {
   return getSettings().emailBackend !== "disabled";
 }
@@ -74,6 +82,7 @@ export function sendEmail(message: OutgoingEmail): void {
     console.info(`DEV EMAIL to=${message.to} subject=${message.subject}\n${message.body}`);
     return;
   }
-  const p = deliverResend(message).catch((e) => console.error(`Email delivery failed subject=${message.subject}`, String(e)));
+  const deliver = s.emailBackend === "smtp" ? deliverSmtp : deliverResend;
+  const p = deliver(message).catch((e) => console.error(`Email delivery failed subject=${message.subject}`, String(e)));
   inBackground(p);
 }

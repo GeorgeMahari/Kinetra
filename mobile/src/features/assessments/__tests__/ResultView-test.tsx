@@ -43,12 +43,11 @@ describe('ResultView', () => {
     await render(themed(<ResultView result={COOPER} />));
     expect(screen.getByTestId('value-vo2max_estimated')).toHaveTextContent('44.6 mL/kg/min');
     expect(screen.getByTestId('provenance-estimated')).toHaveTextContent('Estimated');
-    expect(screen.getByTestId('provenance-measured')).toBeTruthy();
-    expect(screen.getByTestId('interpretation-vo2max_estimated')).toHaveTextContent(
-      'Compared with men aged 30-39 in the FRIEND reference: between the 50th and 75th percentiles.',
-    );
-    // The FRIEND band is drawn as its eight percentile bands, the person's one active.
-    expect(screen.getByTestId('bands-vo2max_estimated')).toHaveProp('accessibilityLabel', expect.stringContaining('p50–75: step 5 of 8'));
+    // Only an estimate is flagged; a measured value carries no badge.
+    expect(screen.queryByTestId('provenance-measured')).toBeNull();
+    expect(screen.getByTestId('interpretation-vo2max_estimated')).toHaveTextContent('Compared with men aged 30-39: average.');
+    // FRIEND's percentile bands are shown on the plain five-step scale, the person's step active.
+    expect(screen.getByTestId('bands-vo2max_estimated')).toHaveProp('accessibilityLabel', expect.stringContaining('Average: step 3 of 5'));
     expect(screen.getByTestId('result-headline')).toHaveTextContent('44.6');
     // Sources open on demand.
     expect(screen.queryByText('Kaminsky LA et al. 2015')).toBeNull();
@@ -100,8 +99,11 @@ describe('ResultView', () => {
     };
     await render(themed(<ResultView result={sitReach} />));
     expect(screen.getByTestId('interpretation-sit_reach_cm')).toHaveTextContent(
-      'Percentile 75: better than about 75% of men aged 20-24.',
+      'Compared with men aged 20-24: above average.',
     );
+    // Percentiles stay behind the scenes: the person sees a plain step, not "percentile 75".
+    expect(screen.getByTestId('bands-sit_reach_cm')).toHaveProp('accessibilityLabel', expect.stringContaining('Above average: step 4 of 5'));
+    expect(screen.queryByText(/percentile/i)).toBeNull();
     expect(screen.getByText(/Approximate norm/)).toBeTruthy();
   });
 

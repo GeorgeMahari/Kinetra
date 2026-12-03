@@ -1,6 +1,6 @@
 import i18n from '@/i18n';
 
-import { groupByCategory, normalise, searchCatalogue, type CatalogueItem } from '../activitySearch';
+import { groupByLetter, normalise, searchCatalogue, type CatalogueItem } from '../activitySearch';
 
 const CATALOGUE: CatalogueItem[] = [
   { code: 'running', category: 'endurance' },
@@ -56,8 +56,22 @@ describe('searchCatalogue', () => {
   });
 });
 
-describe('groupByCategory', () => {
-  it('groups in the order categories first appear', () => {
-    expect(groupByCategory(CATALOGUE).map((g) => g.category)).toEqual(['endurance', 'team', 'combat', 'strength', 'racket']);
+describe('groupByLetter', () => {
+  const nameIn = (lng: string) => (code: string) => i18n.t(`sports.${code}` as 'sports.other', { lng });
+  const withOther = [...CATALOGUE, { code: 'other', category: 'mixed' } as CatalogueItem];
+
+  it('sorts A to Z under each first letter, with Other last and unlettered', () => {
+    const groups = groupByLetter(withOther, nameIn('en'), 'en');
+    expect(groups.map((g) => g.letter)).toEqual(['G', 'I', 'M', 'R', 'S', 'T', null]);
+    expect(codes(groups.find((g) => g.letter === 'T')!.items)).toEqual(['table_tennis', 'tennis']);
+    expect(codes(groups[groups.length - 1]!.items)).toEqual(['other']);
+  });
+
+  it('follows the language: Romanian names and their own letters', () => {
+    const groups = groupByLetter(withOther, nameIn('ro'), 'ro');
+    const letters = groups.map((g) => g.letter);
+    expect(letters).toContain('Î');
+    expect(letters.indexOf('I')).toBeLessThan(letters.indexOf('Î'));
+    expect(letters[letters.length - 1]).toBeNull();
   });
 });

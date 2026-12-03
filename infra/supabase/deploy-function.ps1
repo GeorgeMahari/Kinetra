@@ -8,8 +8,12 @@
 #   SUPABASE_ACCESS_TOKEN    a scoped personal access token for this project
 #                            (supabase.com > Account > Access Tokens; permissions: Edge Functions write,
 #                            Secrets write, on project vrdwcgzcgukzmyzyuedm only)
-#   RESEND_API_KEY           optional. Resend > API Keys, "Sending access", with a sender domain
-#                            verified in Resend. Without it, email is disabled (see below).
+#   SMTP_USER, SMTP_PASSWORD optional (or KINETRA_SMTP_PASSWORD with KINETRA_SMTP_USER in
+#                            infra\public\.env.public). A Gmail address and a Google app password (Google Account >
+#                            Security > 2-Step Verification > App passwords). Email then goes out
+#                            through Gmail, and accounts must confirm their email with a code (D58).
+#   RESEND_API_KEY           optional, instead of SMTP. Resend > API Keys, "Sending access", with a
+#                            sender domain verified in Resend. Without either, email is disabled.
 #   KINETRA_JWT_SECRET       the same secret as the Python API, so existing sign-ins stay valid
 #   KINETRA_APP_DB_PASSWORD  the kinetra_app database password (created by apply-security.ps1)
 # Node.js (npx) runs a pinned Supabase CLI; Docker is not needed for a deploy.
@@ -35,12 +39,40 @@ function Get-Secret([string]$Name) {
     return $v
 }
 
-# Email is optional. Without RESEND_API_KEY the function runs with KINETRA_EMAIL_BACKEND=disabled:
+# Email is optional. Without SMTP or RESEND_API_KEY the function runs with KINETRA_EMAIL_BACKEND=disabled:
 # the app works, and verification codes, password reset and parental consent answer 503
 # email_unavailable. Setting the key later and deploying again turns email on.
-$resendKey = [Environment]::GetEnvironmentVariable('RESEND_API_KEY', 'Process')
-if (-not $resendKey) { $resendKey = [Environment]::GetEnvironmentVariable('RESEND_API_KEY', 'User') }
-if ($resendKey) {
+function Get-Optional([string]$Name) {
+    $v = [Environment]::GetEnvironmentVariable($Name, 'Process')
+    if (-not $v) { $v = [Environment]::GetEnvironmentVariable($Name, 'User') }
+    return $v
+}
+$resendKey = Get-Optional 'RESEND_API_KEY'
+$smtpUser = Get-Optional 'SMTP_USER'
+$smtpPassword = Get-Optional 'SMTP_PASSWORD'
+# The names the Python backend used: the app password in KINETRA_SMTP_PASSWORD (user environment) and
+# the address in infra\public\.env.public (KINETRA_SMTP_USER).
+if (-not $smtpPassword) { $smtpPassword = Get-Optional 'KINETRA_SMTP_PASSWORD' }
+if ($smtpPassword -and -not $smtpUser) {
+    $smtpUser = Get-Optional 'KINETRA_SMTP_USER'
+    $publicEnv = Join-Path $Root 'infra\public\.env.public'
+    if (-not $smtpUser -and (Test-Path $publicEnv)) {
+        $line = Select-String -Path $publicEnv -Pattern '^KINETRA_SMTP_USER=(.+)$' | Select-Object -First 1
+        if ($line) { $smtpUser = $line.Matches[0].Groups[1].Value.Trim() }
+    }
+}
+if ($smtpUser -and $smtpPassword) {
+    # Gmail sends only as the signed-in account, so the sender is that address.
+    if ($smtpUser -notmatch '^[^@\s<>]+@[^@\s<>]+$') { throw "SMTP_USER '$smtpUser' is not an email address." }
+    $emailSecrets = [ordered]@{
+        KINETRA_EMAIL_BACKEND              = 'smtp'
+        SMTP_USER                          = $smtpUser
+        SMTP_PASSWORD                      = $smtpPassword
+        KINETRA_EMAIL_FROM                 = "Kinetra <$smtpUser>"
+        KINETRA_REQUIRE_EMAIL_VERIFICATION = 'true'
+    }
+    Write-Host "Email through Gmail SMTP as $smtpUser; accounts must confirm their email."
+} elseif ($resendKey) {
     if (-not $EmailFrom) {
         . "$PSScriptRoot\common.ps1"
         $EmailFrom = (Get-SupabaseSettings)['KINETRA_EMAIL_FROM']
@@ -53,10 +85,13 @@ if ($resendKey) {
     if ($fromDomain -in 'gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com', 'proton.me', 'protonmail.com') {
         throw "Resend cannot send from $fromDomain. Pass -EmailFrom 'Kinetra <no-reply@your-domain>' with a domain verified in Resend."
     }
-    $emailSecrets = [ordered]@{ KINETRA_EMAIL_BACKEND = 'resend'; RESEND_API_KEY = $resendKey; KINETRA_EMAIL_FROM = $EmailFrom }
+    $emailSecrets = [ordered]@{
+        KINETRA_EMAIL_BACKEND = 'resend'; RESEND_API_KEY = $resendKey; KINETRA_EMAIL_FROM = $EmailFrom
+        KINETRA_REQUIRE_EMAIL_VERIFICATION = 'true'
+    }
 } else {
-    Write-Host 'RESEND_API_KEY is not set: deploying with email disabled.'
-    $emailSecrets = [ordered]@{ KINETRA_EMAIL_BACKEND = 'disabled' }
+    Write-Host 'No SMTP_USER/SMTP_PASSWORD or RESEND_API_KEY: deploying with email disabled.'
+    $emailSecrets = [ordered]@{ KINETRA_EMAIL_BACKEND = 'disabled'; KINETRA_REQUIRE_EMAIL_VERIFICATION = 'false' }
 }
 # The token from the environment wins; without it the CLI uses the login saved by `supabase login`.
 $token = [Environment]::GetEnvironmentVariable('SUPABASE_ACCESS_TOKEN', 'User')

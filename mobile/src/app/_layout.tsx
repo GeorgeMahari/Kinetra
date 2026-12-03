@@ -58,6 +58,8 @@ function RootNavigator({ cacheRestored }: { cacheRestored: boolean }) {
   const signedIn = status === 'signedIn';
   // Ages 14-15 before a parent agrees: only the waiting screen exists (the API refuses the rest too).
   const awaitingParent = signedIn && user?.parental_consent === 'pending';
+  // Before the email is confirmed with its code (D58): only the code screen exists.
+  const awaitingEmail = signedIn && !awaitingParent && user?.email_verification_required === true;
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -70,11 +72,14 @@ function RootNavigator({ cacheRestored }: { cacheRestored: boolean }) {
           <Stack.Screen name="sign-up" />
           <Stack.Screen name="forgot-password" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && !awaitingParent}>
+        <Stack.Protected guard={signedIn && !awaitingParent && !awaitingEmail}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>
         <Stack.Protected guard={awaitingParent}>
           <Stack.Screen name="parental-consent" />
+        </Stack.Protected>
+        <Stack.Protected guard={awaitingEmail}>
+          <Stack.Screen name="confirm-email" />
         </Stack.Protected>
         {/* Design-system reference; never registered in production builds. */}
         <Stack.Protected guard={__DEV__}>
