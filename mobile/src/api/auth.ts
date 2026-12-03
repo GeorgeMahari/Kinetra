@@ -23,6 +23,8 @@ export interface Me {
   id: string;
   email: string;
   email_verified: boolean;
+  /** The account must confirm its email with a code before anything else (D58). */
+  email_verification_required?: boolean;
   preferred_locale: Language;
   created_at: string;
   /** 'pending' = locked until a parent consents (ages 14-15). */

@@ -111,6 +111,11 @@ export function AuthProvider({
       try {
         return await send();
       } catch (err) {
+        // The server asks for the email code (D58) while this phone still shows the app: reload the
+        // profile so the code screen takes over, then report the refusal as usual.
+        if (err instanceof ApiError && err.code === 'email_unverified') {
+          await apiRequest<Me>('/me', { token: accessToken.current }).then(applyUser, () => undefined);
+        }
         if (!(err instanceof ApiError) || err.status !== 401) throw err;
         let renewed = false;
         try {
@@ -126,7 +131,7 @@ export function AuthProvider({
         return send();
       }
     },
-    [renew, clearSession],
+    [renew, clearSession, applyUser],
   );
 
   const loadUser = useCallback(async () => {

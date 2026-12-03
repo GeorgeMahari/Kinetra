@@ -85,6 +85,10 @@ const en = {
     verifyCardTitle: 'Email not verified',
     verifyCardBody: 'Verify your email so you can recover your account.',
     verifyNow: 'Verify now',
+    confirmTitle: 'Confirm your email',
+    confirmBody: 'We sent a 6-digit code to {{email}}. Enter it to continue.',
+    confirmSpam: 'Not there? Check Spam, or send a new code. A code works for 15 minutes.',
+    confirmSent: 'A new code is on its way to {{email}}.',
     verified: 'Verified',
     invalidCodeFormat: 'Enter the 6 digits from the email.',
     sessionExpired: 'Your session has expired. Please sign in again.',
@@ -331,6 +335,7 @@ const en = {
     invalid_refresh_token: 'Your session has expired. Please sign in again.',
     invalid_code: 'That code is wrong or has expired. Request a new one if needed.',
     payload_too_large: 'That request was too large.',
+    email_unverified: 'Confirm your email with the code we sent before continuing.',
     email_unavailable: 'Kinetra can’t send emails right now, so this can’t be done yet. Everything else in the app still works.',
   },
   home: {

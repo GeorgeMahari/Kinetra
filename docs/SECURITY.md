@@ -88,9 +88,11 @@ it is deliberately not applied. Re-check when Expo publishes updated tooling.
 
 - **Registration** reveals whether an email exists (409). This is a usual trade-off for a clear sign-up
   experience. A production version could switch to a verification email.
-- **Email is disabled** in production for now. Verification and password reset exist: 6-digit codes
-  stored as HMACs, 15-minute expiry, 5 attempts, single use, and a reset revokes all sessions. While
-  email is off they answer `503 email_unavailable`, and 14- and 15-year-olds cannot register.
+- **Email** goes out through a Gmail account over SMTP (D58), about 500 messages a day. Verification
+  and password reset use 6-digit codes stored as HMACs, 15-minute expiry, 5 attempts, single use, and a
+  reset revokes all sessions. An account must confirm its email before it can use the app. If email is
+  switched off, these flows answer `503 email_unavailable`, nobody is asked for a code, and 14- and
+  15-year-olds cannot register.
 - **Forgot-password timing:** it answers identically for known and unknown emails, but sending real mail
   takes longer. Before launch, move sending to a background task, so timing reveals nothing.
 - **Web client** stores the refresh token in sessionStorage. It is a development preview only. A

@@ -575,3 +575,18 @@ From a tester's walkthrough of the first run:
 - **A to Z.** The sport picker (first-run questionnaire and sport profile) lists sports alphabetically in
   the app's language, under letter headings ("A ———"), instead of by category. Romanian Î and Ș keep their
   own letters; "Other" is not a sport name, so it closes the list without a letter. Search still filters.
+
+### D58 — Email through Gmail; an account must confirm its email with a code (2026-12-03)
+
+- **Sending.** George chose zero cost and no domain, so email goes out through his Gmail account over
+  SMTP with a Google app password (`KINETRA_EMAIL_BACKEND=smtp`, secrets `SMTP_USER` and `SMTP_PASSWORD`,
+  only in Supabase and in his user environment). Edge Functions block ports 25 and 587, so the client
+  (`core/smtp.ts`, no dependency) uses implicit TLS on 465. Gmail allows about 500 messages a day and
+  sends only as the signed-in address, so the sender is "Kinetra <that address>".
+- **Confirmation is required.** With `KINETRA_REQUIRE_EMAIL_VERIFICATION=true` (set by the deploy script
+  whenever email works), every route that touches personal data answers 403 `email_unverified` until the
+  6-digit code is confirmed; account routes (`/me`, the code, sign-out, delete, export) stay open. The app
+  shows only the code screen (`confirm-email`) until then. Sign-up sends the first code; an older
+  unconfirmed account gets one when the screen first opens.
+- **No lock-out by outage.** The rule applies only while email can be sent: with email disabled, nobody
+  is asked for a code.

@@ -86,6 +86,10 @@ const ro: TranslationResources = {
     verifyCardTitle: 'Email neverificat',
     verifyCardBody: 'Verifică-ți emailul ca să-ți poți recupera contul.',
     verifyNow: 'Verifică acum',
+    confirmTitle: 'Confirmă adresa de email',
+    confirmBody: 'Ți-am trimis un cod din 6 cifre la {{email}}. Introdu-l ca să continui.',
+    confirmSpam: 'Nu l-ai primit? Uită-te și în Spam sau cere un cod nou. Un cod e valabil 15 minute.',
+    confirmSent: 'Un cod nou e pe drum spre {{email}}.',
     verified: 'Verificat',
     invalidCodeFormat: 'Introdu cele 6 cifre din email.',
     sessionExpired: 'Sesiunea a expirat. Te rugăm să te autentifici din nou.',
@@ -332,6 +336,7 @@ const ro: TranslationResources = {
     invalid_refresh_token: 'Sesiunea a expirat. Te rugăm să te autentifici din nou.',
     invalid_code: 'Codul este greșit sau a expirat. Cere unul nou dacă e nevoie.',
     payload_too_large: 'Cererea a fost prea mare.',
+    email_unverified: 'Confirmă-ți emailul cu codul trimis înainte să continui.',
     email_unavailable: 'Kinetra nu poate trimite emailuri momentan, așa că acest pas nu se poate face încă. Restul aplicației funcționează.',
   },
   home: {

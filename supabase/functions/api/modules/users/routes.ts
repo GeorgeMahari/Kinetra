@@ -5,7 +5,7 @@ import { verifyPassword } from "../../core/security.ts";
 import { todayUtc } from "../../core/values.ts";
 import * as v from "../../core/validation.ts";
 import { ageOn } from "../../shared/age.ts";
-import { currentUser, userAllowPending, userOf } from "../auth/deps.ts";
+import { currentUser, mustVerifyEmail, userAllowPending, userOf } from "../auth/deps.ts";
 import { exportData } from "./export.ts";
 import { getUser, type User } from "./repo.ts";
 
@@ -17,6 +17,8 @@ export function toMe(user: User) {
     id: user.id,
     email: user.email,
     email_verified: user.email_verified_at !== null,
+    // The app shows only the code screen until this is false (D58).
+    email_verification_required: mustVerifyEmail(user),
     preferred_locale: user.preferred_locale,
     created_at: user.created_at,
     parental_consent: user.parental_consent_status,

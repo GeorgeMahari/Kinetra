@@ -2,7 +2,7 @@
 import { emailAvailable, requireEmail } from "../../core/email.ts";
 import { route, validate } from "../../core/http.ts";
 import * as v from "../../core/validation.ts";
-import { currentUser, enforceLimit, userOf } from "./deps.ts";
+import { enforceLimit, userAllowPending, userOf } from "./deps.ts";
 import * as recovery from "./recovery.ts";
 import * as service from "./service.ts";
 
@@ -72,7 +72,7 @@ route({
 });
 
 route({
-  method: "POST", path: "/api/v1/auth/email/verify/request", status: 204, deps: [currentUser],
+  method: "POST", path: "/api/v1/auth/email/verify/request", status: 204, deps: [userAllowPending],
   handler: async (ctx) => {
     const user = userOf(ctx);
     requireEmail();
@@ -82,7 +82,7 @@ route({
 });
 
 route({
-  method: "POST", path: "/api/v1/auth/email/verify/confirm", status: 204, deps: [currentUser],
+  method: "POST", path: "/api/v1/auth/email/verify/confirm", status: 204, deps: [userAllowPending],
   handler: async (ctx) => {
     const body = validate((p) => p.body(ctx, CodeIn));
     const user = userOf(ctx);
