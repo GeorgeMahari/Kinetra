@@ -12,7 +12,7 @@ const redesignProfileRu = {
       done: 'Профиль заполнен',
       hint: 'Каждая деталь делает сравнения точнее.',
       a11y: 'Профиль заполнен: {{done}} из {{total}}.',
-      items: { name: 'Имя', height: 'Рост', sex: 'Нормы' },
+      items: { name: 'Имя', height: 'Рост', sex: 'Пол' },
     },
     groups: {
       explore: 'Исследовать',

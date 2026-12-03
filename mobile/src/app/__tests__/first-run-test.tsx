@@ -47,7 +47,7 @@ it('asks who you are, then your sport profile, and only then shows the tests', a
   await fireEvent.changeText(screen.getByTestId('start-height'), '178');
   expect(screen.getByTestId('start-about-next')).toBeDisabled();
   await fireEvent.changeText(screen.getByTestId('start-name'), ' George ');
-  await fireEvent.press(await screen.findByText('Men'));
+  await fireEvent.press(await screen.findByText('Male'));
   await fireEvent.press(screen.getByTestId('start-about-next'));
   await waitFor(() => expect(updateProfile).toHaveBeenCalledWith({ display_name: 'George', sex_for_norms: 'male', height_cm: 178 }));
 
@@ -144,7 +144,7 @@ it('keeps what was typed when going back, and Back from the first question retur
   expect(await screen.findByTestId('start-name')).toHaveProp('value', 'Ana');
   expect(screen.getByTestId('start-height')).toHaveProp('value', '165');
 
-  await fireEvent.press(await screen.findByText('Women'));
+  await fireEvent.press(await screen.findByText('Female'));
   await fireEvent.press(screen.getByTestId('start-about-next'));
   expect(await screen.findByText('What would you like to focus on?')).toBeTruthy();
   // Back from the first question: About again, not the questionnaire's intro.
