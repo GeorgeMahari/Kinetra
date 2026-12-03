@@ -281,7 +281,9 @@ export function SportsStep({
         renderItem={(s) => {
           const selected = chosen.some((c) => c.code === s.code);
           return (
-            <View style={{ minWidth: '47%', flexGrow: 1 }}>
+            // One sport a row: with its icon and the check box, two columns left too little room and
+            // broke names mid-word ("Badmin-ton").
+            <View style={{ width: '100%' }}>
               <OptionCard
                 testID={`sport-${s.code}`}
                 multi
