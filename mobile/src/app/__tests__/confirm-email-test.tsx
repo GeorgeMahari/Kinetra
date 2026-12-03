@@ -55,7 +55,7 @@ function api(url: string, init?: RequestInit): Promise<Response> {
   if (method === 'POST' && path === '/auth/register') return json(TOKENS, 201);
   if (method === 'POST' && (path === '/auth/login' || path === '/auth/refresh')) return json(TOKENS);
   if (path === '/me') return json(me());
-  if (method === 'POST' && path === '/auth/email/verify/request') {
+  if (method === 'POST' && path.startsWith('/auth/email/verify/request')) {
     sent.push(path);
     return Promise.resolve({ ok: true, status: 204, json: () => Promise.resolve(null) } as Response);
   }
@@ -94,8 +94,8 @@ it('after sign-up only the code screen shows; a wrong code is refused, the right
 
   await waitFor(() => expect(screen).toHavePathname('/confirm-email'));
   expect(await screen.findByTestId('confirm-body')).toHaveTextContent(/ana@example\.com/);
-  // Registration already sent the first code: the screen does not send a second one.
-  expect(sent).toEqual([]);
+  // On opening, the screen asks only for a code if none is valid (sign-up's still is, server-side).
+  await waitFor(() => expect(sent).toEqual(['/auth/email/verify/request?if_none=1']));
 
   await fireEvent.changeText(screen.getByTestId('confirm-code'), '000000');
   await fireEvent.press(screen.getByTestId('confirm-submit'));
@@ -104,9 +104,10 @@ it('after sign-up only the code screen shows; a wrong code is refused, the right
   await fireEvent.changeText(screen.getByTestId('confirm-code'), '123456');
   await fireEvent.press(screen.getByTestId('confirm-submit'));
   await waitFor(() => expect(screen).toHavePathname('/today'));
-});
+  // The first test here transforms the whole route tree; on a cold cache that alone takes ~15 s.
+}, 60_000);
 
-it('an older unconfirmed account gets a code when the screen opens, and can ask for a new one', async () => {
+it('the screen asks for a code on opening (if none is valid), and can ask for a new one', async () => {
   createdAt = '2026-11-01T10:00:00Z';
   await tokenStorage.set('r');
   await renderRouter(APP_DIR, { initialUrl: '/' });
@@ -115,7 +116,7 @@ it('an older unconfirmed account gets a code when the screen opens, and can ask 
 
   await fireEvent.press(screen.getByTestId('confirm-resend'));
   expect(await screen.findByTestId('confirm-message')).toHaveTextContent(/new code is on its way/);
-  expect(sent).toHaveLength(2);
+  expect(sent).toEqual(['/auth/email/verify/request?if_none=1', '/auth/email/verify/request']);
 });
 
 it('a confirmed account never sees the code screen', async () => {

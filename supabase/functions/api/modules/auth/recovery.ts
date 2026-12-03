@@ -10,7 +10,7 @@ import { AppError } from "../../core/errors.ts";
 import { hashPassword } from "../../core/security.ts";
 import { nowUtc, toDb } from "../../core/values.ts";
 import { getUserByEmail, type User } from "../users/repo.ts";
-import { consume, issue, type Purpose } from "./codes.ts";
+import { consume, hasLiveCode, issue, type Purpose } from "./codes.ts";
 import { passwordProblems } from "./passwords.ts";
 
 const TEXT: Record<string, Record<Purpose, [string, string]>> = {
@@ -65,8 +65,13 @@ function send(user: User, purpose: Purpose, code: string): void {
 
 const invalidCode = () => new AppError("invalid_code", "The code is wrong or has expired.", 400);
 
-export async function requestEmailVerification(db: Db, user: User): Promise<void> {
+/**
+ * Sends a new verification code. With `onlyIfNone` (the app opening its code screen) nothing is sent
+ * while a valid code exists: reopening the app must not void the code already in the inbox.
+ */
+export async function requestEmailVerification(db: Db, user: User, onlyIfNone = false): Promise<void> {
   if (user.email_verified_at !== null) return;
+  if (onlyIfNone && (await hasLiveCode(db, user.id, "verify_email"))) return;
   send(user, "verify_email", await issue(db, user.id, "verify_email"));
 }
 

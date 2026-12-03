@@ -586,7 +586,8 @@ From a tester's walkthrough of the first run:
 - **Confirmation is required.** With `KINETRA_REQUIRE_EMAIL_VERIFICATION=true` (set by the deploy script
   whenever email works), every route that touches personal data answers 403 `email_unverified` until the
   6-digit code is confirmed; account routes (`/me`, the code, sign-out, delete, export) stay open. The app
-  shows only the code screen (`confirm-email`) until then. Sign-up sends the first code; an older
-  unconfirmed account gets one when the screen first opens.
+  shows only the code screen (`confirm-email`) until then. Sign-up sends the first code. On opening, the
+  screen asks with `if_none=1`: the server sends a code only if no usable one exists, so reopening the
+  app (Android may close it while the person reads the email) never voids the code in the inbox.
 - **No lock-out by outage.** The rule applies only while email can be sent: with email disabled, nobody
   is asked for a code.

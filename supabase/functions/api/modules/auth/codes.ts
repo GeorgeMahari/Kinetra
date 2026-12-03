@@ -26,6 +26,14 @@ export async function issue(db: Db, userId: string, purpose: Purpose): Promise<s
   return code;
 }
 
+/** True while a usable code of this purpose exists: unused, unexpired, not locked by wrong guesses. */
+export async function hasLiveCode(db: Db, userId: string, purpose: Purpose): Promise<boolean> {
+  const rows = await db.sql`SELECT 1 FROM auth_codes WHERE user_id = ${userId} AND purpose = ${purpose}
+                            AND used_at IS NULL AND expires_at > ${toDb(nowUtc())}
+                            AND attempts < ${getSettings().codeMaxAttempts} LIMIT 1`;
+  return rows.length > 0;
+}
+
 /** True if `code` is the current valid code (it is then used up). Wrong guesses are counted. */
 export async function consume(db: Db, userId: string, purpose: Purpose, code: string): Promise<boolean> {
   const now = nowUtc();

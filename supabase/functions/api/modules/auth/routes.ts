@@ -77,7 +77,8 @@ route({
     const user = userOf(ctx);
     requireEmail();
     await enforceLimit(ctx.db, `verify-send:${user.id}`);
-    await recovery.requestEmailVerification(ctx.db, user);
+    // ?if_none=1: the app opening its code screen; keeps a code that is still valid (D58).
+    await recovery.requestEmailVerification(ctx.db, user, ctx.url.searchParams.get("if_none") === "1");
   },
 });
 

@@ -1,8 +1,8 @@
 /**
  * Shown instead of the app until the account's email is confirmed with the 6-digit code (D58). The API
  * refuses everything else as well. This screen can check a code, send a new one, or sign out.
- * Registration has just sent a code; an older account opening the app for the first time since the
- * rule began gets one sent here, once.
+ * Registration has just sent a code; on opening, the screen asks for one only if no valid code exists
+ * (`if_none=1`), so reopening the app never voids the code already in the inbox.
  */
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -20,9 +20,6 @@ import { TextField } from '@/components/forms/TextField';
 import { useTheme } from '@/design-system/ThemeProvider';
 
 type Message = { tone: 'error' | 'success' | 'info'; message: string } | null;
-
-/** Registration sends the first code itself; within this window the screen does not send another. */
-const JUST_REGISTERED_MS = 5 * 60_000;
 
 export default function ConfirmEmail() {
   const { t } = useTranslation();
@@ -44,13 +41,13 @@ export default function ConfirmEmail() {
     }
   };
 
-  // An account made before this rule never got a code: send one when the screen first opens.
+  // An account made before this rule never got a code: ask for one when the screen opens. The server
+  // sends nothing while a valid code exists (sign-up's, or one sent before the app was closed).
   const sentOnOpen = useRef(false);
   useEffect(() => {
     if (!user || sentOnOpen.current) return;
     sentOnOpen.current = true;
-    if (Date.now() - new Date(user.created_at).getTime() < JUST_REGISTERED_MS) return;
-    request('/auth/email/verify/request', { method: 'POST' }).catch((err: unknown) =>
+    request('/auth/email/verify/request?if_none=1', { method: 'POST' }).catch((err: unknown) =>
       setMsg({ tone: 'error', message: errorMessage(t, err) }),
     );
   }, [user, request, t]);
