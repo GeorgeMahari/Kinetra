@@ -591,3 +591,13 @@ From a tester's walkthrough of the first run:
   app (Android may close it while the person reads the email) never voids the code in the inbox.
 - **No lock-out by outage.** The rule applies only while email can be sent: with email disabled, nobody
   is asked for a code.
+
+### D59 — Accounts made before 3 December 2026 are not asked for the code (2026-12-07)
+
+- **Why.** Five tester accounts were made on build 8 or older, whose app has no code screen. Under D58
+  they would see only errors (one already did, on 4 December).
+- **Rule.** `mustVerifyEmail` applies only to accounts created on or after 2026-12-03 00:00 UTC, the day
+  D58 went live. Older accounts keep `email_verified_at` empty and are not marked confirmed, so the
+  database still tells who really confirmed.
+- **They can still confirm.** Settings shows "Confirm your email" to any unconfirmed account (the
+  `verify-email` screen, in every build since 13 November); confirming sets `email_verified_at` as usual.

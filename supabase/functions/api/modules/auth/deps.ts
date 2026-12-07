@@ -33,11 +33,18 @@ export async function userAllowPending(ctx: Ctx): Promise<void> {
 }
 
 /**
- * True while this account still has to confirm its email with a code (D58): only when that rule is on
- * and email can actually be sent, so an email outage never locks anyone out.
+ * Accounts made before the code was required (D58 went live on 3 December 2026) are never locked out
+ * (D59): their apps may lack the code screen. They can still confirm from Settings.
  */
-export function mustVerifyEmail(user: Pick<User, "email_verified_at">): boolean {
-  return getSettings().requireEmailVerification && emailAvailable() && user.email_verified_at === null;
+const VERIFICATION_REQUIRED_FROM_US = BigInt(Date.parse("2026-12-03T00:00:00Z")) * 1000n;
+
+/**
+ * True while this account still has to confirm its email with a code (D58): only when that rule is on,
+ * email can actually be sent (an email outage never locks anyone out) and the account is new enough (D59).
+ */
+export function mustVerifyEmail(user: Pick<User, "email_verified_at" | "created_at">): boolean {
+  return getSettings().requireEmailVerification && emailAvailable() && user.email_verified_at === null &&
+    user.created_at.epochMicros() >= VERIFICATION_REQUIRED_FROM_US;
 }
 
 /**
