@@ -135,11 +135,16 @@ def main(base: str) -> int:
             # D58: a new account sees no data until its email is confirmed. Nobody reads the code sent to
             # @example.com, so after checking the lock the script confirms its own two accounts directly.
             status, body = call(base, "PATCH", "/me/profile", a, {"height_cm": 170})
-            check("unconfirmed email: data routes refused", status == 403 and body["error"]["code"] == "email_unverified")
+            check(
+                "unconfirmed email: data routes refused",
+                status == 403 and body["error"]["code"] == "email_unverified",
+            )
             user_b = call(base, "GET", "/me", b)[1]["id"]
             confirm_emails([user_a, user_b])
             status, me = call(base, "GET", "/me", a)
-            check("confirmed email: account unlocked", status == 200 and not me["email_verification_required"])
+            check(
+                "confirmed email: account unlocked", status == 200 and not me["email_verification_required"]
+            )
         status, me = call(base, "PATCH", "/me/profile", a, {"sex_for_norms": "male", "height_cm": 176})
         check("update profile", status == 200 and me["profile"]["height_cm"] == 176)
 
