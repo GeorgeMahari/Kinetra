@@ -6,12 +6,13 @@ What it does, with two throwaway accounts (smoke-<random>@example.com):
 register, login, token refresh, profile update, onboarding (several related tables), create /
 read / list / delete test results, per-user isolation (the second account cannot see, list or delete
 the first one's data), data still there after a new sign-in, and a direct database check that the
-rows exist with the right owner. At the end both accounts are deleted through the API (the
+rows exist with the right owner. Where email confirmation is required (D58), it checks that a new
+account is locked, then marks its own two accounts confirmed in the database. At the end both accounts are deleted through the API (the
 account-deletion endpoint), and the script checks that none of their rows are left.
 
 The database check reads KINETRA_DB_HOST, KINETRA_DB_PORT, KINETRA_DB_USER, KINETRA_DB_NAME,
 KINETRA_DB_SSLMODE and KINETRA_DB_PASSWORD from the environment (the API's settings). Nothing else
-in the database is read or changed. Exit code 0 only when every step passed.
+in the database is read, and only the script's own accounts are changed. Exit code 0 only when every step passed.
 """
 
 import json
@@ -85,10 +86,28 @@ def register(base: str) -> tuple[str, dict[str, Any]]:
     return email, body
 
 
+def confirm_emails(user_ids: list[str]) -> None:
+    """Marks the script's own throwaway accounts confirmed, as a correct code would (D58)."""
+    engine = create_engine(database_url(), connect_args={"connect_timeout": 15})
+    with engine.begin() as conn:
+        n = conn.execute(
+            text(
+                "UPDATE users SET email_verified_at = now(), updated_at = now()"
+                " WHERE id = ANY(CAST(:ids AS uuid[])) AND email LIKE 'smoke-%@example.com'"
+            ),
+            {"ids": user_ids},
+        ).rowcount
+    check("database: the two smoke accounts marked confirmed", n == len(user_ids))
+
+
 def main(base: str) -> int:
     base = base.rstrip("/")
     if not base.startswith(("http://", "https://")):
         sys.exit("The API base URL must start with http:// or https://")
+    local_api = base.split("//", 1)[1].startswith(("127.0.0.1", "localhost"))
+    if not local_api and not os.environ.get("KINETRA_DB_HOST"):
+        # Otherwise the database checks would silently read the local Docker database.
+        sys.exit("A remote API needs its database: set KINETRA_DB_HOST and the other KINETRA_DB_* variables.")
     status, body = call(base, "GET", "/health/ready")
     if not check("API ready and database reachable", status == 200 and body["database"] == "ok"):
         return 1
@@ -112,6 +131,15 @@ def main(base: str) -> int:
         status, me = call(base, "GET", "/me", a)
         check("read own account", status == 200 and me["email"] == email_a)
         user_a = me["id"]
+        if me["email_verification_required"]:
+            # D58: a new account sees no data until its email is confirmed. Nobody reads the code sent to
+            # @example.com, so after checking the lock the script confirms its own two accounts directly.
+            status, body = call(base, "PATCH", "/me/profile", a, {"height_cm": 170})
+            check("unconfirmed email: data routes refused", status == 403 and body["error"]["code"] == "email_unverified")
+            user_b = call(base, "GET", "/me", b)[1]["id"]
+            confirm_emails([user_a, user_b])
+            status, me = call(base, "GET", "/me", a)
+            check("confirmed email: account unlocked", status == 200 and not me["email_verification_required"])
         status, me = call(base, "PATCH", "/me/profile", a, {"sex_for_norms": "male", "height_cm": 176})
         check("update profile", status == 200 and me["profile"]["height_cm"] == 176)
 

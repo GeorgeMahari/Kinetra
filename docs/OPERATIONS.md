@@ -48,6 +48,10 @@ The script sets the function secrets from your user variables and deploys. Then 
 against its URL:
 
 ```powershell
+# The smoke test also checks the database, as the app's role through the Session Pooler:
+$env:KINETRA_DB_HOST = 'aws-0-eu-west-1.pooler.supabase.com'; $env:KINETRA_DB_PORT = '5432'
+$env:KINETRA_DB_USER = 'kinetra_app.vrdwcgzcgukzmyzyuedm'; $env:KINETRA_DB_NAME = 'postgres'; $env:KINETRA_DB_SSLMODE = 'require'
+$env:KINETRA_DB_PASSWORD = [Environment]::GetEnvironmentVariable('KINETRA_APP_DB_PASSWORD', 'User')
 tests\.venv\Scripts\python infra\supabase\smoke_test.py https://vrdwcgzcgukzmyzyuedm.supabase.co/functions/v1/api
 powershell -ExecutionPolicy Bypass -File infra\supabase\probe-client-ip.ps1
 tests\.venv\Scripts\python infra\supabase\login_load_probe.py https://vrdwcgzcgukzmyzyuedm.supabase.co/functions/v1/api
