@@ -48,7 +48,7 @@ async function withFakeResend(
 
 Deno.test("an email goes to Resend with the key, a User-Agent and a plain-text body", async () => {
   const { sent, errors } = await withFakeResend(200, { id: "abc" }, () => {
-    sendEmail({ to: "a@example.com", subject: "Code", body: "123456" });
+    sendEmail({ to: "a@kinetra.app", subject: "Code", body: "123456" });
   });
   assertEquals(errors, []);
   assertEquals(sent.length, 1);
@@ -59,7 +59,7 @@ Deno.test("an email goes to Resend with the key, a User-Agent and a plain-text b
   assertEquals(sent[0].headers.get("user-agent")?.startsWith("kinetra-api/"), true);
   assertEquals(sent[0].body, {
     from: "Kinetra <no-reply@example.com>",
-    to: ["a@example.com"],
+    to: ["a@kinetra.app"],
     subject: "Code",
     text: "123456",
   });
@@ -68,7 +68,7 @@ Deno.test("an email goes to Resend with the key, a User-Agent and a plain-text b
 Deno.test("a refused email is logged with Resend's reason, never with the key or the recipient", async () => {
   const answer = { name: "validation_error", message: "The example.com domain is not verified." };
   const { errors } = await withFakeResend(403, answer, () => {
-    sendEmail({ to: "person@example.com", subject: "Reset", body: "654321" });
+    sendEmail({ to: "person@kinetra.app", subject: "Reset", body: "654321" });
   });
   assertEquals(errors.length, 1);
   const line = errors[0];
@@ -76,6 +76,16 @@ Deno.test("a refused email is logged with Resend's reason, never with the key or
   assertEquals(line.includes("validation_error"), true);
   assertEquals(line.includes("domain is not verified"), true);
   assertEquals(line.includes("re_test_key"), false);
-  assertEquals(line.includes("person@example.com"), false);
+  assertEquals(line.includes("person@kinetra.app"), false);
   assertEquals(line.includes("654321"), false);
+});
+
+Deno.test("nothing is delivered to reserved test domains (example.com, .test, .invalid), which no mailbox can receive", async () => {
+  const { sent, errors } = await withFakeResend(200, { id: "abc" }, () => {
+    for (const to of ["smoke-1@example.com", "a@mail.example.org", "b@kinetra.test", "c@x.invalid", "d@EXAMPLE.NET"]) {
+      sendEmail({ to, subject: "Code", body: "123456" });
+    }
+  });
+  assertEquals(sent, []);
+  assertEquals(errors, []);
 });

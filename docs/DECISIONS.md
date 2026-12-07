@@ -601,3 +601,10 @@ From a tester's walkthrough of the first run:
   database still tells who really confirmed.
 - **They can still confirm.** Settings shows "Confirm your email" to any unconfirmed account (the
   `verify-email` screen, in every build since 13 November); confirming sets `email_verified_at` as usual.
+
+### D60 — No email to reserved test domains (2026-12-07)
+
+- `sendEmail` delivers nothing (SMTP or Resend) to domains reserved by RFC 2606: `example.com/.net/.org`
+  and their subdomains, and `.test`, `.invalid`, `.example`, `.localhost`. No mailbox exists there, so
+  each message only bounced back to the Gmail sender (two per smoke test run). The console backend of the
+  local tests is unchanged.

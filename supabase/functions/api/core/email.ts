@@ -70,6 +70,15 @@ export function requireEmail(): void {
   }
 }
 
+/**
+ * Domains reserved for tests and documentation (RFC 2606): no mailbox can receive mail there. Sending
+ * would only bounce back to the sender's mailbox (the smoke test registers smoke-…@example.com).
+ */
+function undeliverable(to: string): boolean {
+  const domain = to.slice(to.lastIndexOf("@") + 1).toLowerCase();
+  return /(^|\.)example\.(com|net|org)$/.test(domain) || /\.(test|invalid|example|localhost)$/.test(domain);
+}
+
 /** Queues the message; never fails the request. Callers check `emailAvailable()` first. */
 export function sendEmail(message: OutgoingEmail): void {
   const s = getSettings();
@@ -80,6 +89,10 @@ export function sendEmail(message: OutgoingEmail): void {
   if (s.emailBackend === "console") {
     outbox.push(message);
     console.info(`DEV EMAIL to=${message.to} subject=${message.subject}\n${message.body}`);
+    return;
+  }
+  if (undeliverable(message.to)) {
+    console.info(`Email to a reserved test domain not sent subject=${message.subject}`);
     return;
   }
   const deliver = s.emailBackend === "smtp" ? deliverSmtp : deliverResend;
