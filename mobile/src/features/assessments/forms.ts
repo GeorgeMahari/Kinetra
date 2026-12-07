@@ -164,8 +164,16 @@ type NumberField = Extract<FieldSpec, { kind: 'int' | 'decimal' }>;
  * the Save button's business). Out of range or not a number: the value is refused, so the screen
  * clears it and says which range is possible.
  */
+/**
+ * The typed text as a plain number string: a decimal comma becomes a point, and the minus signs some
+ * keyboards type (U+2212, en and em dashes), or a space after the sign, become a plain leading "-".
+ */
+function normalizeNumber(raw: string): string {
+  return raw.trim().replace(',', '.').replace(/^[−–—]/, '-').replace(/^-\s+/, '-');
+}
+
 export function checkNumber(f: NumberField, raw: string): 'outOfRange' | null {
-  const text = raw.trim().replace(',', '.');
+  const text = normalizeNumber(raw);
   if (!text) return null;
   const pattern = f.kind === 'int' ? /^-?\d+$/ : new RegExp(`^-?\\d+(\\.\\d{1,${f.decimals}})?$`);
   const n = Number(text);
@@ -201,7 +209,7 @@ export function parseForm(spec: FormSpec, values: FormValues): {
       else errors[f.name] = 'required';
       continue;
     }
-    const text = typeof raw === 'string' ? raw.trim().replace(',', '.') : '';
+    const text = typeof raw === 'string' ? normalizeNumber(raw) : '';
     if (!text) {
       if (!f.optional) errors[f.name] = 'required';
       continue;

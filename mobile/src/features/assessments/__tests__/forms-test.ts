@@ -29,6 +29,13 @@ describe('parseForm', () => {
     expect(parseForm(FORMS.pushups, { variant: 'knees', reps: '0' }).inputs).toEqual({ variant: 'knees', reps: 0 });
   });
 
+  it('reads the minus signs some keyboards type instead of a hyphen, and a space after the sign', () => {
+    for (const raw of ['−6', '–6', '- 6', ' -6,0 ']) {
+      expect(parseForm(FORMS.sit_reach, { reach_cm: raw }).inputs).toEqual({ reach_cm: -6 });
+      expect(checkNumber(FORMS.sit_reach.fields[0] as Parameters<typeof checkNumber>[0], raw)).toBeNull();
+    }
+  });
+
   it('mirrors the pulling test limits: a 0-rep baseline is valid, the variant is required', () => {
     expect(parseForm(FORMS.pulls, { variant: 'inverted_row', reps: '0' }).inputs).toEqual({
       variant: 'inverted_row',

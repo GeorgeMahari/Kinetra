@@ -485,9 +485,9 @@ const assessEn = {
       purpose: 'Flexibility of the back of the thighs and the lower back.',
       steps: [
         'Warm up gently for a few minutes.',
-        'Sit with legs straight and feet flat against a box or wall, with a ruler along your legs and 0 cm at your toes.',
-        'Slowly reach forward with both hands, one on top of the other, and hold for 2 seconds. Don’t bounce.',
-        'Make two attempts and enter the better one: positive beyond your toes, negative if short of them.',
+        'Sit on the floor, legs straight, soles flat against a sturdy box or the bottom stair. Lay a ruler on top of it, with 0 cm right above your toes. Not against a wall: your hands must be able to go past your toes.',
+        'Keep your knees straight and slowly reach forward along the ruler with both hands, one on top of the other. Hold for 2 seconds. Don’t bounce.',
+        'Make two attempts and enter the better one: positive beyond your toes, negative if you stop short of them (for example −5).',
       ],
       safety: 'Move slowly and stop at a mild stretch, never into pain.',
       limitations: 'The result depends on arm and leg length and on warming up, so warm up the same way each time.',

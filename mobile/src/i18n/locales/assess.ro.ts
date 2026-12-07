@@ -485,9 +485,9 @@ const assessRo = {
       purpose: 'Flexibilitatea părții din spate a coapselor și a zonei lombare.',
       steps: [
         'Încălzește-te ușor câteva minute.',
-        'Stai cu picioarele întinse și tălpile lipite de o cutie sau de perete, cu o riglă de-a lungul picioarelor și 0 cm la vârfuri.',
-        'Întinde-te încet înainte cu ambele mâini, una peste alta, și menține 2 secunde. Fără arcuiri.',
-        'Fă două încercări și introdu-o pe cea mai bună: pozitiv dincolo de vârfuri, negativ dacă nu ajungi la ele.',
+        'Stai pe podea cu picioarele întinse și tălpile lipite de o cutie solidă sau de prima treaptă a unei scări. Pune o riglă deasupra, cu 0 cm exact în dreptul vârfurilor. Nu folosi peretele: mâinile trebuie să poată trece de vârfuri.',
+        'Ține genunchii drepți și întinde-te încet înainte, de-a lungul riglei, cu ambele mâini, una peste alta. Menține 2 secunde. Fără arcuiri.',
+        'Fă două încercări și introdu-o pe cea mai bună: pozitiv dincolo de vârfuri, negativ dacă nu ajungi la ele (de exemplu −5).',
       ],
       safety: 'Mișcă-te încet și oprește-te la o întindere ușoară, niciodată până la durere.',
       limitations: 'Rezultatul depinde de lungimea brațelor și a picioarelor și de încălzire, așa că încălzește-te la fel de fiecare dată.',
