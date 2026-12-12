@@ -608,3 +608,12 @@ From a tester's walkthrough of the first run:
   and their subdomains, and `.test`, `.invalid`, `.example`, `.localhost`. No mailbox exists there, so
   each message only bounced back to the Gmail sender (two per smoke test run). The console backend of the
   local tests is unchanged.
+
+### D61 — Step test form: the seated one-minute count is asked, the 120 s pulse is not (2026-12-12)
+
+- A tester found the optional "beats counted in the first minute, seated" field superfluous. It is the only
+  input the YMCA norm rates (D55), so it stays, but no longer as an option: the app shows it, and requires
+  it, whenever the recovery is seated. For a walking recovery it is hidden, since YMCA rates only a seated one.
+- The optional "heart rate after 120 seconds" field is gone from the form: nothing rates or scores it. The
+  API keeps both inputs optional, so older app versions and stored results are unchanged.
+- Form fields can carry `when: { field, is }`: shown and required only while that choice is selected.

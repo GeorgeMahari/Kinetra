@@ -1,4 +1,4 @@
-import { checkNumber, FORMS, missingRequired, parseForm } from '../forms';
+import { checkNumber, FORMS, missingRequired, parseForm, visibleFields } from '../forms';
 
 describe('parseForm', () => {
   it('converts valid values, accepting a decimal comma', () => {
@@ -46,6 +46,33 @@ describe('parseForm', () => {
 
   it('defaults booleans to false', () => {
     expect(parseForm(FORMS.chair_stand_30s, { reps: '12' }).inputs).toEqual({ reps: 12, used_arms: false });
+  });
+});
+
+describe('step test: the seated one-minute count (D61)', () => {
+  const base = { hr_end: '150', hr_60: '110' };
+  const names = (values: Record<string, string>) => visibleFields(FORMS.hrr_step, values).map((f) => f.name);
+
+  it('asks for the count only for a seated recovery, and no longer asks for the 120 s pulse', () => {
+    expect(names({ recovery_mode: 'passive_seated' })).toEqual(['recovery_mode', 'hr_end', 'hr_60', 'beats_first_minute']);
+    expect(names({ recovery_mode: 'active_walking' })).toEqual(['recovery_mode', 'hr_end', 'hr_60']);
+    expect(names({})).not.toContain('hr_120');
+  });
+
+  it('requires the count when seated, so the result can be rated', () => {
+    const seated = { ...base, recovery_mode: 'passive_seated' };
+    expect(missingRequired(FORMS.hrr_step, seated)).toBe(true);
+    expect(parseForm(FORMS.hrr_step, seated).errors).toEqual({ beats_first_minute: 'required' });
+    expect(parseForm(FORMS.hrr_step, { ...seated, beats_first_minute: '100' })).toEqual({
+      inputs: { recovery_mode: 'passive_seated', hr_end: 150, hr_60: 110, beats_first_minute: 100 },
+      errors: {},
+    });
+  });
+
+  it('does not send a count typed before switching to a walking recovery', () => {
+    const walking = { ...base, recovery_mode: 'active_walking', beats_first_minute: '100' };
+    expect(missingRequired(FORMS.hrr_step, walking)).toBe(false);
+    expect(parseForm(FORMS.hrr_step, walking).inputs).toEqual({ recovery_mode: 'active_walking', hr_end: 150, hr_60: 110 });
   });
 });
 

@@ -206,8 +206,8 @@ See D41 for the source of each test and why it is approximate. Details that chan
   normal = mean ± 2 SD): typical (≥ mean or the cap), normal (≤ 1 SD below), low normal (1–2 SD below), below
   normal (> 2 SD below, or under 10 s at ages 51–75, Araújo 2022). Not a percentile: the young groups sit at the
   45 s cap, so a normal curve made 41 s the 12th percentile (D52).
-- **3-minute step test:** the optional `beats_first_minute` (beats counted seated for a full minute from 5 s after
-  stepping) is rated with the YMCA table by age group (18–25 … 66+) and sex. Walking recovery is not rated.
+- **3-minute step test:** `beats_first_minute` (beats counted seated for a full minute from 5 s after stepping;
+  the app asks for it whenever the recovery is seated, D61, the API still accepts it missing) is rated with the YMCA table by age group (18–25 … 66+) and sex. Walking recovery is not rated.
 
 ## 8. Plans: zones, focus, tasks and targets (`plan-3`, D42, D50)
 

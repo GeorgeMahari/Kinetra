@@ -4,9 +4,12 @@
  */
 import type { TestCode } from '@/api/assessments';
 
+/** A field asked only while another field holds a given choice (hidden, and not required, otherwise). */
+export type FieldCondition = { field: string; is: string };
+
 export type FieldSpec =
-  | { name: string; kind: 'int'; min: number; max: number; optional?: boolean }
-  | { name: string; kind: 'decimal'; min: number; max: number; decimals: number; optional?: boolean }
+  | { name: string; kind: 'int'; min: number; max: number; optional?: boolean; when?: FieldCondition }
+  | { name: string; kind: 'decimal'; min: number; max: number; decimals: number; optional?: boolean; when?: FieldCondition }
   | { name: string; kind: 'choice'; options: string[] }
   | { name: string; kind: 'bool' };
 
@@ -33,8 +36,8 @@ export const FORMS: Record<TestCode, FormSpec> = {
       { name: 'recovery_mode', kind: 'choice', options: ['passive_seated', 'active_walking'] },
       { name: 'hr_end', kind: 'int', min: 60, max: 230 },
       { name: 'hr_60', kind: 'int', min: 35, max: 230 },
-      { name: 'hr_120', kind: 'int', min: 35, max: 230, optional: true },
-      { name: 'beats_first_minute', kind: 'int', min: 35, max: 230, optional: true },
+      // The only input the YMCA norm rates, and only for a seated recovery (D61).
+      { name: 'beats_first_minute', kind: 'int', min: 35, max: 230, when: { field: 'recovery_mode', is: 'passive_seated' } },
     ],
     timer: { mode: 'countdown', seconds: 180, bpm: 96 },
   },
@@ -180,9 +183,14 @@ export function checkNumber(f: NumberField, raw: string): 'outOfRange' | null {
   return pattern.test(text) && Number.isFinite(n) && n >= f.min && n <= f.max ? null : 'outOfRange';
 }
 
+/** The fields shown for these values: a field with `when` only while its condition holds. */
+export function visibleFields(spec: FormSpec, values: FormValues): FieldSpec[] {
+  return spec.fields.filter((f) => !('when' in f && f.when) || values[f.when.field] === f.when.is);
+}
+
 /** True while a required field is still empty: the Save button waits for it. */
 export function missingRequired(spec: FormSpec, values: FormValues): boolean {
-  return spec.fields.some((f) => {
+  return visibleFields(spec, values).some((f) => {
     if (f.kind === 'bool') return false;
     const raw = values[f.name];
     if (f.kind === 'choice') return !(typeof raw === 'string' && f.options.includes(raw));
@@ -198,7 +206,7 @@ export function parseForm(spec: FormSpec, values: FormValues): {
 } {
   const inputs: Record<string, unknown> = {};
   const errors: Record<string, FieldError> = {};
-  for (const f of spec.fields) {
+  for (const f of visibleFields(spec, values)) {
     const raw = values[f.name];
     if (f.kind === 'bool') {
       inputs[f.name] = raw === true;

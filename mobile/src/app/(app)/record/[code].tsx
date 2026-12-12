@@ -16,7 +16,7 @@ import { SegmentedControl } from '@/components/forms/SegmentedControl';
 import { ErrorState } from '@/components/feedback/States';
 import { TextField } from '@/components/forms/TextField';
 import { Timer } from '@/features/assessments/Timer';
-import { checkNumber, FORMS, missingRequired, parseForm, type FieldError, type FormValues } from '@/features/assessments/forms';
+import { checkNumber, FORMS, missingRequired, parseForm, visibleFields, type FieldError, type FormValues } from '@/features/assessments/forms';
 import { useAssessmentsApi, useInvalidateAssessments } from '@/features/assessments/useAssessments';
 import { useTheme } from '@/design-system/ThemeProvider';
 
@@ -108,7 +108,7 @@ export default function RecordResult() {
               onStop={onTimerStop}
             />
           ) : null}
-          {spec.fields.map((f) => {
+          {visibleFields(spec, values).map((f) => {
             const label = t(`assess.fields.${f.name}` as 'assess.fields.reps');
             const err = errors[f.name]
               ? errors[f.name] === 'outOfRange' && (f.kind === 'int' || f.kind === 'decimal')
